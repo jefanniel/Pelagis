@@ -19,6 +19,7 @@ Set these in `.env`, then restart the API:
 | `PELAGIS_AGENT_ENABLED` | `1` | Turns the agent on (the kill switch) |
 | `PELAGIS_AGENT_WORKER_ENABLED` | `1` | The worker thread that answers events |
 | `PELAGIS_AGENT_DEMO_MODE` | `1` | The bot endpoint and the demo panel. Off in production unless you are presenting |
+| `PELAGIS_DEMO_DATA` | `1` | The demo logins `rian` and `dewi`, the demo lots, and "Reset demo" in the demo panel |
 | `PELAGIS_AGENT_PROVIDER` | `opencode_go`, or `gemini` on a billed project | Don't rely on the Gemini free tier during a live demo: its rate limit can stall a turn on camera |
 
 Then seed the demo data. `--reset` also deletes Dewi's old mandates, proposals and runs, so every
@@ -102,3 +103,8 @@ each run.
 
 Run `python -m scripts.seed_agent_demo --reset` again. Lot end times are set from the moment of
 seeding, so reseed before every recording session, not the day before.
+
+To put everything back, not only the agent seed, press "Reset demo" in the demo panel or run
+`python -m scripts.demo_data reset`. It clears every mandate, proposal, bid and visitor account and
+seeds the demo lots again. On the public deployment this also runs every `PELAGIS_DEMO_RESET_HOURS`,
+so check the time of the last reset before a live session.

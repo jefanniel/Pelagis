@@ -95,7 +95,9 @@ Open **http://localhost:3111**.
 ### Signing in
 
 Go to `/account` and pick an account from the dropdown. Both use the password `demo`, which the form
-fills for you:
+fills for you. The API creates these two accounts only with `PELAGIS_DEMO_DATA=1` in `.env`; a
+deployment without it has no shared logins. The public demo deployment resets to this seed state
+every few hours, and "Reset demo" in the demo panel does it on demand (`docs/deploy.md`).
 
 | Account | Role | What it can do |
 | --- | --- | --- |
@@ -481,14 +483,14 @@ addresses (`localhost:55432`, `localhost:8001`) for the service names.
 | Service | What it does |
 |---|---|
 | `db` | PostgreSQL + pgvector, same volume and port (55432) as the host workflow |
-| `init` | Migrations, taxonomy (the synthetic fixture if `artifacts/` has none), demo lots into an empty database, then exits |
+| `init` | Migrations, taxonomy (the synthetic fixture if `artifacts/` has none), and with `PELAGIS_DEMO_DATA=1` the demo logins and the demo lots (into an empty database), then exits |
 | `api` | Main API on `PELAGIS_MAIN_API_PORT`, E5 weights baked into the image, `data/` and `reports/` mounted |
 | `frontend` | `next build` + `next start` on `PELAGIS_FRONTEND_PORT`. `NEXT_PUBLIC_API_BASE_URL` is a build argument, so rebuild after changing it |
 | `cv` | Opt-in: `COMPOSE_PROFILES=cv` in `.env`. Needs the export under `ai/` and an NVIDIA GPU visible to Docker |
 
 Without the `cv` profile, identification returns 503 and the operator names the species by hand, as
-in the host workflow. Demo lots are seeded only when the database has no lots; set
-`PELAGIS_SEED_DEMO_LOTS=0` to skip them. Stop with `docker compose down`; add `-v` to also drop the
+in the host workflow. Demo logins and lots are created only with `PELAGIS_DEMO_DATA=1` in `.env`,
+and the lots only when the database has no lots. Stop with `docker compose down`; add `-v` to also drop the
 database volume.
 
 ### Running a subset

@@ -8,6 +8,8 @@ proposal to a bid; its transaction lives in the agent store.
 from __future__ import annotations
 
 import math
+import threading
+import time
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Literal
@@ -21,7 +23,7 @@ from apps.main_api.agent.approval import Decision, ProposalNotFound, ProposalNot
 from apps.main_api.agent.drafting import DraftUnavailable, draft_mandate
 from apps.main_api.agent.records import MandateRecord
 from apps.main_api.errors import MandateNotFound
-from apps.main_api.services.session import require_role
+from apps.main_api.services.session import current_user, require_role
 
 router = APIRouter(prefix="/api/v1")
 PROPOSAL_STATUSES = ("pending", "placed", "rejected_by_user", "failed_recheck", "expired")
@@ -350,6 +352,7 @@ def agent_settings(request: Request) -> dict:
     key = getattr(settings, "vapid_public_key", "") if settings is not None else ""
     has_private = bool(settings and settings.vapid_private_key.get_secret_value())
     return {"demo_mode": bool(settings and settings.agent_demo_mode),
+            "demo_reset": bool(settings and settings.demo_data),
             "push_public_key": key if key and has_private else None}
 
 
@@ -411,3 +414,35 @@ def demo_outbid(lot_id: str, request: Request) -> dict:
     amount = floor + Decimal("1000")
     deps.lot_repo.place_bid(lot_id, DEMO_BOT, amount)
     return {"lot_id": lot_id, "bot": DEMO_BOT, "amount_per_kg": str(amount)}
+
+
+# A reset rewrites the whole marketplace, so one visitor cannot keep the
+# others in an endless reset loop.
+DEMO_RESET_COOLDOWN_SECONDS = 60
+_reset_lock = threading.Lock()
+
+
+@router.post("/demo/reset")
+def demo_reset(request: Request) -> dict:
+    """Put the demo deployment back to its seed state (services/demo_data.py).
+    Any signed-in user may, since the demo logins are public. Only with
+    PELAGIS_DEMO_DATA on: 404 otherwise, as if the route did not exist."""
+    settings = request.app.state.settings
+    if settings is None or not settings.demo_data:
+        raise HTTPException(status_code=404, detail="Not Found")
+    current_user(request)
+    with _reset_lock:
+        last = getattr(request.app.state, "demo_last_reset", None)
+        wait = (last or 0) + DEMO_RESET_COOLDOWN_SECONDS - time.monotonic()
+        if last is not None and wait > 0:
+            raise HTTPException(status_code=429, detail=f"demo was just reset; try again in {math.ceil(wait)} s",
+                                headers={"Retry-After": str(math.ceil(wait))})
+        reset = getattr(request.app.state, "demo_reset", None)
+        if reset is None:
+            from apps.main_api.services.demo_data import reset_demo
+
+            factory = request.app.state.deps.session_factory
+            reset = lambda: reset_demo(factory)  # noqa: E731
+        result = reset()
+        request.app.state.demo_last_reset = time.monotonic()
+    return result

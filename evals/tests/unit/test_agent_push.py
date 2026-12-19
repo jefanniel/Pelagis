@@ -122,14 +122,14 @@ def test_web_push_sender_encrypts_and_signs(monkeypatch):
 # --- endpoints ----------------------------------------------------------------------
 
 def _settings(c, **overrides):
-    base = dict(agent_demo_mode=False, vapid_public_key="", vapid_private_key=SecretStr(""))
+    base = dict(agent_demo_mode=False, demo_data=False, vapid_public_key="", vapid_private_key=SecretStr(""))
     c.app.state.settings = SimpleNamespace(**{**base, **overrides})
 
 
 def test_push_endpoints(repo, client):
     c = client(DEWI)
     _settings(c)
-    assert c.get("/api/v1/agent/settings").json() == {"demo_mode": False, "push_public_key": None}
+    assert c.get("/api/v1/agent/settings").json() == {"demo_mode": False, "demo_reset": False, "push_public_key": None}
     assert c.get("/api/v1/push/vapid-public-key").status_code == 404
     _settings(c, vapid_public_key="BPub", vapid_private_key=SecretStr("priv"))
     assert c.get("/api/v1/push/vapid-public-key").json() == {"public_key": "BPub"}
