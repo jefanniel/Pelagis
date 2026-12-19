@@ -168,6 +168,10 @@ class SqlLotRepository:
                 raise LotNotAllocatable(lot_id, "closed lot has no bids")
             lot.allocated_buyer_id = winner.buyer_id
             lot.status = "allocated"
+            session.flush()
+            from apps.main_api.db.agent_repository import complete_fulfilled_mandates
+
+            complete_fulfilled_mandates(session, lot_id, winner.buyer_id, clock)
             session.commit()
             session.refresh(lot)
             return self._to_lot(lot)

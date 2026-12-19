@@ -72,9 +72,14 @@ def attention_notification(mandate_id: str, message: str) -> dict:
 
 def notify_after_run(repo, sender: PushSender | None, outcome, mandate, now: datetime) -> int:
     """Push what the run produced for the buyer. Returns how many pushes were sent."""
-    if sender is None or outcome.status != "completed":
+    if sender is None or outcome.status not in ("completed", "failed"):
         return 0
-    if outcome.proposal_ids:
+    if outcome.status == "failed":
+        # Only the last failed attempt carries a message; earlier ones are retried quietly.
+        if not outcome.message_to_user:
+            return 0
+        payload = attention_notification(mandate.id, outcome.message_to_user)
+    elif outcome.proposal_ids:
         payload = queue_notification(repo.buyer_proposals(mandate.buyer_id, status="pending"), now)
     elif outcome.terminal_action in NEEDS_BUYER and outcome.message_to_user:
         payload = attention_notification(mandate.id, outcome.message_to_user)
