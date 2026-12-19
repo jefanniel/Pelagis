@@ -127,3 +127,68 @@ def test_ownership(client):
     assert client(OTHER).post("/api/v1/mandates/m1/pause").status_code == 404
     assert client(OTHER).get("/api/v1/mandates").json() == []
     assert client(RIAN).post("/api/v1/mandates", json=BODY).status_code == 403
+
+
+# --- draft limits (review finding 9) ------------------------------------------------------
+
+def _draft_settings(c, **overrides):
+    from apps.main_api.config import MainSettings
+
+    c.app.state.settings = MainSettings(_env_file=None, database_url="sqlite://", **{"agent_enabled": True, **overrides})
+
+
+def _ok_reply():
+    return _draft_reply(species_id="species_tenggiri", target_kg=50)
+
+
+def test_draft_respects_the_kill_switch(repo, client):
+    llm = ScriptedLLM([_ok_reply()])
+    c = _with_llm(client, repo, llm)
+    _draft_settings(c, agent_enabled=False)
+    r = c.post("/api/v1/mandates/draft", json={"instruction": "tenggiri 50 kg"})
+    assert r.status_code == 503 and r.json()["detail"]["code"] == "DRAFT_UNAVAILABLE"
+    assert llm.seen == []  # the model was never called
+
+
+def test_drafts_are_rate_limited_per_buyer(repo, client):
+    c = _with_llm(client, repo, ScriptedLLM([_ok_reply() for _ in range(4)]))
+    _draft_settings(c, agent_draft_rate_per_buyer=2, agent_draft_rate_window_seconds=600)
+    assert [c.post("/api/v1/mandates/draft", json={"instruction": "tenggiri 50 kg"}).status_code
+            for _ in range(2)] == [200, 200]
+    r = c.post("/api/v1/mandates/draft", json={"instruction": "tenggiri 50 kg"})
+    assert r.status_code == 429 and r.json()["detail"]["code"] == "DRAFT_RATE_LIMITED"
+    assert 0 < int(r.headers["Retry-After"]) <= 600
+    # Another buyer has their own allowance.
+    from evals.tests.unit.test_agent_approval import SessionUser
+    other = client(SessionUser(id="buyer_sari", role="buyer", name="Sari", username="sari"))
+    other.app.state.deps.agent_llm = c.app.state.deps.agent_llm
+    assert other.post("/api/v1/mandates/draft", json={"instruction": "tenggiri 50 kg"}).status_code == 200
+
+
+def test_drafts_beyond_the_concurrency_cap_are_turned_away_at_once(repo, client):
+    import threading
+
+    started, release = threading.Event(), threading.Event()
+
+    class SlowLLM(ScriptedLLM):
+        def invoke(self, messages, **kwargs):
+            started.set()
+            release.wait(10)
+            return super().invoke(messages, **kwargs)
+
+    c = _with_llm(client, repo, SlowLLM([_ok_reply(), _ok_reply()]))
+    _draft_settings(c, agent_draft_concurrency=1)
+    first = {}
+    worker = threading.Thread(target=lambda: first.update(
+        r=c.post("/api/v1/mandates/draft", json={"instruction": "tenggiri 50 kg"})))
+    worker.start()
+    assert started.wait(10)
+    try:
+        r = c.post("/api/v1/mandates/draft", json={"instruction": "tenggiri 50 kg"})
+        assert r.status_code == 429 and r.json()["detail"]["code"] == "DRAFT_BUSY"
+    finally:
+        release.set()
+        worker.join(10)
+    assert first["r"].status_code == 200
+    # The slot is free again, and the refused request did not use the buyer's allowance.
+    assert c.post("/api/v1/mandates/draft", json={"instruction": "tenggiri 50 kg"}).status_code == 200

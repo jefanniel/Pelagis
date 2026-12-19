@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from apps.main_api.agent.accounting import mandate_status
 from apps.main_api.agent.approval import Decision, ProposalNotFound, ProposalNotPending
 from apps.main_api.agent.drafting import DraftUnavailable, draft_mandate
+from apps.main_api.agent.draft_limits import DraftBusy, DraftLimiter, DraftRateLimited
 from apps.main_api.agent.records import MandateRecord
 from apps.main_api.errors import MandateNotFound
 from apps.main_api.services.session import current_user, require_role
@@ -259,17 +260,50 @@ class DraftRequest(BaseModel):
     instruction: str = Field(min_length=3, max_length=1000)
 
 
+_DRAFT_LIMITER_LOCK = threading.Lock()
+
+
+def _draft_limiter(request: Request) -> DraftLimiter:
+    """One limiter per app, rebuilt if the settings it was made from change."""
+    settings = request.app.state.settings
+    key = (getattr(settings, "agent_draft_concurrency", 2), getattr(settings, "agent_draft_rate_per_buyer", 6),
+           getattr(settings, "agent_draft_rate_window_seconds", 600))
+    with _DRAFT_LIMITER_LOCK:
+        limiter = getattr(request.app.state, "draft_limiter", None)
+        if limiter is None or limiter.key != key:
+            limiter = request.app.state.draft_limiter = DraftLimiter(*key)
+        return limiter
+
+
+def _unavailable(reason: str) -> HTTPException:
+    return HTTPException(status_code=503, detail={
+        "code": "DRAFT_UNAVAILABLE", "message": "Draf otomatis tidak tersedia. Isi formulir secara manual.",
+        "reason": reason})
+
+
 @router.post("/mandates/draft")
 def draft(payload: DraftRequest, request: Request) -> dict:
-    """Proposed fields from the buyer's words. Stores nothing; 503 when no model is available."""
-    require_role(request, "buyer")
+    """Proposed fields from the buyer's words. Stores nothing. 503 when no model
+    is available or the agent kill switch is off; 429 when too many drafts run
+    at once or this buyer asked for too many lately (agent/draft_limits.py)."""
+    user = require_role(request, "buyer")
+    settings = request.app.state.settings
+    if settings is not None and not settings.agent_enabled:
+        raise _unavailable("PELAGIS_AGENT_ENABLED is off")
     repo = request.app.state.deps.agent_repo
     try:
-        return draft_mandate(_draft_llm(request), payload.instruction, repo.list_species(), _now(request))
+        with _draft_limiter(request).slot(user.id):
+            return draft_mandate(_draft_llm(request), payload.instruction, repo.list_species(), _now(request))
+    except DraftBusy as exc:
+        raise HTTPException(status_code=429, headers={"Retry-After": "15"}, detail={
+            "code": "DRAFT_BUSY", "message": "Banyak draf sedang dibuat. Coba lagi sebentar lagi, "
+            "atau isi formulir secara manual."}) from exc
+    except DraftRateLimited as exc:
+        raise HTTPException(status_code=429, headers={"Retry-After": str(exc.retry_after)}, detail={
+            "code": "DRAFT_RATE_LIMITED", "message": "Terlalu banyak permintaan draf. Coba lagi nanti, "
+            "atau isi formulir secara manual."}) from exc
     except DraftUnavailable as exc:
-        raise HTTPException(status_code=503, detail={
-            "code": "DRAFT_UNAVAILABLE", "message": "Draf otomatis tidak tersedia. Isi formulir secara manual.",
-            "reason": str(exc)}) from exc
+        raise _unavailable(str(exc)) from exc
 
 
 class MandateCreate(BaseModel):
