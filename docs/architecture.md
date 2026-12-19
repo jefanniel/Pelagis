@@ -154,6 +154,7 @@ ones that matter most:
 | `PELAGIS_AGENT_PROVIDER`, `GEMINI_API_KEY`, `PELAGIS_GEMINI_MODEL` | Switch the agent to Gemini |
 | `PELAGIS_VAPID_PUBLIC_KEY`, `PELAGIS_VAPID_PRIVATE_KEY` | Web push. Generate with `"$PY" -m scripts.generate_vapid_keys` |
 | `PELAGIS_AGENT_DEMO_MODE` | Turns on the bot endpoint (`POST /api/v1/demo/outbid/{lot_id}`) and the demo panel |
+| `PELAGIS_DEMO_DATA`, `PELAGIS_DEMO_RESET_HOURS` | The demo logins and lots, created only when on; `POST /api/v1/demo/reset` and the scheduled reset (`scripts/demo_data.py`) |
 
 **Agent demo data.** `"$PY" -m scripts.seed_agent_demo --reset` seeds live lots, labelled price
 history and an injection review. Add `--with-queue` for an approved mandate with three pending

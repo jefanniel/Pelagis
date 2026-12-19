@@ -207,6 +207,34 @@ def _write_lot(session, now, index, spec, *, allocated=False):
     return slug
 
 
+def seed_marketplace(session, now: datetime, *, reset: bool, purge_test_rows: bool = True) -> dict:
+    """Write the demo lots (and the review on the allocated one) in `session`,
+    without committing. `reset` clears every lot first; otherwise only the
+    previous demo seed. Also used by the demo reset (services/demo_data.py)."""
+    removed_test = _purge_test_rows(session) if purge_test_rows else 0
+    cleared = _clear_all_lots(session) if reset else _clear_demo_rows(session)
+    slugs = [_write_lot(session, now, i, spec) for i, spec in enumerate(DEMO_LOTS, start=1)]
+    allocated_index = len(DEMO_LOTS) + 1
+    slugs.append(_write_lot(session, now, allocated_index, ALLOCATED_LOT, allocated=True))
+
+    # A review on the allocated lot. Reviews are keyed to the species, so
+    # this also appears on the other fisherman's lot of the same fish, which
+    # is the whole point of the feature and is invisible with no rows.
+    session.merge(
+        CommercialBuyerReview(
+            id=f"{DEMO_PREFIX}review_1",
+            lot_id=f"{DEMO_PREFIX}lot_{allocated_index}",
+            species_id=_species(session, ALLOCATED_LOT[0]).id,
+            buyer_id=DEMO_BUYER,
+            actual_use="Fillet for catering",
+            processing_suitability=4,
+            substitute_acceptance=True,
+            comment="Even sizes, and the bones come away easily.",
+        )
+    )
+    return {"removed_test_rows": removed_test, "cleared": cleared, "slugs": slugs}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -227,37 +255,13 @@ def main() -> int:
 
     settings = MainSettings()
     with session_factory(settings)() as session:
-        if not args.keep_test_rows:
-            removed = _purge_test_rows(session)
-            print(f"removed {removed} row(s) left by the test suite")
-
-        if args.reset:
-            wiped = _clear_all_lots(session)
-            print(f"reset: cleared {wiped} row(s) across every lot")
-        else:
-            cleared = _clear_demo_rows(session)
-            print(f"cleared {cleared} row(s) from the previous demo seed")
-
-        slugs = [_write_lot(session, now, i, spec) for i, spec in enumerate(DEMO_LOTS, start=1)]
-        allocated_index = len(DEMO_LOTS) + 1
-        slugs.append(_write_lot(session, now, allocated_index, ALLOCATED_LOT, allocated=True))
-
-        # A review on the allocated lot. Reviews are keyed to the species, so
-        # this also appears on the other fisherman's lot of the same fish, which
-        # is the whole point of the feature and is invisible with no rows.
-        session.merge(
-            CommercialBuyerReview(
-                id=f"{DEMO_PREFIX}review_1",
-                lot_id=f"{DEMO_PREFIX}lot_{allocated_index}",
-                species_id=_species(session, ALLOCATED_LOT[0]).id,
-                buyer_id=DEMO_BUYER,
-                actual_use="Fillet for catering",
-                processing_suitability=4,
-                substitute_acceptance=True,
-                comment="Even sizes, and the bones come away easily.",
-            )
-        )
+        result = seed_marketplace(session, now, reset=args.reset, purge_test_rows=not args.keep_test_rows)
         session.commit()
+    if not args.keep_test_rows:
+        print(f"removed {result['removed_test_rows']} row(s) left by the test suite")
+    print(f"{'reset: cleared' if args.reset else 'cleared'} {result['cleared']} row(s)"
+          f"{' across every lot' if args.reset else ' from the previous demo seed'}")
+    slugs = result["slugs"]
 
     print(f"seeded {len(slugs)} demo lots ({len(DEMO_LOTS)} live, 1 allocated to {DEMO_BUYER})")
     print("Values are illustrative. Not real catch data.")

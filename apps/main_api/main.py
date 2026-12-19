@@ -199,7 +199,9 @@ def _ensure_production_deps(app: FastAPI) -> None:
     if deps.user_repo is None:
         deps.user_repo = SqlUserRepository(deps.session_factory)
         try:
-            seed_demo_users(deps.user_repo)
+            # The shared demo logins exist only on a deployment that asks for them.
+            if settings.demo_data:
+                seed_demo_users(deps.user_repo)
         except Exception:
             # Startup goes on so the rest of the API works; sign-in fails until
             # the users table exists.

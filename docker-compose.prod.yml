@@ -10,6 +10,8 @@
 # - Postgres has a real password; uploads live in a named volume.
 # - Every service restarts on failure and on reboot, with capped logs and
 #   memory limits sized from measurements (docs/deploy.md, "Memory").
+# - With PELAGIS_DEMO_DATA=1, demo-reset puts the demo accounts and lots back to
+#   their seed state every PELAGIS_DEMO_RESET_HOURS. With it off, it exits at once.
 #
 # `!reset` needs Docker Compose 2.24 or newer.
 
@@ -65,6 +67,23 @@ services:
     deploy: !reset {}
     # Measured peak 2.5 GB (DINOv3 ViT-L + SigLIP ViT-B/16, CPU, three photos).
     mem_limit: 3g
+
+  demo-reset:
+    <<: *ops
+    # Exits 0 straight away when demo data is off; restart only on a crash.
+    restart: on-failure
+    image: pelagis-api:local
+    env_file:
+      - path: .env
+        required: false
+    command: ["python", "-m", "scripts.demo_data", "schedule"]
+    environment:
+      PELAGIS_DATABASE_URL: *prod-db-url
+    depends_on:
+      api:
+        condition: service_healthy
+    # Measured peak 77 MB for one reset.
+    mem_limit: 256m
 
   frontend:
     <<: *ops

@@ -24,6 +24,7 @@ Measured on 2026-12-19 by loading each service as it runs and exercising it
 | Next.js server (`next start`) | 0.1 GB | 768 MB |
 | Postgres 16, default `shared_buffers` (estimate, not measured) | about 0.3 GB | 1 GB |
 | Caddy (estimate) | under 0.05 GB | 256 MB |
+| Demo reset service, one reset | 0.08 GB | 256 MB |
 | OS, Docker daemon, page cache headroom (estimate) | about 0.8 GB | |
 | **Total** | **about 6 GB** | |
 
@@ -67,7 +68,8 @@ local memory beyond the API process above.
    | `PELAGIS_AGENT_ENABLED`, `PELAGIS_AGENT_WORKER_ENABLED` | `1` to run the agent |
    | `PELAGIS_VAPID_PUBLIC_KEY`, `PELAGIS_VAPID_PRIVATE_KEY`, `PELAGIS_VAPID_SUBJECT` | from `scripts/generate_vapid_keys.py`, for push |
    | `PELAGIS_AGENT_DEMO_MODE` | `1` only for a demo deployment |
-   | `PELAGIS_SEED_DEMO_LOTS` | `0` to start with an empty marketplace |
+   | `PELAGIS_DEMO_DATA` | `1` only for a demo deployment: the public demo logins and lots, reset on a schedule (see "Demo deployment") |
+   | `PELAGIS_DEMO_RESET_HOURS` | hours between demo resets, `6` if unset |
 
    The compose file sets the database URL, CORS origin, secure cookies, the CV
    device and the image directory itself; values for those in `.env` are overridden.
@@ -120,6 +122,29 @@ Copy `backups/` off the VM as well. Photos: `docker run --rm -v pelagis_pelagis_
 (the volume name carries the compose project prefix; `docker volume ls` shows it).
 
 Restore: `pg_restore -U pelagis -d pelagis --clean` inside the `db` container.
+
+## Demo deployment
+
+The competition deployment is a public demo: the README lists the logins
+`rian` / `demo` and `dewi` / `demo`, and every lot is synthetic. It runs with
+`PELAGIS_DEMO_DATA=1`. Without that setting none of this exists: no demo
+logins, no demo lots, no reset.
+
+- **Seeding.** `init` creates the two demo accounts, and the demo lots if the
+  marketplace is empty (`python -m scripts.demo_data init`).
+- **Scheduled reset.** The `demo-reset` service puts the deployment back to its
+  seed state every `PELAGIS_DEMO_RESET_HOURS` (6 by default), starting when it
+  starts. A reset deletes every mandate, proposal, bid, review, buyer profile
+  and account that visitors made, then seeds the demo accounts and lots again.
+  The taxonomy, knowledge cards, uploaded photos and the demo accounts' own push
+  subscriptions stay. With demo data off the service exits at once.
+- **On demand.** "Reset demo" in the demo panel (on a mandate's page) does the
+  same through `POST /api/v1/demo/reset`. Any signed-in user can press it,
+  at most once a minute.
+- **By hand.** `$COMPOSE exec api python -m scripts.demo_data reset`.
+
+A reset during an agent run can make that run fail when it writes to a mandate
+that no longer exists. The worker marks it failed; nothing else is affected.
 
 ## Notes
 
