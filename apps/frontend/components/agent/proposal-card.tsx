@@ -69,19 +69,20 @@ export interface ProposalCardProps {
  * agent's reason, then the decision. The approve button always names the total.
  */
 export function ProposalCard({ proposal, onDecided }: ProposalCardProps) {
-  const [current, setCurrent] = useState(proposal)
+  // Only the decision made on this card is kept. The prop is the latest poll:
+  // once it shows the proposal decided, it wins, so a placed bid that was
+  // since outbid stops saying the buyer leads.
+  const [decided, setDecided] = useState<Proposal | null>(null)
   const [busy, setBusy] = useState<'approve' | 'reject' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // Until the buyer decides here, the list's latest poll is the truth (the
-  // highest bid and time left move); after, the decision's copy is.
-  const p = current.status !== 'pending' ? current : proposal
+  const p = proposal.status === 'pending' && decided?.id === proposal.id ? decided : proposal
 
   async function decide(action: 'approve' | 'reject') {
     setBusy(action)
     setError(null)
     try {
       const decision = await (action === 'approve' ? approveProposal(p.id) : rejectProposal(p.id))
-      setCurrent(decision.proposal)
+      setDecided(decision.proposal)
       onDecided?.(decision)
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) setError(T.alreadyDecided)
