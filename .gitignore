@@ -14,6 +14,8 @@ __pycache__/
 # Uploaded catch photographs (PELAGIS_IMAGE_STORAGE_DIR). Operator content, and
 # in production real photographs from a landing point. Never tracked.
 /data/
+# Database dumps from scripts/backup.sh
+/backups/
 
 # Handoff and planning notes. Kept on disk, not tracked.
 /handoff.md
