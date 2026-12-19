@@ -84,6 +84,11 @@ class MainSettings(BaseSettings):
     agent_run_timeout_seconds: int = Field(default=300, validation_alias=AliasChoices("PELAGIS_AGENT_RUN_TIMEOUT_SECONDS", "agent_run_timeout_seconds"))
     agent_event_max_age_seconds: int = Field(default=600, validation_alias=AliasChoices("PELAGIS_AGENT_EVENT_MAX_AGE_SECONDS", "agent_event_max_age_seconds"))
     agent_demo_mode: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_AGENT_DEMO_MODE", "agent_demo_mode"))
+    # Mandate drafts call the model inside a request thread. At most this many at
+    # once across the API (the rest get 429 at once), and this many per buyer per window.
+    agent_draft_concurrency: int = Field(default=2, ge=1, validation_alias=AliasChoices("PELAGIS_AGENT_DRAFT_CONCURRENCY", "agent_draft_concurrency"))
+    agent_draft_rate_per_buyer: int = Field(default=6, ge=1, validation_alias=AliasChoices("PELAGIS_AGENT_DRAFT_RATE_PER_BUYER", "agent_draft_rate_per_buyer"))
+    agent_draft_rate_window_seconds: int = Field(default=600, ge=1, validation_alias=AliasChoices("PELAGIS_AGENT_DRAFT_RATE_WINDOW_SECONDS", "agent_draft_rate_window_seconds"))
     # The public demo accounts (rian/demo, dewi/demo) and the synthetic demo lots.
     # Off: neither is ever created, so a non-demo deployment has no shared logins.
     # On: they are seeded, and the deployment can be reset to that seed state

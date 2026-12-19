@@ -91,7 +91,13 @@ export function MandateForm() {
       setWarnings(draft.warnings)
       setErrors({})
     } catch (cause) {
-      setDraftNote(cause instanceof ApiError && cause.status === 503 ? T.draftUnavailable : failureText(cause))
+      setDraftNote(
+        cause instanceof ApiError && cause.status === 503
+          ? T.draftUnavailable
+          : cause instanceof ApiError && cause.status === 429
+            ? T.draftBusy
+            : failureText(cause)
+      )
     } finally {
       setDrafting(false)
       setShowForm(true)
