@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '@/lib/api/errors'
+import { ID } from '@/lib/agent/strings'
+
+const push = vi.fn()
+const api = vi.hoisted(() => ({ listProposals: vi.fn(), demoOutbid: vi.fn(), demoReset: vi.fn() }))
+vi.mock('@/lib/api/agent', () => api)
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
+
+import { DemoPanel } from './demo-panel'
+
+const T = ID.demo
+
+beforeEach(() => {
+  // jsdom has no <dialog> methods; the confirmation sheet uses them.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false
+  }
+  api.listProposals.mockResolvedValue([])
+  api.demoReset.mockResolvedValue({ lots: 21 })
+  push.mockReset()
+})
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
+})
+
+describe('demo reset (findings 1 and 16)', () => {
+  it('asks first, then resets and goes back to the mandate list', async () => {
+    render(<DemoPanel mandateId="m1" onChange={() => {}} botControls={false} reset />)
+    fireEvent.click(screen.getByRole('button', { name: T.reset }))
+    expect(api.demoReset).not.toHaveBeenCalled()
+    fireEvent.click(await screen.findByRole('button', { name: T.resetConfirm }))
+    await waitFor(() => expect(api.demoReset).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/agent'))
+  })
+
+  it('says why a reset was refused and stays on the page', async () => {
+    api.demoReset.mockRejectedValue(new ApiError('server', 429))
+    render(<DemoPanel mandateId="m1" onChange={() => {}} botControls={false} reset />)
+    fireEvent.click(screen.getByRole('button', { name: T.reset }))
+    fireEvent.click(await screen.findByRole('button', { name: T.resetConfirm }))
+    expect(await screen.findByText(T.resetTooSoon)).toBeTruthy()
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('has no reset button when the deployment has no demo data', () => {
+    render(<DemoPanel mandateId="m1" onChange={() => {}} botControls reset={false} />)
+    expect(screen.queryByRole('button', { name: T.reset })).toBeNull()
+  })
+})
