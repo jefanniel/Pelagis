@@ -473,15 +473,23 @@ class SqlAgentRepository:
     # --- web push subscriptions -------------------------------------------
 
     def save_push_subscription(self, buyer_id: str, endpoint: str, keys: dict) -> None:
-        """Upsert by endpoint: a browser re-subscribing, or a device changing hands, keeps one row."""
+        """Upsert by endpoint: a browser re-subscribing, or a device changing hands, keeps one row.
+        A re-save counts as new, and only the buyer's newest MAX_SUBSCRIPTIONS_PER_BUYER stay."""
         from sqlalchemy.dialects.postgresql import insert
+
+        from apps.main_api.agent.push import MAX_SUBSCRIPTIONS_PER_BUYER
 
         with self._session_factory() as session:
             session.execute(
                 insert(PushSubscription).values(id=uuid4().hex, buyer_id=buyer_id, endpoint=endpoint, keys=keys)
                 .on_conflict_do_update(index_elements=[PushSubscription.endpoint],
-                                       set_={"buyer_id": buyer_id, "keys": keys})
+                                       set_={"buyer_id": buyer_id, "keys": keys, "created_at": func.now()})
             )
+            keep = (select(PushSubscription.id).where(PushSubscription.buyer_id == buyer_id)
+                    .order_by(PushSubscription.created_at.desc(), PushSubscription.id.desc())
+                    .limit(MAX_SUBSCRIPTIONS_PER_BUYER))
+            session.execute(delete(PushSubscription).where(PushSubscription.buyer_id == buyer_id,
+                                                           PushSubscription.id.not_in(keep)))
             session.commit()
 
     def delete_push_subscription(self, buyer_id: str, endpoint: str) -> bool:

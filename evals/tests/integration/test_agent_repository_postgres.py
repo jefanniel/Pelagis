@@ -589,3 +589,23 @@ def test_a_provider_failure_does_not_use_a_turn(world):
         world.repo.finish_run(run.id, "failed" if kind else "completed", failure_kind=kind)
     assert world.repo.count_counted_runs(world.key) == 2  # the internal failure and the completed run
     assert {r.failure_kind for r in world.repo.runs(world.key)} == {"provider", "internal", None}
+
+
+def test_a_buyer_keeps_only_their_newest_push_subscriptions(world):
+    """Review finding 8: a buyer cannot pile up endpoints for the worker to send to."""
+    from apps.main_api.agent.push import MAX_SUBSCRIPTIONS_PER_BUYER
+    from apps.main_api.db.models import PushSubscription
+
+    buyer = f"{world.key}_buyer"
+    base = f"https://fcm.googleapis.com/fcm/send/{world.key}"
+    try:
+        for i in range(MAX_SUBSCRIPTIONS_PER_BUYER + 2):
+            world.repo.save_push_subscription(buyer, f"{base}_{i}", {"p256dh": "p", "auth": "a"})
+        world.repo.save_push_subscription(buyer, f"{base}_2", {"p256dh": "p", "auth": "a"})  # re-save: newest
+        world.repo.save_push_subscription(buyer, f"{base}_9", {"p256dh": "p", "auth": "a"})
+        kept = {s.endpoint for s in world.repo.push_subscriptions(buyer)}
+        assert kept == {f"{base}_{i}" for i in (2, 4, 5, 6, 9)}
+    finally:
+        with world.factory() as session:
+            session.execute(delete(PushSubscription).where(PushSubscription.buyer_id == buyer))
+            session.commit()
