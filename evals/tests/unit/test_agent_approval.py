@@ -211,3 +211,42 @@ def test_each_approval_reads_the_clock_when_it_runs(repo, client):
     assert results == {first: "placed", late: "failed_recheck"}
     assert repo.proposals_[late].failure_code in ("LOT_CLOSED", "PROPOSAL_EXPIRED")  # it expires with its lot
     assert [b.buyer_id for b in repo._lot_bids("late")] == []
+
+
+# --- events that wake the agent (review finding 7) ----------------------------------------
+
+def test_an_approved_substitute_wakes_the_agent(repo, client):
+    repo.mandates["m1"] = _mandate(allow_substitutes=True)
+    ctx = ToolContext(repo=repo, mandate=repo.get_mandate("m1"), now=NOW)
+    pid = call_tool(ctx, AGENT_TOOLS, "propose_substitute",
+                    {"species_id": "species_kembung", "reason": "Disebut di kartu."})["data"]["proposal_id"]
+    client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve")
+    [event] = _events(repo, "substitute_approved")
+    assert event.payload == {"proposal_id": pid, "substitute_species_id": "species_kembung"}
+
+
+def test_a_refused_substitute_writes_no_wake_up(repo, client):
+    repo.mandates["m1"] = _mandate(allow_substitutes=True)
+    ctx = ToolContext(repo=repo, mandate=repo.get_mandate("m1"), now=NOW)
+    pid = call_tool(ctx, AGENT_TOOLS, "propose_substitute",
+                    {"species_id": "species_kembung", "reason": "Disebut di kartu."})["data"]["proposal_id"]
+    repo.mandates["m1"] = _mandate(allow_substitutes=False)
+    assert client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve").json()["result"] == "failed_recheck"
+    assert _events(repo, "substitute_approved") == []
+
+
+def test_expired_proposals_wake_their_active_mandate_once(repo):
+    first, second = _propose(repo, "a", 70000), _propose(repo, "b", 65000)
+    assert repo.expire_proposals(NOW + timedelta(hours=6)) == 2
+    [event] = _events(repo, "proposal_expired")
+    assert sorted(event.payload["proposal_ids"]) == sorted([first, second])
+    assert sorted(event.payload["lot_ids"]) == ["a", "b"]
+    assert repo.expire_proposals(NOW + timedelta(hours=7)) == 0
+    assert len(_events(repo, "proposal_expired")) == 1
+
+
+def test_expiry_does_not_wake_a_paused_mandate(repo):
+    _propose(repo, "a", 70000)
+    repo.set_mandate_status("m1", "paused")
+    assert repo.expire_proposals(NOW + timedelta(hours=6)) == 1
+    assert _events(repo, "proposal_expired") == []
