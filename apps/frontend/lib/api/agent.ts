@@ -243,6 +243,10 @@ export function savePushSubscription(subscription: PushSubscriptionJSON) {
   return apiFetch<void>('/api/v1/push-subscriptions', json({ endpoint: subscription.endpoint, keys: subscription.keys }))
 }
 
+export function deletePushSubscription(endpoint: string) {
+  return apiFetch<void>('/api/v1/push-subscriptions', { ...json({ endpoint }), method: 'DELETE' })
+}
+
 export function demoReset() {
   return apiFetch<{ lots: number }>('/api/v1/demo/reset', { method: 'POST' })
 }
