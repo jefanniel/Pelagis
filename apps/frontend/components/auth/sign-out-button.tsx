@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { SignOut } from '@phosphor-icons/react/dist/ssr'
 import { Button } from '@/components/common/button'
+import { disablePush } from '@/lib/agent/push'
 import { logout } from '@/lib/api/auth'
 
 /**
@@ -29,6 +30,8 @@ export function SignOutButton({
     setBusy(true)
     setError('')
     try {
+      // Before the session ends: removing the subscription needs it.
+      await disablePush().catch(() => undefined)
       await logout()
       router.replace('/account')
       // Every server-rendered page read the old session; drop them.

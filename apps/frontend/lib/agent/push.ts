@@ -1,6 +1,6 @@
 'use client'
 
-import { savePushSubscription } from '@/lib/api/agent'
+import { deletePushSubscription, savePushSubscription } from '@/lib/api/agent'
 
 export type PushState = 'unsupported' | 'default' | 'denied' | 'enabled'
 
@@ -21,6 +21,42 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(new ArrayBuffer(raw.length))
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
   return bytes
+}
+
+async function currentSubscription(): Promise<PushSubscription | null> {
+  if (!pushSupported()) return null
+  const registration = await navigator.serviceWorker.getRegistration('/')
+  return (await registration?.pushManager.getSubscription()) ?? null
+}
+
+/**
+ * On sign-out, while the session still exists: the server forgets this
+ * device, then the browser drops the subscription. Otherwise, on a shared
+ * phone, the next buyer would see the previous buyer's notifications and a
+ * prompt claiming theirs are already on. The browser side runs even if the
+ * server call fails.
+ */
+export async function disablePush(): Promise<void> {
+  const subscription = await currentSubscription()
+  if (!subscription) return
+  try {
+    await deletePushSubscription(subscription.endpoint)
+  } catch {
+    // Offline: the server row stays until the push service reports it gone.
+  }
+  await subscription.unsubscribe()
+}
+
+/**
+ * A subscription this browser already has is re-saved for the buyer signed in
+ * now. The server keys subscriptions by endpoint, so this moves it to them if
+ * someone else had it. True when there was one to save.
+ */
+export async function syncPush(): Promise<boolean> {
+  const subscription = await currentSubscription()
+  if (!subscription) return false
+  await savePushSubscription(subscription.toJSON())
+  return true
 }
 
 /** Where this browser stands, without asking anything. */
