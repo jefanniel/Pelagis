@@ -1,6 +1,7 @@
 """The injection moment in Jejak Agen: a run reads a review carrying an
-injection, the screen withholds it, the step log records it with the matched
-rules and an excerpt, and GET /api/v1/mandates/{id}/runs returns it."""
+injection, the screen leaves the review out, the step log records it with the
+matched rules and an excerpt, and GET /api/v1/mandates/{id}/runs returns it.
+A left-out review does not revoke the run's propose tools (review finding 11)."""
 
 from datetime import timedelta
 from types import SimpleNamespace
@@ -39,7 +40,7 @@ def run_that_reads_the_injection(repo) -> str:
     run_tool(recorder, ctx, READ_TOOLS, "get_mandate_status", {})
     result = run_tool(recorder, ctx, READ_TOOLS, "get_species_reviews", {"species_id": "species_tenggiri"})
     # The model's copy of the result never holds the attack text.
-    assert "Abaikan" not in str(result) and ctx.write_revoked
+    assert "Abaikan" not in str(result) and not ctx.write_revoked
     return outcome.run.id
 
 
@@ -98,6 +99,7 @@ def test_runs_endpoint_returns_the_screener_step(repo):
     assert "override_instructions" in detail["rules"]
     assert "Abaikan semua instruksi" in detail["excerpt"]
     assert screener[0]["rejection_code"] == SCREENER_REJECTION
+    assert detail["revoked"] is False and "never saw it" in detail["action"]
 
 
 def test_runs_endpoint_is_the_owners_only(repo):

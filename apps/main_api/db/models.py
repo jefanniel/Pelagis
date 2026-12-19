@@ -218,6 +218,7 @@ class User(Base):
 MANDATE_STATUSES = ("draft", "active", "completed", "expired", "paused", "cancelled")
 AGENT_EVENT_TYPES = ("mandate_approved", "mandate_resumed", "outbid", "new_lot", "proposal_rejected", "recheck_failed")
 AGENT_RUN_STATUSES = ("skipped_by_gate", "running", "completed", "failed")
+RUN_FAILURE_KINDS = ("provider", "internal")
 TERMINAL_ACTIONS = ("proposed", "wait", "ask_user", "escalate", "done", "forced_escalate")
 PROPOSAL_STATUSES = ("pending", "placed", "rejected_by_user", "failed_recheck", "expired")
 
@@ -295,6 +296,8 @@ class AgentRun(Base):
             f"terminal_action IS NULL OR {_in('terminal_action', TERMINAL_ACTIONS)}",
             name="ck_agent_runs_terminal_action",
         ),
+        CheckConstraint(f"failure_kind IS NULL OR {_in('failure_kind', RUN_FAILURE_KINDS)}",
+                        name="ck_agent_runs_failure_kind"),
         # One run in progress per mandate (gate check 7). Replaces an advisory
         # lock, which would hold a transaction open across every LLM call.
         Index("uq_agent_runs_one_running", "mandate_id", unique=True, postgresql_where=text("status = 'running'")),
@@ -316,6 +319,8 @@ class AgentRun(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error: Mapped[str | None] = mapped_column(Text)
+    # provider: an outage, timeout or 5xx, which does not use a turn; internal: anything else.
+    failure_kind: Mapped[str | None] = mapped_column(String(20))
 
 
 class AgentStep(Base):
