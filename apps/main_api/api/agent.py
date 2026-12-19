@@ -1,0 +1,409 @@
+"""Buyer agent endpoints (docs/agent-plan.md section 2).
+
+Every route is buyer-only, and another buyer's mandate or proposal answers
+404, exactly like a missing one. Approval (Gate 2) is the only path from a
+proposal to a bid; its transaction lives in the agent store.
+"""
+
+from __future__ import annotations
+
+import math
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Literal
+from uuid import uuid4
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+
+from apps.main_api.agent.accounting import mandate_status
+from apps.main_api.agent.approval import Decision, ProposalNotFound, ProposalNotPending
+from apps.main_api.agent.drafting import DraftUnavailable, draft_mandate
+from apps.main_api.agent.records import MandateRecord
+from apps.main_api.errors import MandateNotFound
+from apps.main_api.services.session import require_role
+
+router = APIRouter(prefix="/api/v1")
+PROPOSAL_STATUSES = ("pending", "placed", "rejected_by_user", "failed_recheck", "expired")
+
+
+def _now(request: Request) -> datetime:
+    """The request's clock. Tests pin it through app.state.clock."""
+    clock = getattr(request.app.state, "clock", None)
+    return clock() if clock else datetime.now(timezone.utc)
+
+
+def _owned_mandate(request: Request, mandate_id: str):
+    user = require_role(request, "buyer")
+    repo = request.app.state.deps.agent_repo
+    mandate = repo.get_mandate(mandate_id)
+    if mandate is None or mandate.buyer_id != user.id:
+        raise MandateNotFound(mandate_id)
+    return repo, mandate
+
+
+def _iso(value):
+    return None if value is None else value.isoformat()
+
+
+def _step(step) -> dict:
+    body = {
+        "index": step.step_index,
+        "kind": step.kind,
+        "tool_name": step.tool_name,
+        "status": step.status,
+        "rejection_code": step.rejection_code,
+        "latency_ms": step.latency_ms,
+        "at": _iso(step.created_at),
+    }
+    if step.kind == "screener":
+        # The flagged-text moment: which field, which rules, and a short
+        # excerpt. The model never saw this text; the buyer can.
+        hit = step.result or {}
+        body["screener"] = {"source": hit.get("source"), "rules": hit.get("rules") or [],
+                            "excerpt": hit.get("excerpt"), "action": hit.get("action")}
+    else:
+        body["args"] = step.args
+        body["result"] = step.result
+    return body
+
+
+@router.get("/mandates/{mandate_id}/runs")
+def list_runs(mandate_id: str, request: Request) -> list[dict]:
+    """Jejak Agen: every run of the mandate, newest first, each with its gate result and steps."""
+    repo, mandate = _owned_mandate(request, mandate_id)
+    runs = sorted(repo.runs(mandate.id), key=lambda run: run.started_at, reverse=True)
+    steps = repo.steps([run.id for run in runs])
+    events = {e.id: e for e in repo.events(mandate.id)}
+    return [
+        {
+            "id": run.id,
+            "event_id": run.event_id,
+            "event": None if run.event_id not in events else {
+                "type": events[run.event_id].type, "payload": events[run.event_id].payload,
+                "at": _iso(events[run.event_id].created_at)},
+            "status": run.status,
+            "gate": run.gate_result,
+            "terminal_action": run.terminal_action,
+            "message_to_user": run.message_to_user,
+            "model": run.model,
+            "input_tokens": run.input_tokens,
+            "output_tokens": run.output_tokens,
+            "cost_usd": None if run.cost_usd is None else str(run.cost_usd),
+            "latency_ms": run.latency_ms,
+            "error": run.error,
+            "started_at": _iso(run.started_at),
+            "finished_at": _iso(run.finished_at),
+            "screener_flagged": any(step.kind == "screener" for step in steps[run.id]),
+            "steps": [_step(step) for step in steps[run.id]],
+        }
+        for run in runs
+    ]
+
+
+# --- Gate 2: proposals ---------------------------------------------------------------
+
+def _money(value):
+    return None if value is None else str(value)
+
+
+def _proposal_view(repo, proposal, now: datetime) -> dict:
+    evidence = proposal.evidence or {}
+    recheck = evidence.get("recheck") or {}
+    body = {
+        "id": proposal.id,
+        "kind": proposal.kind,
+        "mandate_id": proposal.mandate_id,
+        "status": proposal.status,
+        "reason": proposal.reason,
+        "failure": {"code": proposal.failure_code, "message": recheck.get("message")} if proposal.failure_code else None,
+        "expires_at": _iso(proposal.expires_at),
+        "created_at": _iso(proposal.created_at),
+        "decided_at": _iso(proposal.decided_at),
+    }
+    if proposal.kind == "substitute":
+        body["substitute_species_id"] = proposal.substitute_species_id
+        body["verified"] = bool(evidence.get("substitutes_verified"))
+        return body
+    lot = repo.get_lot(proposal.lot_id)
+    body.update({
+        "price_per_kg": _money(proposal.price_per_kg),
+        "quantity_kg": _money(proposal.quantity_kg),
+        "total": _money(proposal.total),
+        "benchmark": evidence.get("benchmark"),
+        "lot": None if lot is None else {
+            "id": lot.id,
+            "species_id": lot.species_id,
+            "status": lot.status,
+            "landing_point": lot.landing_point_name,
+            "highest_per_kg": _money(lot.highest_per_kg),
+            "i_am_leading": lot.leader_buyer_id == proposal.buyer_id,
+            "auction_ends_at": _iso(lot.auction_ends_at),
+            "minutes_left": max(0, math.floor((lot.auction_ends_at - now).total_seconds() / 60)),
+            # The card shows "Didaratkan" when the operator entered a landing time, else the publish time.
+            "published_at": _iso(lot.auction_starts_at),
+            "landed_at": _iso(lot.landed_at),
+        },
+    })
+    return body
+
+
+def _decision_view(repo, decision: Decision, now: datetime) -> dict:
+    return {"result": decision.outcome, "failure_code": decision.failure_code, "message": decision.message,
+            "proposal": _proposal_view(repo, decision.proposal, now)}
+
+
+@router.get("/bid-proposals")
+def list_proposals(request: Request, status: Literal[PROPOSAL_STATUSES] | None = Query(default=None),
+                   mandate_id: str | None = None) -> list[dict]:
+    """The approval queue (status=pending) and proposal history, soonest expiry first."""
+    user = require_role(request, "buyer")
+    repo, now = request.app.state.deps.agent_repo, _now(request)
+    return [_proposal_view(repo, p, now) for p in repo.buyer_proposals(user.id, status=status, mandate_id=mandate_id)]
+
+
+@router.post("/bid-proposals/{proposal_id}/approve")
+def approve_proposal(proposal_id: str, request: Request) -> dict:
+    """Gate 2. 200 with result `placed` or `failed_recheck` (and why); 409 when no longer pending."""
+    user = require_role(request, "buyer")
+    repo, now = request.app.state.deps.agent_repo, _now(request)
+    return _decision_view(repo, repo.approve_proposal(proposal_id, user.id, now), now)
+
+
+@router.post("/bid-proposals/{proposal_id}/reject")
+def reject_proposal(proposal_id: str, request: Request) -> dict:
+    user = require_role(request, "buyer")
+    repo, now = request.app.state.deps.agent_repo, _now(request)
+    return _decision_view(repo, repo.reject_proposal(proposal_id, user.id, now), now)
+
+
+class BatchApproval(BaseModel):
+    proposal_ids: list[str] = Field(min_length=1, max_length=20)
+
+
+@router.post("/bid-proposals/approve-batch")
+def approve_batch(payload: BatchApproval, request: Request) -> dict:
+    """Each proposal in its own transaction, in the order given; one failure never undoes another."""
+    user = require_role(request, "buyer")
+    repo, now = request.app.state.deps.agent_repo, _now(request)
+    results = []
+    for proposal_id in dict.fromkeys(payload.proposal_ids):  # a repeated id is approved once
+        try:
+            decision = repo.approve_proposal(proposal_id, user.id, now)
+            results.append({"proposal_id": proposal_id, **_decision_view(repo, decision, now)})
+        except ProposalNotFound:
+            results.append({"proposal_id": proposal_id, "result": "not_found"})
+        except ProposalNotPending as exc:
+            results.append({"proposal_id": proposal_id, "result": "not_pending", "status": exc.status})
+    return {"results": results,
+            "placed": sum(r["result"] == "placed" for r in results),
+            "failed": sum(r["result"] != "placed" for r in results)}
+
+
+# --- mandates --------------------------------------------------------------------------
+
+def _mandate_view(repo, mandate: MandateRecord, now: datetime, *, detail: bool = False) -> dict:
+    status = mandate_status(mandate, repo.touched_lots(mandate.id, mandate.buyer_id), repo.proposals(mandate.id),
+                            repo.count_counted_runs(mandate.id), now)
+    body = {
+        "id": mandate.id,
+        "status": mandate.status,
+        "species_id": mandate.species_id,
+        "substitute_species_ids": list(mandate.substitute_species_ids),
+        "target_kg": str(mandate.target_kg),
+        "max_price_per_kg": str(mandate.max_price_per_kg),
+        "budget_total": str(mandate.budget_total),
+        "deadline": _iso(mandate.deadline),
+        "allow_substitutes": mandate.allow_substitutes,
+        "max_turns": mandate.max_turns,
+        "approved_at": _iso(mandate.approved_at),
+        "created_at": _iso(mandate.created_at),
+        "progress": status.as_dict(),
+        "pending_proposals": sum(p.status == "pending" for p in repo.proposals(mandate.id)),
+    }
+    if detail:
+        body["instruction_text"] = mandate.instruction_text
+        said = [r for r in repo.runs(mandate.id) if r.message_to_user]
+        last = said[-1] if said else None
+        question = None
+        if last is not None:
+            finish = [st for st in repo.steps([last.id])[last.id]
+                      if st.tool_name == "finish_turn" and st.status == "ok"]
+            question = (finish[-1].args or {}).get("question") if finish else None
+        body["last_message"] = None if last is None else {
+            "run_id": last.id, "terminal_action": last.terminal_action, "text": last.message_to_user,
+            "question": question, "at": _iso(last.finished_at or last.started_at)}
+    return body
+
+
+def _draft_llm(request: Request):
+    """The injected model (tests), else the configured agent provider."""
+    deps = request.app.state.deps
+    if deps.agent_llm is not None:
+        return deps.agent_llm
+    from apps.main_api.agent.llm import AgentLLMUnavailable, make_agent_llm
+
+    try:
+        return make_agent_llm(request.app.state.settings, session_id=f"pelagis-draft-{uuid4().hex[:12]}")
+    except AgentLLMUnavailable as exc:
+        raise DraftUnavailable(str(exc)) from exc
+
+
+class DraftRequest(BaseModel):
+    instruction: str = Field(min_length=3, max_length=1000)
+
+
+@router.post("/mandates/draft")
+def draft(payload: DraftRequest, request: Request) -> dict:
+    """Proposed fields from the buyer's words. Stores nothing; 503 when no model is available."""
+    require_role(request, "buyer")
+    repo = request.app.state.deps.agent_repo
+    try:
+        return draft_mandate(_draft_llm(request), payload.instruction, repo.list_species(), _now(request))
+    except DraftUnavailable as exc:
+        raise HTTPException(status_code=503, detail={
+            "code": "DRAFT_UNAVAILABLE", "message": "Draf otomatis tidak tersedia. Isi formulir secara manual.",
+            "reason": str(exc)}) from exc
+
+
+class MandateCreate(BaseModel):
+    species_id: str = Field(min_length=1, max_length=120)
+    target_kg: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
+    max_price_per_kg: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    budget_total: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    deadline: datetime
+    allow_substitutes: bool = False
+    max_turns: int = Field(default=20, ge=1, le=50)
+    instruction_text: str | None = Field(default=None, max_length=1000)
+
+
+@router.post("/mandates", status_code=201)
+def create_mandate(payload: MandateCreate, request: Request) -> dict:
+    """Saves the buyer-checked fields as a `draft`; the agent does nothing until /approve."""
+    user = require_role(request, "buyer")
+    repo, now = request.app.state.deps.agent_repo, _now(request)
+    if payload.deadline.tzinfo is None:
+        raise HTTPException(status_code=422, detail="deadline needs a timezone offset")
+    if payload.deadline <= now:
+        raise HTTPException(status_code=422, detail="deadline must be in the future")
+    if payload.species_id not in {s.id for s in repo.list_species()}:
+        raise HTTPException(status_code=422, detail=f"unknown species {payload.species_id!r}")
+    mandate = repo.create_mandate(MandateRecord(
+        id=f"mandate_{uuid4().hex[:16]}", buyer_id=user.id, status="draft", **payload.model_dump()))
+    return _mandate_view(repo, mandate, now, detail=True)
+
+
+@router.get("/mandates")
+def list_mandates(request: Request) -> list[dict]:
+    user = require_role(request, "buyer")
+    repo, now = request.app.state.deps.agent_repo, _now(request)
+    return [_mandate_view(repo, m, now) for m in repo.list_mandates(user.id)]
+
+
+@router.get("/mandates/{mandate_id}")
+def get_mandate(mandate_id: str, request: Request) -> dict:
+    repo, mandate = _owned_mandate(request, mandate_id)
+    return _mandate_view(repo, mandate, _now(request), detail=True)
+
+
+def _transition(request: Request, mandate_id: str, action: str) -> dict:
+    repo, mandate = _owned_mandate(request, mandate_id)
+    now = _now(request)
+    if action in ("approve", "resume") and mandate.deadline <= now:
+        raise HTTPException(status_code=409, detail={"code": "MANDATE_EXPIRED", "message": "Tenggat mandat sudah lewat."})
+    return _mandate_view(repo, repo.transition_mandate(mandate_id, action, now), now, detail=True)
+
+
+@router.post("/mandates/{mandate_id}/approve")
+def approve_mandate(mandate_id: str, request: Request) -> dict:
+    """Gate 1: the agent may start. Writes `mandate_approved` in the same transaction."""
+    return _transition(request, mandate_id, "approve")
+
+
+@router.post("/mandates/{mandate_id}/pause")
+def pause_mandate(mandate_id: str, request: Request) -> dict:
+    return _transition(request, mandate_id, "pause")
+
+
+@router.post("/mandates/{mandate_id}/resume")
+def resume_mandate(mandate_id: str, request: Request) -> dict:
+    """Back to active, with a fresh `mandate_resumed` event so the agent looks again."""
+    return _transition(request, mandate_id, "resume")
+
+
+@router.post("/mandates/{mandate_id}/cancel")
+def cancel_mandate(mandate_id: str, request: Request) -> dict:
+    """Final. Pending proposals of the mandate expire with it."""
+    return _transition(request, mandate_id, "cancel")
+
+
+# --- settings the agent pages need, and web push ----------------------------------------
+
+@router.get("/agent/settings")
+def agent_settings(request: Request) -> dict:
+    """Public: whether demo controls and push exist on this deployment."""
+    settings = request.app.state.settings
+    key = getattr(settings, "vapid_public_key", "") if settings is not None else ""
+    has_private = bool(settings and settings.vapid_private_key.get_secret_value())
+    return {"demo_mode": bool(settings and settings.agent_demo_mode),
+            "push_public_key": key if key and has_private else None}
+
+
+@router.get("/push/vapid-public-key")
+def vapid_public_key(request: Request) -> dict:
+    key = agent_settings(request)["push_public_key"]
+    if key is None:
+        raise HTTPException(status_code=404, detail="web push is not configured")
+    return {"public_key": key}
+
+
+class PushKeys(BaseModel):
+    p256dh: str = Field(min_length=10, max_length=200)
+    auth: str = Field(min_length=10, max_length=100)
+
+
+class PushSubscriptionIn(BaseModel):
+    endpoint: str = Field(min_length=10, max_length=1000, pattern=r"^https://")
+    keys: PushKeys
+
+
+class PushSubscriptionOut(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=1000)
+
+
+@router.post("/push-subscriptions", status_code=204)
+def subscribe(payload: PushSubscriptionIn, request: Request) -> None:
+    user = require_role(request, "buyer")
+    request.app.state.deps.agent_repo.save_push_subscription(user.id, payload.endpoint, payload.keys.model_dump())
+
+
+@router.delete("/push-subscriptions", status_code=204)
+def unsubscribe(payload: PushSubscriptionOut, request: Request) -> None:
+    user = require_role(request, "buyer")
+    request.app.state.deps.agent_repo.delete_push_subscription(user.id, payload.endpoint)
+
+
+# --- demo mode (spec section 15) ---------------------------------------------------------
+
+DEMO_BOT = "buyer_bot_demo"
+
+
+@router.post("/demo/outbid/{lot_id}")
+def demo_outbid(lot_id: str, request: Request) -> dict:
+    """A bot buyer bids Rp1.000/kg above both the current highest bid and any
+    pending proposal on the lot. After an approval it is "outbid" (the agent
+    re-plans); before one it is "beaten to it" (approval fails its recheck).
+    Demo mode only: 404 otherwise, as if the route did not exist."""
+    settings = request.app.state.settings
+    if settings is None or not settings.agent_demo_mode:
+        raise HTTPException(status_code=404, detail="Not Found")
+    require_role(request, "buyer")
+    deps = request.app.state.deps
+    lot = deps.agent_repo.get_lot(lot_id)
+    if lot is None:
+        raise HTTPException(status_code=404, detail=f"no lot {lot_id}")
+    pending = [p.price_per_kg for p in deps.agent_repo.proposals_for_lot(lot_id) if p.status == "pending"]
+    floor = max([lot.highest_per_kg or lot.starting_price_per_kg, *pending])
+    amount = floor + Decimal("1000")
+    deps.lot_repo.place_bid(lot_id, DEMO_BOT, amount)
+    return {"lot_id": lot_id, "bot": DEMO_BOT, "amount_per_kg": str(amount)}
