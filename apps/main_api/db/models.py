@@ -216,7 +216,8 @@ class User(Base):
 # --- Buyer procurement agent (docs/agent-plan.md) --------------------------
 
 MANDATE_STATUSES = ("draft", "active", "completed", "expired", "paused", "cancelled")
-AGENT_EVENT_TYPES = ("mandate_approved", "mandate_resumed", "outbid", "new_lot", "proposal_rejected", "recheck_failed")
+AGENT_EVENT_TYPES = ("mandate_approved", "mandate_resumed", "outbid", "new_lot", "proposal_rejected", "recheck_failed",
+                     "substitute_approved", "proposal_expired")
 AGENT_RUN_STATUSES = ("skipped_by_gate", "running", "completed", "failed")
 RUN_FAILURE_KINDS = ("provider", "internal")
 TERMINAL_ACTIONS = ("proposed", "wait", "ask_user", "escalate", "done", "forced_escalate")
