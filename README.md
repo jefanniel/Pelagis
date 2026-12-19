@@ -242,8 +242,7 @@ carry, so a card field can stay empty even though its cell has a chunk (for exam
 | PostgreSQL + pgvector | 55432 | Docker | Species, knowledge chunks and embeddings, predictions |
 
 `scripts/run_local.sh` still defaults `PELAGIS_FRONTEND_PORT` to 3000, but 3111 is the port used in
-practice: 3000 is often taken by an unrelated app on this machine, and Playwright's `webServer` runs
-`pnpm dev --port 3111` (`apps/frontend/playwright.config.ts`). The API's default CORS allow-list
+practice: 3000 is often taken by an unrelated app on this machine. The API's default CORS allow-list
 covers both, so either port works from a browser without extra configuration.
 
 The browser talks to the Main API directly, so two settings must agree or every request fails:
@@ -442,9 +441,7 @@ that does not look synthetic, so restoring the real dataset later is safe. `seed
 panel and buyer matching have something to work on, and allocates one Nila lot to `buyer_dewi` so
 the review flow is reachable.
 
-`--reset` clears every lot first, including ones published by hand and the one the PRD walkthrough
-publishes on each `playwright test` run. Without it a development database collects another
-allocated Tenggiri every time the e2e suite runs.
+`--reset` clears every lot first, including ones published by hand.
 
 None of these values are authoritative. Replace them with the real dataset before publishing any
 claim about a species.
@@ -561,54 +558,45 @@ Then open `http://localhost:3111`.
 
 ## Run Tests
 
-> **Most test suites are not tracked in git.** `tests/`, every `*.test.ts(x)`, `apps/frontend/e2e/`,
-> `playwright.config.ts` and `vitest.config.ts` are gitignored, so a fresh clone has none of them and
-> the commands below find nothing to run. They work on a checkout that already has them on disk.
-> The RAG evaluation suite in `evals/tests` is tracked; see [Evaluate](#evaluate).
-
-Same `$PY` and `PELAGIS_DATABASE_URL` as above.
+Same `$PY` and `PELAGIS_DATABASE_URL` as above. Every suite below is tracked in git.
 
 ### Backend
 
-```bash
-"$PY" -m pytest tests -q
-```
-
-Expect **300 passed, 4 failed, 6 skipped**. The four failures are all
-`tests/main_api/test_embeddings.py` raising `ModuleNotFoundError: No module named 'numpy'`: the torch
-and sentence-transformers stack is not installed in this venv. They are environmental, not product
-failures. Anything else failing is a real regression.
-
-Subsets, when the database is not up:
+The Python tests live in `evals/tests`, split by marker (`pyproject.toml` lists them).
 
 ```bash
-"$PY" -m pytest -m "not integration and not real_artifact" -q
+"$PY" -m pytest evals/tests/unit -q          # pure logic, no model, network or database: 354 passed
+PELAGIS_DATABASE_URL=... "$PY" -m pytest evals/tests/integration -q   # 46 passed, 8 skipped
 ```
+
+Integration tests skip unless `PELAGIS_DATABASE_URL` is set. They delete the rows they write, but
+point them at a throwaway database: active mandates already in it receive `new_lot` events from the
+lots the tests publish, and the event-lease test then fails. The retrieval and generation layers load
+the E5 model; see [Evaluate](#evaluate).
 
 ### Frontend
 
 ```bash
 cd apps/frontend
-pnpm test     # Vitest: 35 files, 183 tests
-pnpm lint     # 0 errors, 0 warnings
+pnpm test     # Vitest: 3 files, 50 tests
+pnpm lint
 pnpm build    # type check plus production build
 ```
 
+Component tests (`components/**/*.test.tsx`) run in jsdom, which needs Node 22.22 or newer. On
+Node 20 the `lib/` tests still pass and the component file fails to start.
+
 ### End to end
 
-Playwright drives a real browser against the running stack, so start the API and the frontend first.
-Three viewport projects run: `phone` (Pixel 7), `phone-390` (the narrowest width the UI commits
-to) and `desktop`.
+`e2e/agent-queue.spec.ts` drives the installed Chrome at 390 px through the approval queue: five
+tests, no model called. It needs the whole stack running and fresh queue data before each run:
 
 ```bash
+"$PY" -m scripts.seed_agent_demo --reset --with-queue   # three pending proposals
+# API with PELAGIS_AGENT_DEMO_MODE=1, frontend built and started on port 3010
 cd apps/frontend
-npx playwright test                      # 94 passed, 14 skipped
-npx playwright test --project=phone-390  # the narrowest layout alone
+pnpm e2e                                   # or E2E_BASE_URL=http://host:port pnpm e2e
 ```
-
-The skips are honest: the PRD walkthrough runs on one project rather than three because it publishes
-real rows, and the identification specs skip when the CV service is unreachable. `mvp.spec.ts` is
-the eleven-step PRD 27 walkthrough and does exercise the live backend end to end.
 
 ## Evaluate
 
