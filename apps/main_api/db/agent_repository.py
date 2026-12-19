@@ -7,6 +7,7 @@ open across a model call (docs/agent-plan.md decisions 2 and 3).
 
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Callable
@@ -522,6 +523,10 @@ class SqlAgentRepository:
                     if session.get(MandateSubstitute, (row.mandate_id, row.substitute_species_id)) is None:
                         session.add(MandateSubstitute(mandate_id=row.mandate_id,
                                                       species_id=row.substitute_species_id, approved_at=now))
+                    # The species widens what the agent may buy: wake it to look.
+                    session.add(AgentEvent(id=uuid4().hex, mandate_id=row.mandate_id, type="substitute_approved",
+                                           payload={"proposal_id": row.id,
+                                                    "substitute_species_id": row.substitute_species_id}))
                     return self._decide(session, row, "placed", now)
                 return self._fail(session, row, failure, now)
 
@@ -572,14 +577,28 @@ class SqlAgentRepository:
             return None if row is None else _proposal(row)
 
     def expire_proposals(self, now: datetime) -> int:
-        """Pending proposals past their expiry become `expired` (spec: undecided until auction_ends_at)."""
+        """Pending proposals past their expiry become `expired` (spec: undecided until auction_ends_at).
+
+        Their kilos and budget are free again, so each active mandate that lost
+        one gets a `proposal_expired` event in the same transaction, one per
+        mandate however many expired. A paused or ended mandate gets none."""
         with self._session_factory() as session:
-            changed = session.execute(
+            expired = session.execute(
                 update(BidProposal).where(BidProposal.status == "pending", BidProposal.expires_at <= now)
                 .values(status="expired", decided_at=now)
-            ).rowcount or 0
+                .returning(BidProposal.id, BidProposal.mandate_id, BidProposal.lot_id)
+            ).all()
+            by_mandate: dict[str, list] = defaultdict(list)
+            for proposal_id, mandate_id, lot_id in expired:
+                by_mandate[mandate_id].append((proposal_id, lot_id))
+            active = set(session.scalars(select(Mandate.id).where(
+                Mandate.id.in_(list(by_mandate)), Mandate.status == "active"))) if by_mandate else set()
+            for mandate_id in sorted(active):
+                rows = sorted(by_mandate[mandate_id], key=lambda r: (r[1] or "", r[0]))
+                session.add(AgentEvent(id=uuid4().hex, mandate_id=mandate_id, type="proposal_expired", payload={
+                    "proposal_ids": [r[0] for r in rows], "lot_ids": sorted({r[1] for r in rows if r[1]})}))
             session.commit()
-            return changed
+            return len(expired)
 
     @classmethod
     def _lock_and_claim(cls, session: Session, proposal_id: str, buyer_id: str) -> tuple[MandateRecord, BidProposal]:

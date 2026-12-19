@@ -379,6 +379,35 @@ def test_reject_and_expiry(world):
     assert world.repo.get_proposal(first).status == "rejected_by_user"
 
 
+def test_approving_a_substitute_and_expiring_proposals_wake_the_agent(world):
+    """Review finding 7: both used to change what the agent may do without an event."""
+    from apps.main_api.agent.records import ProposalRecord
+
+    with world.factory() as session:
+        from apps.main_api.db.models import Mandate
+        session.get(Mandate, world.key).allow_substitutes = True
+        session.commit()
+    sub = world.repo.create_proposal(ProposalRecord(
+        id=uuid4().hex, mandate_id=world.key, buyer_id=BUYER, kind="substitute", status="pending",
+        substitute_species_id="species_gembolo", reason="test", expires_at=world.now + timedelta(days=1)))
+    assert world.repo.approve_proposal(sub.id, BUYER, datetime.now(timezone.utc)).outcome == "placed"
+    events = world.repo.events(world.key)
+    assert [(e.type, e.payload) for e in events] == [
+        ("substitute_approved", {"proposal_id": sub.id, "substitute_species_id": "species_gembolo"})]
+
+    bid = _sql_proposal(world, world.lot_ids[0], 70000)
+    assert world.repo.expire_proposals(datetime.now(timezone.utc) + timedelta(hours=4)) == 1
+    expired = [e for e in world.repo.events(world.key) if e.type == "proposal_expired"]
+    assert [e.payload for e in expired] == [{"proposal_ids": [bid], "lot_ids": [world.lot_ids[0]]}]
+
+
+def test_expiry_writes_no_event_for_a_paused_mandate(world):
+    _sql_proposal(world, world.lot_ids[0], 70000)
+    world.repo.set_mandate_status(world.key, "paused")
+    assert world.repo.expire_proposals(datetime.now(timezone.utc) + timedelta(hours=4)) == 1
+    assert world.repo.events(world.key) == []
+
+
 # --- outbox and worker leases on Postgres -------------------------------------------------
 
 def test_publishing_writes_one_new_lot_event_per_wanting_mandate(world):
