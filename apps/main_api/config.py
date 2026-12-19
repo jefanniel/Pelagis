@@ -1,0 +1,101 @@
+from pathlib import Path
+from typing import Literal
+
+from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# Both spellings, since tools disagree on which they resolve.
+DEFAULT_CORS_ALLOW_ORIGINS = (
+    "http://localhost:3000,http://127.0.0.1:3000,"
+    "http://localhost:3111,http://127.0.0.1:3111"
+)
+
+
+def parse_origins(value: str) -> list[str]:
+    """Split a comma-separated origin list. Blank denies every origin."""
+    return [origin.strip() for origin in value.split(",") if origin.strip()]
+
+
+class MainSettings(BaseSettings):
+    """Application settings.
+
+    Secrets are typed as SecretStr and only exposed via get_secret_value(),
+    so repr()/serialization never leaks them. The OpenCode API key is blank by
+    default; it is required only when the production OpenCode client is
+    constructed (a later task), not for settings construction or unit tests.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = Field(validation_alias=AliasChoices("PELAGIS_DATABASE_URL", "database_url"))
+    cv_service_url: str = Field(default="http://localhost:8001", validation_alias=AliasChoices("PELAGIS_CV_SERVICE_URL", "cv_service_url"))
+    cv_timeout_seconds: float = Field(default=30.0, validation_alias=AliasChoices("PELAGIS_CV_TIMEOUT_SECONDS", "cv_timeout_seconds"))
+    cv_max_image_bytes: int = Field(default=10 * 1024 * 1024, validation_alias=AliasChoices("PELAGIS_CV_MAX_IMAGE_BYTES", "cv_max_image_bytes"))
+    image_storage_dir: Path = Field(default=Path("data/images"), validation_alias=AliasChoices("PELAGIS_IMAGE_STORAGE_DIR", "image_storage_dir"))
+    embedding_model_name: str = Field(default="intfloat/multilingual-e5-base", validation_alias=AliasChoices("PELAGIS_EMBEDDING_MODEL_NAME", "embedding_model_name"))
+    embedding_dimension: int = Field(default=768, validation_alias=AliasChoices("PELAGIS_EMBEDDING_DIMENSION", "embedding_dimension"))
+    embedding_device: str = Field(default="cpu", validation_alias=AliasChoices("PELAGIS_EMBEDDING_DEVICE", "embedding_device"))
+    opencode_go_base_url: str = Field(default="https://opencode.ai/zen/go/v1", validation_alias=AliasChoices("PELAGIS_OPENCODE_GO_BASE_URL", "opencode_go_base_url"))
+    # Blank key allowed; the production OpenCode client constructor enforces it.
+    opencode_go_api_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("OPENCODE_GO_API_KEY", "opencode_go_api_key"))
+    opencode_go_model: str = Field(default="gpt-6-luna", validation_alias=AliasChoices("PELAGIS_OPENCODE_GO_MODEL", "opencode_go_model"))
+    opencode_go_timeout_seconds: float = Field(default=60.0, validation_alias=AliasChoices("PELAGIS_OPENCODE_GO_TIMEOUT_SECONDS", "opencode_go_timeout_seconds"))
+    # Responses-API reasoning effort for every card LLM call (none|low|medium|high|xhigh|max);
+    # "low" had the best fact coverage per dollar in the 11-species sweep (evals/results/iteration-3).
+    opencode_go_reasoning_effort: str | None = Field(default="low", validation_alias=AliasChoices("PELAGIS_OPENCODE_GO_REASONING_EFFORT", "opencode_go_reasoning_effort"))
+    # A plain string: pydantic-settings would JSON-parse a list[str] field.
+    cors_allow_origins: str = Field(
+        default=DEFAULT_CORS_ALLOW_ORIGINS,
+        validation_alias=AliasChoices("PELAGIS_CORS_ALLOW_ORIGINS", "cors_allow_origins"),
+    )
+    # Blank means a random secret per process (services/session.py): sessions
+    # then die on every restart and differ between workers, but nobody can
+    # forge one from a value published in the repository.
+    session_secret: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("PELAGIS_SESSION_SECRET", "session_secret"))
+    # Off by default because local development is plain http, where a Secure
+    # cookie is never sent back. Turn it on behind https.
+    session_cookie_secure: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_SESSION_COOKIE_SECURE", "session_cookie_secure"))
+
+    # Buyer procurement agent (docs/agent-plan.md). Off unless switched on:
+    # the kill switch is the first pre-model gate check.
+    agent_enabled: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_AGENT_ENABLED", "agent_enabled"))
+    agent_worker_enabled: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_AGENT_WORKER_ENABLED", "agent_worker_enabled"))
+    agent_poll_seconds: float = Field(default=3.0, validation_alias=AliasChoices("PELAGIS_AGENT_POLL_SECONDS", "agent_poll_seconds"))
+    agent_max_steps: int = Field(default=8, validation_alias=AliasChoices("PELAGIS_AGENT_MAX_STEPS", "agent_max_steps"))
+    # Which provider the agent's model runs on; knowledge cards always use
+    # OpenCode Go. Switching is env only (agent/llm.py).
+    agent_provider: Literal["opencode_go", "gemini"] = Field(default="opencode_go", validation_alias=AliasChoices("PELAGIS_AGENT_PROVIDER", "agent_provider"))
+    # Overrides the selected provider's model. Blank: PELAGIS_OPENCODE_GO_MODEL
+    # and _REASONING_EFFORT for opencode_go; PELAGIS_GEMINI_MODEL and Gemini's
+    # own default effort for gemini.
+    agent_model: str | None = Field(default=None, validation_alias=AliasChoices("PELAGIS_AGENT_MODEL", "agent_model"))
+    agent_reasoning_effort: str | None = Field(default=None, validation_alias=AliasChoices("PELAGIS_AGENT_REASONING_EFFORT", "agent_reasoning_effort"))
+    # responses | chat_completions | google_genai. Blank: responses for
+    # opencode_go (as the card client), google_genai for gemini: its
+    # OpenAI-compatible endpoint drops thought signatures, so multi-turn tool
+    # calls fail with 400 (smoke test, 2026-12-19). See agent/llm.py.
+    agent_transport: Literal["responses", "chat_completions", "google_genai"] | None = Field(default=None, validation_alias=AliasChoices("PELAGIS_AGENT_TRANSPORT", "agent_transport"))
+    gemini_api_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("GEMINI_API_KEY", "gemini_api_key"))
+    # No default: Gemini model ids change often and free-tier access differs
+    # per model; scripts/agent_smoke_test.py lists the ids the key can use.
+    gemini_model: str | None = Field(default=None, validation_alias=AliasChoices("PELAGIS_GEMINI_MODEL", "gemini_model"))
+    gemini_base_url: str = Field(default="https://generativelanguage.googleapis.com/v1beta/openai/", validation_alias=AliasChoices("PELAGIS_GEMINI_BASE_URL", "gemini_base_url"))
+    agent_run_timeout_seconds: int = Field(default=300, validation_alias=AliasChoices("PELAGIS_AGENT_RUN_TIMEOUT_SECONDS", "agent_run_timeout_seconds"))
+    agent_event_max_age_seconds: int = Field(default=600, validation_alias=AliasChoices("PELAGIS_AGENT_EVENT_MAX_AGE_SECONDS", "agent_event_max_age_seconds"))
+    agent_demo_mode: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_AGENT_DEMO_MODE", "agent_demo_mode"))
+    # Web push (VAPID). Both keys blank: push is off and the app badge carries the queue.
+    # Generate a pair with `python -m scripts.generate_vapid_keys`.
+    vapid_public_key: str = Field(default="", validation_alias=AliasChoices("PELAGIS_VAPID_PUBLIC_KEY", "vapid_public_key"))
+    vapid_private_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("PELAGIS_VAPID_PRIVATE_KEY", "vapid_private_key"))
+    vapid_subject: str = Field(default="mailto:admin@pelagis.invalid", validation_alias=AliasChoices("PELAGIS_VAPID_SUBJECT", "vapid_subject"))
+
+    @field_validator("agent_transport", "agent_model", "agent_reasoning_effort", "gemini_model", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value):
+        # .env.example lists these as `NAME=`; blank means "use the default".
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return parse_origins(self.cors_allow_origins)
