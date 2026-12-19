@@ -1,0 +1,199 @@
+"""Gate 2 through the HTTP endpoints, on the in-memory store: approve places the
+bid, every recheck failure is recorded with a readable reason and a
+recheck_failed event, reject writes proposal_rejected, a batch decides each
+proposal on its own."""
+
+from dataclasses import replace
+from datetime import timedelta
+from decimal import Decimal
+
+import pytest
+from fastapi.testclient import TestClient
+
+from apps.main_api.agent.approval import rupiah
+from apps.main_api.agent.tools import ToolContext, call_tool
+from apps.main_api.agent.write_tools import AGENT_TOOLS
+from apps.main_api.services.session import COOKIE_NAME, SessionService, SessionUser
+from evals.agent_fakes import InMemoryAgentRepository
+from evals.tests.unit.test_agent_core import NOW, RIVAL, SPECIES, _lot, _mandate
+
+pytestmark = pytest.mark.unit
+
+DEWI = SessionUser(id="buyer_dewi", role="buyer", name="Dewi", username="dewi")
+OTHER = SessionUser(id="buyer_other", role="buyer", name="Other", username="other")
+RIAN = SessionUser(id="op_rian", role="operator", name="Rian", username="rian")
+
+
+@pytest.fixture
+def repo():
+    repo = InMemoryAgentRepository(SPECIES, start=NOW)
+    repo.create_mandate(_mandate())
+    repo.add_lot(_lot("a", kg="20"))
+    repo.add_bid("a", RIVAL, "66000")
+    repo.add_lot(_lot("b", kg="30", ends_in=timedelta(hours=5)))
+    return repo
+
+
+def _propose(repo, lot_id, price):
+    ctx = ToolContext(repo=repo, mandate=repo.get_mandate("m1"), now=NOW, run_id=None)
+    result = call_tool(ctx, AGENT_TOOLS, "propose_bid", {"lot_id": lot_id, "price_per_kg": price, "reason": "Cocok."})
+    assert result["ok"], result
+    return result["data"]["proposal_id"]
+
+
+@pytest.fixture
+def client(repo):
+    from apps.main_api.main import create_main_app
+    from apps.main_api.ports import AppDependencies
+
+    stub = object()
+    app = create_main_app(deps=AppDependencies(cv_client=stub, species_repo=stub, prediction_repo=stub,
+                                               image_store=stub, embedder=stub, agent_repo=repo,
+                                               session_service=SessionService()))
+    app.state.clock = lambda: NOW
+
+    def make(user):
+        c = TestClient(app)
+        c.cookies.set(COOKIE_NAME, app.state.deps.session_service.dump(user))
+        return c
+
+    return make
+
+
+def _events(repo, kind):
+    return [e for e in repo.events("m1") if e.type == kind]
+
+
+def test_approve_places_the_bid(repo, client):
+    pid = _propose(repo, "a", 70000)
+    body = client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve").json()
+    assert body["result"] == "placed" and body["proposal"]["status"] == "placed"
+    assert body["proposal"]["lot"]["i_am_leading"] is True
+    assert repo.get_lot("a").leader_buyer_id == "buyer_dewi" and repo.get_lot("a").highest_per_kg == 70000
+    assert repo.get_proposal(pid).placed_bid_id is not None
+    [touched] = repo.touched_lots("m1", "buyer_dewi")
+    assert touched.lot_id == "a" and touched.buyer_max_bid == Decimal("70000")
+
+
+def test_a_second_approval_is_409(repo, client):
+    pid = _propose(repo, "a", 70000)
+    c = client(DEWI)
+    assert c.post(f"/api/v1/bid-proposals/{pid}/approve").status_code == 200
+    second = c.post(f"/api/v1/bid-proposals/{pid}/approve")
+    assert second.status_code == 409 and second.json()["status"] == "placed"
+    assert len([b for _, b in repo.bids_ if b.buyer_id == "buyer_dewi"]) == 1
+
+
+def test_outbid_before_approval_fails_the_recheck_with_a_readable_reason(repo, client):
+    pid = _propose(repo, "a", 70000)
+    repo.place_bid("a", RIVAL, "71000", NOW)
+    body = client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve").json()
+    assert (body["result"], body["failure_code"]) == ("failed_recheck", "OUTBID")
+    assert body["message"] == "Keduluan bid lain Rp71.000/kg."
+    assert body["proposal"]["failure"] == {"code": "OUTBID", "message": "Keduluan bid lain Rp71.000/kg."}
+    [event] = _events(repo, "recheck_failed")
+    assert event.payload == {"proposal_id": pid, "lot_id": "a", "failure_code": "OUTBID"}
+
+
+@pytest.mark.parametrize("change,code", [
+    (lambda repo: repo.set_mandate_status("m1", "paused"), "MANDATE_NOT_ACTIVE"),
+    (lambda repo: repo.mandates.__setitem__("m1", replace(repo.mandates["m1"], deadline=NOW - timedelta(seconds=1))),
+     "MANDATE_EXPIRED"),
+    (lambda repo: repo.lots.__setitem__("a", replace(repo.lots["a"], status="closed")), "LOT_CLOSED"),
+    (lambda repo: repo.add_bid("a", "buyer_dewi", "69000"), "ALREADY_LEADING"),
+])
+def test_recheck_failures(repo, client, change, code):
+    pid = _propose(repo, "a", 70000)
+    change(repo)
+    body = client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve").json()
+    assert (body["result"], body["failure_code"]) == ("failed_recheck", code)
+    assert body["message"]  # always something the buyer can read
+    assert repo.get_proposal(pid).status == "failed_recheck"
+
+
+def test_expired_proposal_cannot_be_approved(repo, client):
+    pid = _propose(repo, "a", 70000)
+    repo.proposals_[pid] = replace(repo.proposals_[pid], expires_at=NOW - timedelta(seconds=1))
+    body = client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve").json()
+    assert body["failure_code"] == "PROPOSAL_EXPIRED"
+
+
+def test_budget_is_rechecked_with_what_happened_since(repo, client):
+    first = _propose(repo, "a", 70000)                 # 20 kg x 70,000 = 1,400,000
+    c = client(DEWI)
+    assert c.post(f"/api/v1/bid-proposals/{first}/approve").json()["result"] == "placed"
+    second = _propose(repo, "b", 80000)                # 30 kg x 80,000 = 2,400,000; 3,800,000 of 4,000,000
+    repo.add_bid("a", "buyer_dewi", "90000")           # a manual raise on the touched lot: +400,000 committed
+    body = c.post(f"/api/v1/bid-proposals/{second}/approve").json()
+    assert body["failure_code"] == "BUDGET_EXCEEDED" and "Anggaran" in body["message"]
+
+
+def test_reject_writes_an_event_and_ends_the_proposal(repo, client):
+    pid = _propose(repo, "b", 61000)
+    c = client(DEWI)
+    body = c.post(f"/api/v1/bid-proposals/{pid}/reject").json()
+    assert body["result"] == "rejected" and body["proposal"]["status"] == "rejected_by_user"
+    assert _events(repo, "proposal_rejected")[0].payload["proposal_id"] == pid
+    assert c.post(f"/api/v1/bid-proposals/{pid}/approve").status_code == 409
+
+
+def test_only_the_owner_can_decide(repo, client):
+    pid = _propose(repo, "b", 61000)
+    assert client(OTHER).post(f"/api/v1/bid-proposals/{pid}/approve").status_code == 404
+    assert client(OTHER).post(f"/api/v1/bid-proposals/{pid}/reject").status_code == 404
+    assert client(RIAN).post(f"/api/v1/bid-proposals/{pid}/approve").status_code == 403
+    assert client(OTHER).get("/api/v1/bid-proposals").json() == []
+
+
+def test_batch_decides_each_proposal_on_its_own(repo, client):
+    ok_id = _propose(repo, "b", 61000)
+    doomed = _propose(repo, "a", 70000)
+    repo.place_bid("a", RIVAL, "75000", NOW)
+    body = client(DEWI).post("/api/v1/bid-proposals/approve-batch",
+                             json={"proposal_ids": [ok_id, doomed, "missing", ok_id]}).json()
+    results = {r["proposal_id"]: r["result"] for r in body["results"]}
+    assert results == {ok_id: "placed", doomed: "failed_recheck", "missing": "not_found"}
+    assert (body["placed"], body["failed"]) == (1, 2)
+
+
+def test_queue_shows_what_the_buyer_decides_on(repo, client):
+    _propose(repo, "a", 70000)
+    [item] = client(DEWI).get("/api/v1/bid-proposals?status=pending").json()
+    assert (item["total"], item["price_per_kg"], item["quantity_kg"]) == ("1400000.00", "70000.00", "20")
+    assert item["lot"]["minutes_left"] == 180 and item["lot"]["published_at"]
+    assert item["lot"]["landed_at"] is None  # the card then says "Dipublikasikan"
+    assert item["benchmark"]["source"] in ("pelagis_winning_prices", "lot_prices")
+    assert client(DEWI).get("/api/v1/bid-proposals?status=bogus").status_code == 422
+
+
+def test_approved_substitute_joins_the_mandate(repo, client):
+    repo.mandates["m1"] = _mandate(allow_substitutes=True)
+    ctx = ToolContext(repo=repo, mandate=repo.get_mandate("m1"), now=NOW)
+    pid = call_tool(ctx, AGENT_TOOLS, "propose_substitute",
+                    {"species_id": "species_kembung", "reason": "Disebut di kartu."})["data"]["proposal_id"]
+    body = client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve").json()
+    assert body["result"] == "placed" and body["proposal"]["verified"] is False
+    assert repo.get_mandate("m1").species_set == ("species_tenggiri", "species_kembung")
+
+
+def test_being_outbid_after_approval_wakes_the_agent(repo, client):
+    pid = _propose(repo, "a", 70000)
+    client(DEWI).post(f"/api/v1/bid-proposals/{pid}/approve")
+    repo.place_bid("a", RIVAL, "72000", NOW)
+    [event] = _events(repo, "outbid")
+    assert event.payload["lot_id"] == "a" and event.payload["new_amount_per_kg"] == "72000"
+
+
+def test_rupiah_formatting():
+    assert rupiah(Decimal("86000")) == "Rp86.000"
+    assert rupiah(Decimal("1675000.00")) == "Rp1.675.000"
+    assert rupiah(Decimal("66000.50")) == "Rp66.000,50"
+
+
+def test_queue_carries_the_landing_time_when_the_operator_entered_one(repo, client):
+    from dataclasses import replace
+    landed = NOW - timedelta(hours=2)
+    repo.lots["a"] = replace(repo.lots["a"], landed_at=landed)
+    _propose(repo, "a", 70000)
+    [item] = client(DEWI).get("/api/v1/bid-proposals?status=pending").json()
+    assert item["lot"]["landed_at"] == landed.isoformat()
