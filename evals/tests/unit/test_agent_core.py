@@ -94,6 +94,31 @@ def test_tie_goes_to_the_earliest_bid(repo):
     assert _status(repo).kg_leading == 0
 
 
+def test_a_lot_counts_only_for_the_mandate_whose_bid_holds_it(repo):
+    # Mandate m1 bids, is outbid, then the same buyer's mandate m2 bids higher and wins.
+    repo.create_mandate(_mandate(id="m2"))
+    repo.add_lot(_lot("shared", kg="20", status="allocated", allocated_buyer_id=BUYER))
+    first = repo.add_bid("shared", BUYER, "70000")
+    repo.add_bid("shared", RIVAL, "71000")
+    second = repo.add_bid("shared", BUYER, "72000")
+    repo.add_proposal(replace(_proposal("shared", "placed"), placed_bid_id=first.id))
+    repo.add_proposal(replace(_proposal("shared", "placed", price="72000"), mandate_id="m2", placed_bid_id=second.id))
+
+    assert (_status(repo).kg_won, _status(repo).committed) == (Decimal("0.000"), Decimal("0.00"))
+    m2 = repo.get_mandate("m2")
+    other = mandate_status(m2, repo.touched_lots("m2", BUYER), repo.proposals("m2"), 0, NOW)
+    assert other.kg_won == Decimal("20.000")
+
+
+def test_a_manual_raise_keeps_the_lot_with_the_mandate_that_placed(repo):
+    repo.add_lot(_lot("raised", kg="20"))
+    placed = repo.add_bid("raised", BUYER, "70000")
+    repo.add_proposal(replace(_proposal("raised", "placed"), placed_bid_id=placed.id))
+    repo.add_bid("raised", RIVAL, "71000")
+    repo.add_bid("raised", BUYER, "73000")  # the buyer raises by hand
+    assert _status(repo).kg_leading == Decimal("20.000")
+
+
 def test_price_stats_match_percentile_cont_and_hide_thin_data():
     assert price_stats([Decimal("1"), Decimal("2")]) == {"n": 2, "insufficient_data": True}
     stats = price_stats([Decimal(v) for v in ("70000", "72000", "75000", "80000")])

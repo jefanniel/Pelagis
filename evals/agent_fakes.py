@@ -250,6 +250,8 @@ class InMemoryAgentRepository:
         placed = {p.lot_id for p in self.proposals_.values() if p.mandate_id == mandate_id and p.status == "placed"}
         touched = []
         for lot_id in sorted(placed):
+            if self._holder(lot_id, buyer_id) != mandate_id:
+                continue  # a later bid by another of the buyer's mandates holds it
             lot = self.lots[lot_id]
             leader = self._leader(lot_id)
             own = [b.amount_per_kg for b in self._lot_bids(lot_id) if b.buyer_id == buyer_id]
@@ -259,6 +261,18 @@ class InMemoryAgentRepository:
                 buyer_max_bid=max(own) if own else None,
             ))
         return touched
+
+    def _holder(self, lot_id: str, buyer_id: str) -> str | None:
+        """The mandate whose placed bid is the buyer's latest agent bid on the lot (as _q_touched)."""
+        bids = {bid.id: bid for bid_lot, bid in self.bids_ if bid_lot == lot_id}
+        placed = [p for p in self.proposals_.values()
+                  if p.lot_id == lot_id and p.buyer_id == buyer_id and p.status == "placed"]
+        with_bid = [p for p in placed if p.placed_bid_id in bids]
+        if with_bid:
+            best = max(with_bid, key=lambda p: (bids[p.placed_bid_id].amount_per_kg, bids[p.placed_bid_id].created_at))
+            return best.mandate_id
+        # Hand-built proposals without a bid id: the latest one holds the lot.
+        return max(placed, key=lambda p: p.created_at or T0).mandate_id if placed else None
 
     def create_proposal(self, proposal: ProposalRecord) -> ProposalRecord:
         if proposal.lot_id is not None and any(
@@ -336,10 +350,11 @@ class InMemoryAgentRepository:
         updated = self._set(proposal, now, status="failed_recheck", failure_code=failure[0], evidence=evidence)
         return Decision(updated, "failed_recheck", *failure)
 
-    def approve_proposal(self, proposal_id: str, buyer_id: str, now: datetime) -> Decision:
+    def approve_proposal(self, proposal_id: str, buyer_id: str, now) -> Decision:
         from apps.main_api.errors import BidOutbid, LotClosed
 
         proposal = self._claim(proposal_id, buyer_id)
+        now = now() if callable(now) else now  # a clock is read after the claim, as the SQL store does
         mandate = self.mandates[proposal.mandate_id]
         if proposal.kind == "substitute":
             failure = recheck_substitute(mandate, proposal, now)

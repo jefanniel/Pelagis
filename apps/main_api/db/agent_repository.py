@@ -69,6 +69,10 @@ def _leader_lateral():
     )
 
 
+def _read(now: datetime | Callable[[], datetime]) -> datetime:
+    return now() if callable(now) else now
+
+
 # Queries that take the caller's session, so the approval transaction reads
 # exactly what the tools read, under its own locks.
 
@@ -80,14 +84,27 @@ def _q_counted_runs(session: Session, mandate_id: str) -> int:
 
 
 def _q_touched(session: Session, mandate_id: str, buyer_id: str) -> list[TouchedLot]:
+    """Lots this mandate holds: it placed a bid there, and of the buyer's agent-placed
+    bids on the lot, the latest (the highest, since each must beat the last) is this
+    mandate's. A lot another of the buyer's mandates bid on later belongs to that one.
+    A manual raise has no proposal behind it, so the lot stays with the mandate that
+    placed last."""
     leader = _leader_lateral()
+    holder = (
+        select(BidProposal.mandate_id)
+        .join(Bid, Bid.id == BidProposal.placed_bid_id)
+        .where(BidProposal.lot_id == Lot.id, BidProposal.buyer_id == buyer_id, BidProposal.status == "placed")
+        .order_by(Bid.amount_per_kg.desc(), Bid.created_at.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
     placed = select(BidProposal.lot_id).where(BidProposal.mandate_id == mandate_id, BidProposal.status == "placed")
     own_max = (
         select(func.max(Bid.amount_per_kg)).where(Bid.lot_id == Lot.id, Bid.buyer_id == buyer_id).scalar_subquery()
     )
     rows = session.execute(
         select(Lot, leader.c.leader_buyer_id, own_max.label("own_max")).outerjoin(leader, true())
-        .where(Lot.id.in_(placed))
+        .where(Lot.id.in_(placed), holder == mandate_id)
     ).all()
     return [
         TouchedLot(
@@ -417,18 +434,23 @@ class SqlAgentRepository:
 
     # --- Gate 2: approval -------------------------------------------------
 
-    def approve_proposal(self, proposal_id: str, buyer_id: str, now: datetime) -> Decision:
+    def approve_proposal(self, proposal_id: str, buyer_id: str,
+                         now: datetime | Callable[[], datetime]) -> Decision:
         """Claim, recheck and place in ONE transaction (spec section 8).
 
         Locks in a fixed order, proposal -> mandate -> lot, so two approvals
         never deadlock. A concurrent approval of the same proposal waits on the
-        proposal lock, then finds it no longer pending: ProposalNotPending (409)."""
+        proposal lock, then finds it no longer pending: ProposalNotPending (409).
+
+        `now` may be a clock; it is read once every lock is held, so time spent
+        waiting on a lock cannot let a bid in after the auction ended."""
         from apps.main_api.db.lot_repository import _place_bid_in
 
         with self._session_factory() as session:
             row = self._claim(session, proposal_id, buyer_id)
             mandate = _q_mandate(session, row.mandate_id, lock=True)
             if row.kind == "substitute":
+                now = _read(now)
                 failure = recheck_substitute(mandate, _proposal(row), now)
                 if failure is None:
                     if session.get(MandateSubstitute, (row.mandate_id, row.substitute_species_id)) is None:
@@ -438,6 +460,7 @@ class SqlAgentRepository:
                 return self._fail(session, row, failure, now)
 
             session.execute(select(Lot.id).where(Lot.id == row.lot_id).with_for_update())
+            now = _read(now)
             lot = _q_lot_view(session, row.lot_id)
             status = mandate_status(mandate, _q_touched(session, mandate.id, mandate.buyer_id),
                                     _q_proposals(session, mandate.id), _q_counted_runs(session, mandate.id), now)
