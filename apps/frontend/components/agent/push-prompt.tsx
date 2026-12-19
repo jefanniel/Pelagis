@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { BellRinging } from '@phosphor-icons/react/dist/ssr'
 import { Button } from '@/components/common/button'
-import { enablePush, pushState, type PushState } from '@/lib/agent/push'
+import { enablePush, pushState, syncPush, type PushState } from '@/lib/agent/push'
 import { ID } from '@/lib/agent/strings'
 
 const T = ID.push
@@ -22,7 +22,11 @@ export function PushPrompt({ publicKey }: { publicKey: string | null }) {
   useEffect(() => {
     let alive = true
     pushState().then(
-      (s) => alive && setState(s),
+      (s) => {
+        // This browser may have subscribed under another buyer: claim it for this one.
+        if (s === 'enabled') void syncPush().catch(() => undefined)
+        if (alive) setState(s)
+      },
       () => alive && setState('unsupported')
     )
     return () => {

@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from apps.main_api.agent.accounting import mandate_status
 from apps.main_api.agent.approval import Decision, ProposalNotFound, ProposalNotPending
 from apps.main_api.agent.drafting import DraftUnavailable, draft_mandate
+from apps.main_api.agent.push import allowed_endpoint
 from apps.main_api.agent.draft_limits import DraftBusy, DraftLimiter, DraftRateLimited
 from apps.main_api.agent.records import MandateRecord
 from apps.main_api.errors import MandateNotFound
@@ -414,7 +415,11 @@ class PushSubscriptionOut(BaseModel):
 
 @router.post("/push-subscriptions", status_code=204)
 def subscribe(payload: PushSubscriptionIn, request: Request) -> None:
+    """Only a browser push service's URL (agent/push.py PUSH_HOSTS): the server
+    later POSTs to it. A buyer keeps their newest five devices."""
     user = require_role(request, "buyer")
+    if not allowed_endpoint(payload.endpoint):
+        raise HTTPException(status_code=422, detail="endpoint is not a known web push service")
     request.app.state.deps.agent_repo.save_push_subscription(user.id, payload.endpoint, payload.keys.model_dump())
 
 
