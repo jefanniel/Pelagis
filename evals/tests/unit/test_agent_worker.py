@@ -113,3 +113,64 @@ def test_each_tick_expires_proposals_and_mandates(repo):
     report = tick(repo, SETTINGS, factory(ScriptedLLM([])), lambda: NOW + timedelta(days=10))
     assert report.expired_proposals == 1 and repo.get_proposal(pid).status == "expired"
     assert report.expired_mandates == ["m1"] and repo.get_mandate("m1").status == "expired"
+
+
+# --- liveness: outages, delays ---------------------------------------------------
+
+def test_a_model_outage_is_retried_not_dropped(repo):
+    event = repo.add_event("m1", "mandate_approved", created_at=NOW)
+    llm = ScriptedLLM([RuntimeError("503 Service Unavailable"), _finish()])
+    [failed] = tick(repo, SETTINGS, factory(llm), lambda: NOW + timedelta(minutes=1)).outcomes
+    assert failed.status == "failed"
+    assert repo.get_event(event.id).processed_at is None  # kept for a retry
+    assert tick(repo, SETTINGS, factory(llm), lambda: NOW + timedelta(minutes=1, seconds=20)).outcomes == []
+    [retried] = tick(repo, SETTINGS, factory(llm), lambda: NOW + timedelta(minutes=5)).outcomes
+    assert retried.status == "completed" and retried.terminal_action == "wait"
+    assert repo.get_event(event.id).processed_at is not None
+
+
+def test_after_the_last_failed_attempt_the_buyer_is_told(repo):
+    from apps.main_api.agent.worker import RUN_FAILED_MESSAGE
+    from evals.tests.unit.test_agent_push import FakeSender, _subscribe
+
+    _subscribe(repo)
+    sender = FakeSender()
+    event = repo.add_event("m1", "mandate_approved", created_at=NOW)
+    llm = ScriptedLLM([RuntimeError("503")] * MAX_ATTEMPTS)
+    statuses = []
+    for minute in range(1, 60):
+        report = tick(repo, SETTINGS, factory(llm), lambda: NOW + timedelta(minutes=minute), sender=sender)
+        statuses += [o.status for o in report.outcomes]
+    assert statuses == ["failed"] * MAX_ATTEMPTS
+    assert repo.get_event(event.id).processed_at is not None
+    last = repo.runs("m1")[-1]
+    assert last.status == "failed" and last.message_to_user == RUN_FAILED_MESSAGE
+    assert [payload["body"] for _, payload in sender.sent] == [RUN_FAILED_MESSAGE]
+
+
+def test_a_delayed_event_still_runs_against_current_state(repo):
+    # Thirty mandates matched one lot: this one waited 15 minutes in the queue.
+    repo.add_event("m1", "new_lot", {"lot_ids": ["a"]}, created_at=NOW)
+    llm = ScriptedLLM([_finish()])
+    [outcome] = tick(repo, SETTINGS, factory(llm), lambda: NOW + timedelta(minutes=15)).outcomes
+    assert outcome.status == "completed"
+    assert '"delayed_minutes": 15' in llm.seen[0][1].content
+
+
+def test_a_crashed_event_gets_its_third_attempt_through_the_real_gate(repo, monkeypatch):
+    event = repo.add_event("m1", "new_lot", {"lot_ids": ["a"]}, created_at=NOW)
+    real_finish, crashes = repo.finish_run, []
+
+    def flaky_finish(run_id, status, **fields):
+        if len(crashes) < 2:
+            crashes.append(run_id)
+            raise RuntimeError("database went away")
+        return real_finish(run_id, status, **fields)
+
+    monkeypatch.setattr(repo, "finish_run", flaky_finish)
+    llm = ScriptedLLM([_finish(), _finish(), _finish()])
+    reports = [tick(repo, SETTINGS, factory(llm), lambda: NOW + timedelta(minutes=m)) for m in (1, 8, 15)]
+    assert [r.crashed for r in reports] == [1, 1, 0]
+    [outcome] = reports[-1].outcomes
+    assert outcome.status == "completed" and outcome.gate_failed is None
+    assert repo.get_event(event.id).processed_at is not None

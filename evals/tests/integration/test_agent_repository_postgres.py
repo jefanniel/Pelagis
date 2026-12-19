@@ -461,3 +461,40 @@ def test_push_subscription_upsert_by_endpoint(world):
         assert not world.repo.delete_push_subscription(BUYER, endpoint)
     finally:
         world.repo.delete_push_subscription(RIVAL, endpoint)
+
+
+def test_allocation_completes_a_mandate_whose_target_is_won(world):
+    from apps.main_api.db.models import BidProposal, Mandate
+
+    lot_a = world.lot_ids[0]  # 20 kg, ends in 2 hours
+    full = f"{world.key}_full"
+    world.repo.create_mandate(replace(world.mandate, id=full, target_kg=Decimal("20"), substitute_species_ids=()))
+    try:
+        _placed_proposal(world, lot_a, world.lots.place_bid(lot_a, BUYER, Decimal("70000")).id, mandate_id=full)
+        world.lots.allocate(lot_a, now=world.now + timedelta(hours=2, seconds=1))
+        assert world.repo.get_mandate(full).status == "completed"
+        assert world.repo.get_mandate(world.key).status == "active"  # no bid on the lot
+
+        later = world.now + timedelta(days=3)
+        expired = world.repo.expire_mandates(later)
+        assert world.key in expired and full not in expired
+        assert world.repo.get_mandate(world.key).status == "expired"
+    finally:
+        with world.factory() as session:
+            session.execute(delete(BidProposal).where(BidProposal.mandate_id == full))
+            session.execute(delete(Mandate).where(Mandate.id == full))
+            session.commit()
+
+
+def test_expiry_completes_a_fulfilled_mandate(world):
+    from apps.main_api.db.models import Lot, Mandate
+
+    lot_a = world.lot_ids[0]  # 20 kg
+    _placed_proposal(world, lot_a, world.lots.place_bid(lot_a, BUYER, Decimal("70000")).id)
+    with world.factory() as session:  # won before allocation completed mandates, so still active
+        lot = session.get(Lot, lot_a)
+        lot.status, lot.allocated_buyer_id = "allocated", BUYER
+        session.get(Mandate, world.key).target_kg = Decimal("20")
+        session.commit()
+    assert world.key not in world.repo.expire_mandates(world.now + timedelta(days=3))
+    assert world.repo.get_mandate(world.key).status == "completed"
