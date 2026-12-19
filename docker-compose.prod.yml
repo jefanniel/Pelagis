@@ -1,0 +1,104 @@
+# Production on one VM, layered on docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# What changes from the local stack (see docs/deploy.md):
+# - Caddy is the only public service (80/443) and gets certificates on its own.
+#   One origin: /api/v1/* and /health go to the API, everything else to Next.
+# - No other port is published, Postgres included.
+# - The CV service always runs, on CPU (a GPU VM can drop the cv overrides).
+# - Postgres has a real password; uploads live in a named volume.
+# - Every service restarts on failure and on reboot, with capped logs and
+#   memory limits sized from measurements (docs/deploy.md, "Memory").
+#
+# `!reset` needs Docker Compose 2.24 or newer.
+
+x-ops: &ops
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+x-prod-db-url: &prod-db-url postgresql+psycopg://pelagis:${PELAGIS_DB_PASSWORD:?set PELAGIS_DB_PASSWORD in .env}@db:5432/pelagis
+
+services:
+  db:
+    <<: *ops
+    environment:
+      # Applied only when the volume is first created. Changing it later needs
+      # ALTER USER inside Postgres as well.
+      POSTGRES_PASSWORD: ${PELAGIS_DB_PASSWORD:?set PELAGIS_DB_PASSWORD in .env}
+    ports: !reset []
+    mem_limit: 1g
+
+  init:
+    environment:
+      PELAGIS_DATABASE_URL: *prod-db-url
+
+  api:
+    <<: *ops
+    environment:
+      PELAGIS_DATABASE_URL: *prod-db-url
+      PELAGIS_CORS_ALLOW_ORIGINS: https://${PELAGIS_DOMAIN:?set PELAGIS_DOMAIN in .env}
+      PELAGIS_SESSION_COOKIE_SECURE: "1"
+      PELAGIS_IMAGE_STORAGE_DIR: /app/data/images
+    ports: !reset []
+    volumes: !override
+      - pelagis_data:/app/data
+      - ./reports:/app/reports:ro
+    # Measured peak 2.2 GB with E5 loaded and a 32-passage batch.
+    mem_limit: 3g
+
+  cv:
+    <<: *ops
+    profiles: !reset []
+    build:
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cpu
+        TORCH_PACKAGES: torch torchvision
+    image: pelagis-cv:cpu
+    environment:
+      PELAGIS_CV_DEVICE: cpu
+    ports: !reset []
+    deploy: !reset {}
+    # Measured peak 2.5 GB (DINOv3 ViT-L + SigLIP ViT-B/16, CPU, three photos).
+    mem_limit: 3g
+
+  frontend:
+    <<: *ops
+    build:
+      args:
+        # Same origin as the pages: Caddy routes /api/v1/* to the API.
+        NEXT_PUBLIC_API_BASE_URL: https://${PELAGIS_DOMAIN:?set PELAGIS_DOMAIN in .env}
+    ports: !reset []
+    mem_limit: 768m
+
+  caddy:
+    <<: *ops
+    image: caddy:2.10-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PELAGIS_DOMAIN: ${PELAGIS_DOMAIN:?set PELAGIS_DOMAIN in .env}
+      PELAGIS_ACME_EMAIL: ${PELAGIS_ACME_EMAIL:?set PELAGIS_ACME_EMAIL in .env}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and the ACME account: losing them means re-issuing, and
+      # Let's Encrypt rate-limits that.
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    mem_limit: 256m
+
+volumes:
+  pelagis_data:
+  caddy_data:
+  caddy_config:
