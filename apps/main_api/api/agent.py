@@ -61,7 +61,8 @@ def _step(step) -> dict:
         # excerpt. The model never saw this text; the buyer can.
         hit = step.result or {}
         body["screener"] = {"source": hit.get("source"), "rules": hit.get("rules") or [],
-                            "excerpt": hit.get("excerpt"), "action": hit.get("action")}
+                            "excerpt": hit.get("excerpt"), "action": hit.get("action"),
+                            "revoked": hit.get("revoked", True)}  # older steps all revoked
     else:
         body["args"] = step.args
         body["result"] = step.result

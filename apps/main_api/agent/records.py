@@ -157,6 +157,7 @@ class RunRecord:
     cost_usd: Decimal | None = None
     latency_ms: int | None = None
     error: str | None = None
+    failure_kind: str | None = None
 
 
 class MandateTransitionInvalid(Exception):
@@ -180,3 +181,11 @@ TRANSITIONS = {
 
 class DuplicateProposal(Exception):
     """A pending proposal for this mandate and lot already exists (uq_bid_proposals_pending_lot)."""
+
+
+class MandateNotActive(Exception):
+    """The mandate left `active` (the buyer paused or cancelled it) while the run was going."""
+
+    def __init__(self, mandate_id: str, status: str):
+        super().__init__(f"mandate {mandate_id} is {status}")
+        self.mandate_id, self.status = mandate_id, status

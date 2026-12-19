@@ -205,6 +205,7 @@ export const ID = {
     screenerSource: 'Sumber',
     screenerRules: 'Pola yang cocok',
     screenerNote: 'Model tidak pernah menerima teks ini. Usulan dimatikan untuk sisa giliran.',
+    screenerNoteLeftOut: 'Model tidak pernah menerima ulasan ini. Ulasan itu dilewati, agen tetap boleh mengusulkan.',
     terminal: {
       proposed: 'Mengirim usulan',
       wait: 'Menunggu',

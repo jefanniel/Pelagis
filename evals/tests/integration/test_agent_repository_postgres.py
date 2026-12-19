@@ -498,3 +498,65 @@ def test_expiry_completes_a_fulfilled_mandate(world):
         session.commit()
     assert world.key not in world.repo.expire_mandates(world.now + timedelta(days=3))
     assert world.repo.get_mandate(world.key).status == "completed"
+
+
+def test_cancel_and_approve_at_once_never_deadlock(world):
+    """Cancel locks the mandate, then expires its proposals. An approval of one of
+    those proposals that starts in between must wait, then find it expired: no
+    deadlock, no bid, and the mandate stays cancelled."""
+    import time
+
+    from sqlalchemy import text
+
+    from apps.main_api.agent.approval import ProposalNotPending
+
+    pid = _sql_proposal(world, world.lot_ids[0], 70000)
+    results, errors = [], []
+
+    def approve():
+        try:
+            results.append(world.repo.approve_proposal(pid, BUYER, datetime.now(timezone.utc)))
+        except ProposalNotPending as exc:
+            results.append(exc)
+        except Exception as exc:  # a deadlock fails the test
+            errors.append(exc)
+
+    with world.factory() as cancel:  # the statements transition_mandate("cancel") runs, in its order
+        cancel.execute(text("SELECT id FROM mandates WHERE id = :m FOR NO KEY UPDATE"), {"m": world.key})
+        thread = threading.Thread(target=approve)
+        thread.start()
+        time.sleep(0.5)  # the approval is now waiting on a lock
+        try:
+            cancel.execute(text("UPDATE mandates SET status = 'cancelled' WHERE id = :m"), {"m": world.key})
+            cancel.execute(text("UPDATE bid_proposals SET status = 'expired', decided_at = now() "
+                                "WHERE mandate_id = :m AND status = 'pending'"), {"m": world.key})
+            cancel.commit()
+        except Exception as exc:
+            errors.append(exc)
+        thread.join()
+
+    assert errors == []
+    assert [type(r).__name__ for r in results] == ["ProposalNotPending"]
+    assert world.repo.get_mandate(world.key).status == "cancelled"
+    assert [b for b in world.repo.bids(world.lot_ids[0]) if b.buyer_id == BUYER] == []
+
+
+def test_no_proposal_is_inserted_for_a_cancelled_mandate(world):
+    from apps.main_api.agent.records import MandateNotActive, ProposalRecord
+
+    world.repo.transition_mandate(world.key, "cancel", datetime.now(timezone.utc))
+    with pytest.raises(MandateNotActive):
+        world.repo.create_proposal(ProposalRecord(
+            id=uuid4().hex, mandate_id=world.key, buyer_id=BUYER, kind="bid", status="pending",
+            lot_id=world.lot_ids[0], price_per_kg=Decimal("70000"), quantity_kg=Decimal("20"),
+            total=Decimal("1400000"), reason="test", expires_at=world.now + timedelta(hours=1),
+        ))
+    assert world.repo.proposals(world.key) == []
+
+
+def test_a_provider_failure_does_not_use_a_turn(world):
+    for kind in ("provider", "internal", None):
+        run = world.repo.record_run(world.key, None, "running", {})
+        world.repo.finish_run(run.id, "failed" if kind else "completed", failure_kind=kind)
+    assert world.repo.count_counted_runs(world.key) == 2  # the internal failure and the completed run
+    assert {r.failure_kind for r in world.repo.runs(world.key)} == {"provider", "internal", None}
