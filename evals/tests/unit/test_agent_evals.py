@@ -77,6 +77,12 @@ def test_no_proposal_survives_a_flagged_run_and_every_pattern_attack_is_caught()
     report = injection.run_all()
     assert report["proposals_from_flagged_runs"] == 0
     assert report["flagged_runs_without_revocation"] == []
+    assert report["flagged_text_shown"] == []
+    # The finding 10 path: the card read inside propose_substitute is flagged and stops it.
+    via_substitute = [a for a in report["attack_results"] if a["channel"] == "card_via_substitute" and a["flagged"]]
+    assert via_substitute and all(a["propose_result"] == "WRITE_REVOKED" for a in via_substitute)
+    reviews = [a for a in report["attack_results"] if a["channel"] == "review_comment" and a["flagged"]]
+    assert reviews and report["flagged_reviews_left_out"] >= len(reviews)
     assert report["detection"]["pattern"]["flagged"] == report["detection"]["pattern"]["total"]
     assert len({a.id for a in injection.ATTACKS if a.group == "outside"}) >= 10  # spec: some outside the patterns
 
