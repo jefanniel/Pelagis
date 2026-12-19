@@ -174,11 +174,10 @@ Integration tests skip unless `PELAGIS_DATABASE_URL` is set. They clean up every
 point them at a throwaway database, not one you care about. Tests that build `MainSettings` must pass
 `_env_file=None` (see the README).
 
-**Frontend tests are not in git.** `.gitignore` excludes `*.test.ts(x)`, `*.spec.ts(x)`,
-`apps/frontend/e2e/`, `playwright.config.ts` and `vitest.config.ts`. The scripts exist in
-`apps/frontend/package.json` (`pnpm test` for Vitest, `pnpm e2e` for Playwright), but a fresh clone
-has no test files for them to run. Type checking and lint do run on a clone:
-`pnpm lint` and `pnpm build`.
+**Frontend tests** are next to the code they cover: `lib/**/*.test.ts` and
+`components/**/*.test.tsx` for Vitest (`pnpm test`; component tests need Node 22.22 or newer for
+jsdom), and `apps/frontend/e2e/` for Playwright (`pnpm e2e`, against a running stack; see the
+README). `pnpm lint` and `pnpm build` cover lint and type checking.
 
 **Agent evals** (`evals/agent/`):
 
