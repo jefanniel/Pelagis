@@ -277,5 +277,12 @@ export const ID = {
     outbidPlacedHelp: 'Agen bangun dan menyusun ulang rencana.',
     done: (lot: string, perKg: string) => `Bot memasang ${perKg}/kg di ${lot}.`,
     failed: 'Bid bot ditolak.',
+    reset: 'Reset demo',
+    resetHelp: 'Mengembalikan akun dan lot demo ke keadaan awal. Mandat, usulan, dan bid yang dibuat pengunjung terhapus.',
+    resetTitle: 'Reset demo?',
+    resetBody: 'Semua mandat, usulan, bid, dan akun buatan pengunjung dihapus, lalu lot demo diisi ulang. Ini juga berlaku untuk pengunjung lain yang sedang mencoba.',
+    resetConfirm: 'Ya, reset demo',
+    resetTooSoon: 'Demo baru saja direset. Coba lagi dalam satu menit.',
+    resetFailed: 'Reset gagal.',
   },
 } as const
