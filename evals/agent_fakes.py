@@ -180,11 +180,23 @@ class InMemoryAgentRepository:
             e = self.events_[event_id]
             self.events_[event_id] = replace(e, claimed_at=None, attempts=e.attempts - 1)
 
+    def retry_events(self, event_ids, retry_at, lease_seconds):
+        for event_id in event_ids:
+            e = self.events_[event_id]
+            if e.processed_at is None:
+                self.events_[event_id] = replace(e, claimed_at=retry_at - timedelta(seconds=lease_seconds))
+
     def expire_mandates(self, now):
         ids = [m.id for m in self.mandates.values() if m.status in ("active", "paused") and m.deadline <= now]
+        expired = []
         for mandate_id in ids:
-            self.mandates[mandate_id] = replace(self.mandates[mandate_id], status="expired")
-        return ids
+            m = self.mandates[mandate_id]
+            won = mandate_status(m, self.touched_lots(m.id, m.buyer_id), self.proposals(m.id),
+                                 self.count_counted_runs(m.id), now).kg_won >= m.target_kg
+            self.mandates[mandate_id] = replace(m, status="completed" if won else "expired")
+            if not won:
+                expired.append(mandate_id)
+        return expired
 
     # --- runs -------------------------------------------------------------
 

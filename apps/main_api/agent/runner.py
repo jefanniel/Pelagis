@@ -22,14 +22,14 @@ import json
 import logging
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from apps.main_api.agent.accounting import mandate_status
-from apps.main_api.agent.gate import run_gate
+from apps.main_api.agent.gate import event_delay_threshold, run_gate
 from apps.main_api.agent.records import EventRecord
 from apps.main_api.agent.tools import ToolContext
 from apps.main_api.agent.trace import StepRecorder, run_tool
@@ -44,6 +44,8 @@ PROMPT_VERSION = "agent-system-" + hashlib.sha256(SYSTEM_PROMPT.encode("utf-8"))
 # Shown to the buyer; agent UI text is Indonesian.
 FORCED_ESCALATE_MESSAGE = "Agen berhenti sebelum selesai menilai. Mohon cek mandat dan lot secara manual."
 LAST_STEP = "This is your last model call in this turn. Call finish_turn now."
+DELAY_NOTE = ("This event waited before this turn started. Lots, bids and prices may have changed since: "
+              "read the current state with your tools before proposing anything.")
 NUDGE = "Call a tool. End the turn with finish_turn."
 
 # (llm, info) for a run id. info: provider, model, transport (stored on agent_runs).
@@ -77,15 +79,22 @@ def default_llm_factory(settings) -> LLMFactory:
     return build
 
 
-def _context_message(ctx: ToolContext, event: EventRecord, earlier: tuple[EventRecord, ...] = ()) -> str:
+def _context_message(ctx: ToolContext, event: EventRecord, earlier: tuple[EventRecord, ...] = (),
+                     delayed_after: timedelta | None = None) -> str:
     """The turn's opening: the event (and any older ones this turn also answers)
-    and the mandate, every number computed by code."""
+    and the mandate, every number computed by code. An event older than
+    `delayed_after` says how long it waited, so the model rereads before acting."""
     mandate, repo = ctx.mandate, ctx.repo
     status = mandate_status(mandate, repo.touched_lots(mandate.id, mandate.buyer_id), repo.proposals(mandate.id),
                             repo.count_counted_runs(mandate.id), ctx.now)
+    age = ctx.now - event.created_at
+    delayed = {}
+    if delayed_after is not None and age > delayed_after:
+        delayed = {"delayed_minutes": int(age.total_seconds() // 60),
+                   "delay_note": DELAY_NOTE}
     return json.dumps({
         "now": ctx.now.isoformat(),
-        "event": {"type": event.type, "payload": event.payload, "at": event.created_at.isoformat()},
+        "event": {"type": event.type, "payload": event.payload, "at": event.created_at.isoformat(), **delayed},
         **({"earlier_events": [{"type": e.type, "payload": e.payload, "at": e.created_at.isoformat()}
                                for e in earlier]} if earlier else {}),
         "mandate": {
@@ -113,9 +122,11 @@ def _usage(message: AIMessage) -> tuple[int, int, int]:
 
 def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
               now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
-              earlier: tuple[EventRecord, ...] = ()) -> RunOutcome:
+              earlier: tuple[EventRecord, ...] = (), failed_message: str | None = None) -> RunOutcome:
     """Process one event; `earlier` are older events of the same mandate this turn
-    also answers. The caller marks events processed (the worker decides on retries)."""
+    also answers. The caller marks events processed (the worker decides on retries).
+    `failed_message`, when given, is what the buyer reads if this run fails: the
+    worker passes it on the last attempt."""
     started = time.perf_counter()
     gate = run_gate(repo, settings, event, now())
     if not gate.passed:
@@ -131,7 +142,8 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
     try:
         llm, info = llm_factory(run.id)
         bound = llm.bind_tools([tool_schema(tool) for tool in AGENT_TOOLS.values()])
-        messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(_context_message(ctx, event, tuple(earlier)))]
+        opening = _context_message(ctx, event, tuple(earlier), delayed_after=event_delay_threshold(settings))
+        messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(opening)]
         for step in range(max_steps):
             if time.perf_counter() - started > timeout_s:
                 outcome.error = f"run timed out after {timeout_s:.0f} s"
@@ -188,6 +200,8 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
         else:
             outcome.terminal_action = "forced_escalate"
             outcome.message_to_user = FORCED_ESCALATE_MESSAGE
+    elif failed_message is not None:
+        outcome.message_to_user = failed_message
     outcome.proposal_ids = [p.id for p in ctx.proposals]
     outcome.latency_ms = int((time.perf_counter() - started) * 1000)
     model_label = "/".join(str(info[k]) for k in ("provider", "model", "transport") if info.get(k)) or None

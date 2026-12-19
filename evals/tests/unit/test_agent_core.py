@@ -157,6 +157,27 @@ def test_gate_expires_a_mandate_past_its_deadline(repo):
     assert repo.get_mandate("m1").status == "expired"
 
 
+def _won(repo, kg="50"):
+    repo.add_lot(_lot("won", kg=kg, status="allocated", allocated_buyer_id=BUYER))
+    repo.add_bid("won", BUYER, "70000")
+    repo.add_proposal(_proposal("won", "placed", kg=kg))
+
+
+def test_gate_completes_a_fulfilled_mandate_at_its_deadline(repo):
+    _won(repo)
+    repo.mandates["m1"] = replace(repo.get_mandate("m1"), deadline=NOW - timedelta(minutes=1))
+    assert _gate(repo).failed_check == "deadline"
+    assert repo.get_mandate("m1").status == "completed"
+
+
+def test_expiry_completes_a_fulfilled_mandate_and_expires_the_rest(repo):
+    _won(repo)
+    repo.create_mandate(_mandate(id="m2"))
+    later = NOW + timedelta(days=3)
+    assert repo.expire_mandates(later) == ["m2"]
+    assert (repo.get_mandate("m1").status, repo.get_mandate("m2").status) == ("completed", "expired")
+
+
 def test_gate_completes_only_when_the_target_is_won(repo):
     repo.add_lot(_lot("big", kg="50"))
     repo.add_bid("big", BUYER, "70000")
@@ -179,8 +200,12 @@ def test_gate_stops_when_budget_or_turns_run_out(repo):
     assert _gate(repo).failed_check == "max_turns"
 
 
-def test_gate_skips_stale_events_and_reaps_crashed_runs(repo):
-    assert _gate(repo, event_age=timedelta(minutes=11)).failed_check == "event_fresh"
+def test_gate_runs_a_delayed_event_and_reaps_crashed_runs(repo):
+    # A queue or a retry delays an event; the turn reads current state, so it still runs.
+    delayed = _gate(repo, event_age=timedelta(minutes=30))
+    assert delayed.passed
+    assert {"check": "event_age", "ok": True, "detail": "event age 1800s, delayed"} in delayed.result["checks"]
+    repo.finish_run(delayed.run.id, "completed")
     repo.record_run("m1", None, "running", {}, started_at=NOW - timedelta(minutes=10))
     outcome = _gate(repo)
     assert outcome.passed
