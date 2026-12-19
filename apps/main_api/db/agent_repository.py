@@ -134,6 +134,33 @@ def _q_lot_view(session: Session, lot_id: str) -> LotView | None:
     return None if row is None else _lot_view(*row)
 
 
+def _q_fulfilled(session: Session, mandate: MandateRecord, now: datetime) -> bool:
+    """The target is won: allocated lots alone cover it (leading lots can still be outbid)."""
+    status = mandate_status(mandate, _q_touched(session, mandate.id, mandate.buyer_id),
+                            _q_proposals(session, mandate.id), _q_counted_runs(session, mandate.id), now)
+    return status.kg_won >= mandate.target_kg
+
+
+def complete_fulfilled_mandates(session: Session, lot_id: str, buyer_id: str, now: datetime) -> list[str]:
+    """Called inside the allocation transaction: a mandate whose won kilos now reach
+    its target becomes `completed` at once, instead of waiting for an event that
+    may never come and then expiring at its deadline."""
+    ids = session.scalars(
+        select(Mandate.id).join(BidProposal, BidProposal.mandate_id == Mandate.id)
+        .where(BidProposal.lot_id == lot_id, BidProposal.status == "placed", Mandate.buyer_id == buyer_id,
+               Mandate.status.in_(("active", "paused")))
+        .distinct().order_by(Mandate.id)
+    ).all()
+    completed = []
+    for mandate_id in ids:
+        mandate = _q_mandate(session, mandate_id, lock=True)
+        if mandate.status in ("active", "paused") and _q_fulfilled(session, mandate, now):
+            session.execute(update(Mandate).where(Mandate.id == mandate_id)
+                            .values(status="completed", updated_at=now))
+            completed.append(mandate_id)
+    return completed
+
+
 def _q_mandate(session: Session, mandate_id: str, *, lock: bool = False) -> MandateRecord | None:
     stmt = select(Mandate).where(Mandate.id == mandate_id)
     if lock:
@@ -285,15 +312,31 @@ class SqlAgentRepository:
                             .values(claimed_at=None, attempts=AgentEvent.attempts - 1))
             session.commit()
 
+    def retry_events(self, event_ids: list[str], retry_at: datetime, lease_seconds: float) -> None:
+        """Keep the lease, and the attempt, until `retry_at`: the run failed and is
+        tried again then. claim_events takes an event whose lease is older than
+        `lease_seconds`, so the lease is back-dated to end exactly at `retry_at`."""
+        with self._session_factory() as session:
+            session.execute(update(AgentEvent).where(AgentEvent.id.in_(event_ids), AgentEvent.processed_at.is_(None))
+                            .values(claimed_at=retry_at - timedelta(seconds=lease_seconds)))
+            session.commit()
+
     def expire_mandates(self, now: datetime) -> list[str]:
-        """Active or paused mandates past their deadline become `expired`."""
+        """Active or paused mandates past their deadline end: `completed` when the
+        target is won, else `expired`. Returns the expired ones."""
+        expired = []
         with self._session_factory() as session:
             ids = session.scalars(
-                update(Mandate).where(Mandate.status.in_(("active", "paused")), Mandate.deadline <= now)
-                .values(status="expired", updated_at=now).returning(Mandate.id)
+                select(Mandate.id).where(Mandate.status.in_(("active", "paused")), Mandate.deadline <= now)
+                .order_by(Mandate.id).with_for_update(skip_locked=True)
             ).all()
+            for mandate_id in ids:
+                status = "completed" if _q_fulfilled(session, _q_mandate(session, mandate_id), now) else "expired"
+                session.execute(update(Mandate).where(Mandate.id == mandate_id).values(status=status, updated_at=now))
+                if status == "expired":
+                    expired.append(mandate_id)
             session.commit()
-            return list(ids)
+        return expired
 
     # --- runs -------------------------------------------------------------
 

@@ -8,7 +8,10 @@ Each tick:
    the gate (freshness), the older ones go into the turn's context. A burst of
    three `new_lot` events costs one turn, not three;
 4. marks the events processed. When the gate reports another run in progress
-   the lease is released instead, so the events are not lost.
+   the lease is released instead, so the events are not lost. When the run
+   failed (a model outage, a timeout) the events are kept and retried after a
+   backoff; the last attempt's failure is told to the buyer, then they are
+   processed.
 
 A tick that crashes leaves its leases to expire; the event is retried, and set
 aside after three attempts. Several API processes can each run a worker: the
@@ -21,7 +24,7 @@ from __future__ import annotations
 import logging
 import threading
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 from apps.main_api.agent.push import PushSender, notify_after_run
@@ -30,6 +33,9 @@ from apps.main_api.agent.runner import LLMFactory, RunOutcome, run_event
 logger = logging.getLogger(__name__)
 LEASE_MARGIN_SECONDS = 60
 MAX_ATTEMPTS = 3
+RETRY_BACKOFF_SECONDS = (60, 180)  # after the first and the second failed attempt
+RUN_FAILED_MESSAGE = ("Agen belum bisa bekerja: layanan modelnya gagal dihubungi beberapa kali. "
+                      "Jeda lalu lanjutkan mandat untuk mencoba lagi, atau cek lot secara manual.")
 
 
 @dataclass
@@ -38,6 +44,7 @@ class TickReport:
     expired_mandates: list[str] = field(default_factory=list)
     outcomes: list[RunOutcome] = field(default_factory=list)
     released: int = 0
+    retried: int = 0
     crashed: int = 0
     pushes: int = 0
 
@@ -52,8 +59,11 @@ def tick(repo, settings, llm_factory: LLMFactory,
     for events in repo.claim_events(now(), lease, max_mandates=max_mandates, max_attempts=MAX_ATTEMPTS):
         newest, earlier = events[-1], tuple(events[:-1])
         ids = [e.id for e in events]
+        attempt = max(e.attempts for e in events)
+        last_attempt = attempt >= MAX_ATTEMPTS
         try:
-            outcome = run_event(repo, settings, newest, llm_factory, now, earlier=earlier)
+            outcome = run_event(repo, settings, newest, llm_factory, now, earlier=earlier,
+                                failed_message=RUN_FAILED_MESSAGE if last_attempt else None)
         except Exception:
             # A bug or a database outage outside the run's own error handling.
             # The lease expires and the events are retried, up to MAX_ATTEMPTS.
@@ -63,6 +73,10 @@ def tick(repo, settings, llm_factory: LLMFactory,
         if outcome.gate_failed == "single_run":
             repo.release_events(ids)
             report.released += 1
+        elif outcome.status == "failed" and not last_attempt:
+            backoff = RETRY_BACKOFF_SECONDS[min(attempt, len(RETRY_BACKOFF_SECONDS)) - 1]
+            repo.retry_events(ids, now() + timedelta(seconds=backoff), lease)
+            report.retried += 1
         else:
             repo.finish_events(ids, now())
         report.outcomes.append(outcome)

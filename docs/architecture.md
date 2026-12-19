@@ -110,7 +110,7 @@ The agent **only proposes**. Every bid is placed by the approval endpoint after 
 | Part | File | What it guarantees |
 | --- | --- | --- |
 | Accounting | `agent/accounting.py` | One computation of budget committed, kilos covered and turns used (`mandate_status`), and price statistics (`price_stats`). Used by the gate, the tools and the approval recheck, so they never disagree |
-| Gate | `agent/gate.py` `run_gate` | Before any model call: kill switch, mandate active, deadline, remaining kilos and budget, turn limit, event freshness, one run at a time. A failed gate means no tokens are spent |
+| Gate | `agent/gate.py` `run_gate` | Before any model call: kill switch, mandate active, deadline, remaining kilos and budget, turn limit, one run at a time. A delayed event still runs; its age is recorded and the model is told to reread current state. A failed gate means no tokens are spent |
 | Read tools | `agent/tools.py` `READ_TOOLS` | `get_mandate_status`, `search_lots`, `get_lot`, `get_bid_history`, `get_price_stats`, `get_knowledge_card`, `get_species_reviews`. Text written by other people goes through the screener and is wrapped as untrusted data |
 | Write tools | `agent/write_tools.py` `WRITE_TOOLS` | `propose_bid`, `propose_substitute`, `finish_turn`. Validators reject proposals over the cap or budget, below the minimum bid, too close to auction end, duplicates and more, with a code the model sees |
 | Screener | `agent/screener.py` | Deterministic pattern check on untrusted text. A hit withholds the text, revokes the write tools for the rest of the turn, and forces the turn to end in an escalation |

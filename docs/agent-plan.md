@@ -100,7 +100,10 @@ records `skipped_by_gate` and the LLM is not called.
 6. Non-skipped runs < `max_turns`.
 7. No other run in progress: the `running` row insert must not hit the partial unique index. A
    `running` row older than the run timeout is marked `failed` first.
-8. Event age <= 10 minutes.
+8. Event age is recorded, not enforced (changed 2026-12-20, review finding 4). Past
+   `EVENT_MAX_AGE_SECONDS` the check is marked delayed and the turn's context carries
+   `delayed_minutes` with a note to reread current state. Queue time, lease waits and retries used to
+   push valid events past 10 minutes and drop them.
 
 Settings (`PELAGIS_AGENT_*`): `ENABLED`, `WORKER_ENABLED`, `POLL_SECONDS` (3), `MAX_STEPS` (8), `MODEL`
 (defaults to `PELAGIS_OPENCODE_GO_MODEL`), `REASONING_EFFORT`, `RUN_TIMEOUT_SECONDS`, `DEMO_MODE`,
@@ -220,7 +223,8 @@ What that means for this agent, using the forum figures as an example:
 - At 15 RPM, one run fits in a minute, but two mandates running together, or a run plus mandate draft
   generation, can hit the per-minute limit.
 - A 429 must end the run as `failed` with the error recorded, never retried into a proposal. ChatOpenAI's
-  own retries (2, with backoff) absorb brief spikes; the runner adds nothing on top.
+  own retries (2, with backoff) absorb brief spikes; the runner adds nothing on top. The worker then
+  retries the whole event as a new run after 60 s and 180 s, and after the third failure tells the buyer.
 - For the demo video and the judges' run, use a billed project or OpenCode Go. Do not depend on the
   free tier during a live demo.
 
@@ -310,7 +314,11 @@ Choices made while building, open to review:
   ones go into the context as `earlier_events`. Three `new_lot` events in a burst cost one turn.
 - **A busy mandate's events are released, not consumed.** If the gate finds another run in progress, the
   lease is given back without counting the attempt. A crashing event is retried, then set aside after 3
-  attempts.
+  attempts. A failed run (model outage, timeout) keeps its events for a retry after 60 s, then 180 s; the
+  third failure is processed and the buyer gets a message and a push (review finding 3).
+- **A mandate is completed when its target is won, wherever that is noticed.** At allocation, inside the
+  allocation transaction; at the deadline, by the worker's expiry and by the gate, which complete instead
+  of expire when won kilos reach the target (review finding 12).
 - **The draft uses a forced tool call, not `with_structured_output`.** It is the path the smoke test checks
   on every provider. Fields the buyer did not state come back null and listed in `missing`; the budget is
   never filled in for them. A missing model is a 503 and the form still works by hand.

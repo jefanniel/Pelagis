@@ -5,10 +5,11 @@ Checks run in order; the first failure records a `skipped_by_gate` run and
 the model is not called. Two checks also move the mandate: past its deadline
 it becomes `expired`, with nothing left to buy it becomes `completed`.
 
-Order differs from the spec in one place: event staleness (8) is checked
-before the run slot is taken (7), because taking the slot is the only check
-that writes a `running` row, and it must be the last thing the gate does.
-The outcome is the same; only which reason is recorded differs when both fail.
+An event's age no longer stops a run. A busy queue, a lease wait or a retry
+after a model outage can delay an event by many minutes, and the turn reads
+current lots, bids and status through its tools anyway. The age is recorded
+(`event_age`, marked delayed past `agent_event_max_age_seconds`) and the
+runner tells the model the event waited, so it checks before acting.
 """
 
 from __future__ import annotations
@@ -29,6 +30,11 @@ class GateOutcome:
     @property
     def failed_check(self) -> str | None:
         return self.result.get("failed")
+
+
+def event_delay_threshold(settings) -> timedelta:
+    """Past this age an event is marked delayed (it still runs)."""
+    return timedelta(seconds=getattr(settings, "agent_event_max_age_seconds", 600))
 
 
 def run_gate(repo, settings, event: EventRecord, now: datetime) -> GateOutcome:
@@ -53,14 +59,14 @@ def run_gate(repo, settings, event: EventRecord, now: datetime) -> GateOutcome:
                  "mandate not found" if mandate is None else f"status is {mandate.status}"):
         return skip("mandate_active")
 
-    if not check("deadline", now < mandate.deadline, f"deadline {mandate.deadline.isoformat()}"):
-        repo.set_mandate_status(mandate.id, "expired", expected=("active",))
-        return skip("deadline")
-
     status = mandate_status(
         mandate, repo.touched_lots(mandate.id, mandate.buyer_id), repo.proposals(mandate.id),
         repo.count_counted_runs(mandate.id), now,
     )
+    if not check("deadline", now < mandate.deadline, f"deadline {mandate.deadline.isoformat()}"):
+        ended = "completed" if status.kg_won >= mandate.target_kg else "expired"
+        repo.set_mandate_status(mandate.id, ended, expected=("active",))
+        return skip("deadline")
     if not check("remaining_kg", status.remaining_kg > 0, f"remaining_kg {status.remaining_kg}"):
         # Completed only once the target is won. Leading lots can be outbid
         # and pending proposals rejected, and the events that report that
@@ -75,10 +81,9 @@ def run_gate(repo, settings, event: EventRecord, now: datetime) -> GateOutcome:
     if not check("max_turns", status.turns_left > 0, f"turns_left {status.turns_left} of {mandate.max_turns}"):
         return skip("max_turns")
 
-    max_age = timedelta(seconds=getattr(settings, "agent_event_max_age_seconds", 600))
     age = now - event.created_at
-    if not check("event_fresh", age <= max_age, f"event age {int(age.total_seconds())}s"):
-        return skip("event_fresh")
+    delayed = ", delayed" if age > event_delay_threshold(settings) else ""
+    check("event_age", True, f"event age {int(age.total_seconds())}s{delayed}")
 
     timeout = timedelta(seconds=getattr(settings, "agent_run_timeout_seconds", 300))
     reaped = repo.reap_stale_runs(mandate.id, now - timeout)
