@@ -14,6 +14,8 @@ import { ProposalCard } from './proposal-card'
 
 const T = ID.queue
 const POLL_MS = 15_000
+/** The most `POST /bid-proposals/approve-batch` takes in one request. */
+const BATCH_LIMIT = 20
 
 export interface ApprovalQueueProps {
   /** Only this mandate's proposals; omitted on the all-mandates queue. */
@@ -51,17 +53,27 @@ export function ApprovalQueue({ mandateId, onChange }: ApprovalQueueProps) {
   async function approveAll() {
     setBatchBusy(true)
     setBatchNote(null)
+    const ids = bids.map((p) => p.id)
+    let placed = 0
+    let failed = 0
     try {
-      const result = await approveBatch(bids.map((p) => p.id))
-      const outcomes = result.results.flatMap((r) => ('proposal' in r ? [r.proposal] : []))
-      setDecided((list) => [...outcomes, ...list.filter((p) => !outcomes.some((o) => o.id === p.id))])
-      setBatchNote(T.batchDone(result.placed, result.failed))
-      void reload()
-      onChange?.()
+      // In groups the API accepts. Each group is decided before the next is
+      // sent, so a failure part-way still shows what was placed.
+      for (let start = 0; start < ids.length; start += BATCH_LIMIT) {
+        const result = await approveBatch(ids.slice(start, start + BATCH_LIMIT))
+        const outcomes = result.results.flatMap((r) => ('proposal' in r ? [r.proposal] : []))
+        setDecided((list) => [...outcomes, ...list.filter((p) => !outcomes.some((o) => o.id === p.id))])
+        placed += result.placed
+        failed += result.failed
+      }
+      setBatchNote(T.batchDone(placed, failed))
     } catch (cause) {
-      setBatchNote(`${ID.proposal.actionFailed} ${failureText(cause)}`)
+      const done = placed + failed > 0 ? `${T.batchDone(placed, failed)} ` : ''
+      setBatchNote(`${done}${ID.proposal.actionFailed} ${failureText(cause)}`)
     } finally {
       setBatchBusy(false)
+      void reload()
+      onChange?.()
     }
   }
 
