@@ -23,7 +23,7 @@ from uuid import uuid4
 from pydantic import Field
 
 from apps.main_api.agent.accounting import live_pending, mandate_status, money, price_stats
-from apps.main_api.agent.records import DuplicateProposal, ProposalRecord
+from apps.main_api.agent.records import DuplicateProposal, MandateNotActive, ProposalRecord
 from apps.main_api.agent.tools import (
     MIN_MINUTES_LEFT,
     READ_TOOLS,
@@ -139,10 +139,17 @@ def propose_bid(ctx: ToolContext, args: ProposeBidArgs) -> dict:
         proposal = ctx.repo.create_proposal(proposal)
     except DuplicateProposal:
         return err("DUPLICATE_PROPOSAL", f"a pending proposal for lot {lot.id} already exists")
+    except MandateNotActive as exc:
+        return _not_active(exc)
     ctx.proposals.append(proposal)
     return ok({"proposal_id": proposal.id, "total": str(total),
                "budget_after": str(money(mandate.budget_total - status.committed - total)),
                "expires_at": lot.auction_ends_at.isoformat(), "benchmark_source": benchmark["source"]})
+
+
+def _not_active(exc: MandateNotActive) -> dict:
+    return err("MANDATE_NOT_ACTIVE", f"the buyer changed the mandate to {exc.status} during this turn; "
+                                     "propose nothing and finish the turn")
 
 
 def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
@@ -154,6 +161,8 @@ def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
     if args.species_id in mandate.species_set:
         return err("ALREADY_IN_MANDATE", f"{args.species_id} is already one of the mandate's species")
     card = get_knowledge_card(ctx, SpeciesArgs(species_id=mandate.species_id))
+    if ctx.write_revoked:  # the card itself was flagged just now
+        return err("WRITE_REVOKED", "untrusted text was flagged in this run; proposals are disabled, escalate instead")
     listed = card["data"]["substitute_species_ids"] if card["ok"] else []
     if args.species_id not in listed:
         return err("NOT_A_LISTED_SUBSTITUTE",
@@ -161,14 +170,17 @@ def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
     if any(p.kind == "substitute" and p.status == "pending" and p.substitute_species_id == args.species_id
            for p in ctx.repo.proposals(mandate.id)):
         return err("DUPLICATE_PROPOSAL", f"a pending substitute proposal for {args.species_id} already exists")
-    proposal = ctx.repo.create_proposal(ProposalRecord(
-        id=uuid4().hex, mandate_id=mandate.id, buyer_id=ctx.buyer_id, kind="substitute", status="pending",
-        substitute_species_id=args.species_id, reason=args.reason.strip(), run_id=ctx.run_id,
-        evidence={"card_source": card["data"]["source"],
-                  # Shown on the proposal card: substitutes from the reference notes are unverified.
-                  "substitutes_verified": card["data"]["substitutes_verified"]},
-        expires_at=mandate.deadline,
-    ))
+    try:
+        proposal = ctx.repo.create_proposal(ProposalRecord(
+            id=uuid4().hex, mandate_id=mandate.id, buyer_id=ctx.buyer_id, kind="substitute", status="pending",
+            substitute_species_id=args.species_id, reason=args.reason.strip(), run_id=ctx.run_id,
+            evidence={"card_source": card["data"]["source"],
+                      # Shown on the proposal card: substitutes from the reference notes are unverified.
+                      "substitutes_verified": card["data"]["substitutes_verified"]},
+            expires_at=mandate.deadline,
+        ))
+    except MandateNotActive as exc:
+        return _not_active(exc)
     ctx.proposals.append(proposal)
     return ok({"proposal_id": proposal.id, "species_id": args.species_id,
                "verified": card["data"]["substitutes_verified"]})

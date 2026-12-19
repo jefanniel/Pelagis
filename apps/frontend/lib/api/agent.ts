@@ -147,7 +147,14 @@ export interface Step {
   at: string | null
   args?: Record<string, unknown> | null
   result?: Record<string, unknown> | null
-  screener?: { source: string | null; rules: string[]; excerpt: string | null; action: string | null }
+  screener?: {
+    source: string | null
+    rules: string[]
+    excerpt: string | null
+    action: string | null
+    /** False for a flagged review left out of the result: proposals stayed on. */
+    revoked: boolean
+  }
 }
 
 export interface Run {

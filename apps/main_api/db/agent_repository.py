@@ -30,6 +30,7 @@ from apps.main_api.agent.records import (
     TRANSITIONS,
     DuplicateProposal,
     EventRecord,
+    MandateNotActive,
     MandateTransitionInvalid,
     LotView,
     MandateRecord,
@@ -79,7 +80,9 @@ def _read(now: datetime | Callable[[], datetime]) -> datetime:
 def _q_counted_runs(session: Session, mandate_id: str) -> int:
     return session.scalar(
         select(func.count()).select_from(AgentRun)
-        .where(AgentRun.mandate_id == mandate_id, AgentRun.status != "skipped_by_gate")
+        .where(AgentRun.mandate_id == mandate_id, AgentRun.status != "skipped_by_gate",
+               # A provider failure does not use a turn: retries and the buyer notice cap it.
+               or_(AgentRun.failure_kind.is_(None), AgentRun.failure_kind != "provider"))
     ) or 0
 
 
@@ -153,7 +156,12 @@ def complete_fulfilled_mandates(session: Session, lot_id: str, buyer_id: str, no
     ).all()
     completed = []
     for mandate_id in ids:
-        mandate = _q_mandate(session, mandate_id, lock=True)
+        # This transaction already holds the lot, the reverse of approval's order
+        # (mandate, then lot). A mandate another transaction holds is skipped, not
+        # waited for; its deadline (expire_mandates, the gate) completes it instead.
+        mandate = _q_mandate(session, mandate_id, lock=True, skip_locked=True)
+        if mandate is None:
+            continue
         if mandate.status in ("active", "paused") and _q_fulfilled(session, mandate, now):
             session.execute(update(Mandate).where(Mandate.id == mandate_id)
                             .values(status="completed", updated_at=now))
@@ -161,10 +169,16 @@ def complete_fulfilled_mandates(session: Session, lot_id: str, buyer_id: str, no
     return completed
 
 
-def _q_mandate(session: Session, mandate_id: str, *, lock: bool = False) -> MandateRecord | None:
+def _q_mandate(session: Session, mandate_id: str, *, lock: bool = False,
+               skip_locked: bool = False) -> MandateRecord | None:
+    """`lock` takes FOR NO KEY UPDATE: it serialises the writers of a mandate but
+    lets outbox rows that reference it (outbid, new_lot events written inside a
+    bid or a publish) insert without waiting.
+
+    Lock order, everywhere: mandate, then its proposals, then the lot."""
     stmt = select(Mandate).where(Mandate.id == mandate_id)
     if lock:
-        stmt = stmt.with_for_update()
+        stmt = stmt.with_for_update(key_share=True, skip_locked=skip_locked)
     row = session.execute(stmt).scalar_one_or_none()
     if row is None:
         return None
@@ -209,7 +223,8 @@ class SqlAgentRepository:
         """A buyer's approve/pause/resume/cancel: status change and its event in ONE transaction."""
         starts, to, event_type = TRANSITIONS[action]
         with self._session_factory() as session:
-            row = session.execute(select(Mandate).where(Mandate.id == mandate_id).with_for_update()).scalar_one()
+            row = session.execute(select(Mandate).where(Mandate.id == mandate_id)
+                                  .with_for_update(key_share=True)).scalar_one()
             if row.status not in starts:
                 raise MandateTransitionInvalid(mandate_id, row.status, to)
             row.status = to
@@ -341,7 +356,8 @@ class SqlAgentRepository:
     # --- runs -------------------------------------------------------------
 
     def count_counted_runs(self, mandate_id: str) -> int:
-        """Runs that count toward max_turns: every run the gate let through."""
+        """Runs that count toward max_turns: every run the gate let through, except
+        runs that failed because the model provider did (outage, timeout, 5xx)."""
         with self._session_factory() as session:
             return _q_counted_runs(session, mandate_id)
 
@@ -423,8 +439,14 @@ class SqlAgentRepository:
             return _q_touched(session, mandate_id, buyer_id)
 
     def create_proposal(self, proposal: ProposalRecord) -> ProposalRecord:
-        """Insert a pending proposal. DuplicateProposal when one is already pending for the lot."""
+        """Insert a pending proposal. DuplicateProposal when one is already pending for the lot;
+        MandateNotActive when the buyer paused or cancelled the mandate since the run began.
+        The mandate is locked first, so a cancel either finishes before (and this refuses)
+        or starts after (and expires what this inserted)."""
         with self._session_factory() as session:
+            mandate = _q_mandate(session, proposal.mandate_id, lock=True)
+            if mandate is None or mandate.status != "active":
+                raise MandateNotActive(proposal.mandate_id, "missing" if mandate is None else mandate.status)
             row = BidProposal(
                 id=proposal.id, mandate_id=proposal.mandate_id, run_id=proposal.run_id, kind=proposal.kind,
                 lot_id=proposal.lot_id, substitute_species_id=proposal.substitute_species_id,
@@ -481,17 +503,18 @@ class SqlAgentRepository:
                          now: datetime | Callable[[], datetime]) -> Decision:
         """Claim, recheck and place in ONE transaction (spec section 8).
 
-        Locks in a fixed order, proposal -> mandate -> lot, so two approvals
-        never deadlock. A concurrent approval of the same proposal waits on the
-        proposal lock, then finds it no longer pending: ProposalNotPending (409).
+        Locks in the one order every writer uses, mandate -> proposal -> lot, so
+        an approval never deadlocks with another approval, a reject or a cancel.
+        A concurrent approval of the same proposal waits on the mandate lock,
+        then finds it no longer pending: ProposalNotPending (409). So does one
+        that waited on a cancel, which expired it.
 
         `now` may be a clock; it is read once every lock is held, so time spent
         waiting on a lock cannot let a bid in after the auction ended."""
         from apps.main_api.db.lot_repository import _place_bid_in
 
         with self._session_factory() as session:
-            row = self._claim(session, proposal_id, buyer_id)
-            mandate = _q_mandate(session, row.mandate_id, lock=True)
+            mandate, row = self._lock_and_claim(session, proposal_id, buyer_id)
             if row.kind == "substitute":
                 now = _read(now)
                 failure = recheck_substitute(mandate, _proposal(row), now)
@@ -521,7 +544,7 @@ class SqlAgentRepository:
 
     def reject_proposal(self, proposal_id: str, buyer_id: str, now: datetime) -> Decision:
         with self._session_factory() as session:
-            row = self._claim(session, proposal_id, buyer_id)
+            _, row = self._lock_and_claim(session, proposal_id, buyer_id)
             session.add(AgentEvent(id=uuid4().hex, mandate_id=row.mandate_id, type="proposal_rejected",
                                    payload={"proposal_id": row.id, "kind": row.kind, "lot_id": row.lot_id,
                                             "substitute_species_id": row.substitute_species_id}))
@@ -557,6 +580,18 @@ class SqlAgentRepository:
             ).rowcount or 0
             session.commit()
             return changed
+
+    @classmethod
+    def _lock_and_claim(cls, session: Session, proposal_id: str, buyer_id: str) -> tuple[MandateRecord, BidProposal]:
+        """Lock the proposal's mandate, then claim the proposal. The mandate id is
+        read without a lock first; a proposal never changes mandate, so it holds."""
+        mandate_id = session.scalar(
+            select(BidProposal.mandate_id).where(BidProposal.id == proposal_id, BidProposal.buyer_id == buyer_id)
+        )
+        if mandate_id is None:
+            raise ProposalNotFound(proposal_id)
+        mandate = _q_mandate(session, mandate_id, lock=True)
+        return mandate, cls._claim(session, proposal_id, buyer_id)
 
     @staticmethod
     def _claim(session: Session, proposal_id: str, buyer_id: str) -> BidProposal:
@@ -684,7 +719,7 @@ def _run(row: AgentRun) -> RunRecord:
                      message_to_user=row.message_to_user, started_at=row.started_at, finished_at=row.finished_at,
                      model=row.model, input_tokens=row.input_tokens, output_tokens=row.output_tokens,
                      cost_usd=None if row.cost_usd is None else Decimal(row.cost_usd), latency_ms=row.latency_ms,
-                     error=row.error)
+                     error=row.error, failure_kind=row.failure_kind)
 
 
 def _step(row: AgentStep) -> StepRecord:

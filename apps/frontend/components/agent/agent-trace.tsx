@@ -96,7 +96,7 @@ function ScreenerStep({ step }: { step: Step }) {
           &ldquo;{hit.excerpt}&rdquo;
         </blockquote>
       )}
-      <p className="text-body-sm text-ink-muted">{T.screenerNote}</p>
+      <p className="text-body-sm text-ink-muted">{hit?.revoked === false ? T.screenerNoteLeftOut : T.screenerNote}</p>
     </div>
   )
 }

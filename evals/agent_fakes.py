@@ -26,6 +26,7 @@ from apps.main_api.agent.records import (
     BidView,
     TRANSITIONS,
     DuplicateProposal,
+    MandateNotActive,
     EventRecord,
     MandateTransitionInvalid,
     LotView,
@@ -201,7 +202,8 @@ class InMemoryAgentRepository:
     # --- runs -------------------------------------------------------------
 
     def count_counted_runs(self, mandate_id: str) -> int:
-        return sum(1 for r in self.runs_.values() if r.mandate_id == mandate_id and r.status != "skipped_by_gate")
+        return sum(1 for r in self.runs_.values() if r.mandate_id == mandate_id and r.status != "skipped_by_gate"
+                   and r.failure_kind != "provider")
 
     def record_run(self, mandate_id: str, event_id: str | None, status: str, gate_result: dict,
                    started_at: datetime | None = None) -> RunRecord:
@@ -287,6 +289,9 @@ class InMemoryAgentRepository:
         return max(placed, key=lambda p: p.created_at or T0).mandate_id if placed else None
 
     def create_proposal(self, proposal: ProposalRecord) -> ProposalRecord:
+        mandate = self.mandates.get(proposal.mandate_id)
+        if mandate is None or mandate.status != "active":
+            raise MandateNotActive(proposal.mandate_id, "missing" if mandate is None else mandate.status)
         if proposal.lot_id is not None and any(
             p.mandate_id == proposal.mandate_id and p.lot_id == proposal.lot_id and p.status == "pending"
             for p in self.proposals_.values()

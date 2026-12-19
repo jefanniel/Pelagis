@@ -48,6 +48,8 @@ def run_tool(recorder: StepRecorder, ctx: ToolContext, tools: dict[str, Tool], n
         recorder.record("tool_call", "rejected", tool_name=name, args=raw_args or {}, result=result,
                         rejection_code=result["error"]["code"], latency_ms=latency_ms)
     for hit in ctx.screener_hits[hits_before:]:
+        action = ("withheld from the model; propose tools revoked for this run" if hit.get("revoked", True)
+                  else "left out of the result; the model never saw it, propose tools stay on")
         recorder.record("screener", "rejected", tool_name=name, rejection_code=SCREENER_REJECTION,
-                        result={**hit, "action": "withheld from the model; propose tools revoked for this run"})
+                        result={**hit, "action": action})
     return result
