@@ -15,7 +15,7 @@ Paths are relative to the repository root. Commands use `$PY` for the venv inter
 | `alembic/` | Database migrations, numbered `0001` to `0012` | `versions/0009_agent_tables.py`, `versions/0012_wake_on_substitute_and_expiry.py` |
 | `evals/` | Python tests, the RAG and CV evaluations, and the agent evals | `tests/` (pytest suites), `agent/` (agent evals), `agent_fakes.py` (in-memory agent repository) |
 | `evaluation/cv/` | CV training protocol, locked results and figures | `results/`, `artifact/` |
-| `scripts/` | Seeding, local run and agent helper scripts | `run_local.sh`, `seed_taxonomy.py`, `seed_demo_lots.py`, `seed_agent_demo.py`, `agent_flow.py`, `agent_smoke_test.py`, `generate_vapid_keys.py` |
+| `scripts/` | Seeding, local run, backup and agent helper scripts | `run_local.sh`, `backup.sh`, `demo_data.py`, `seed_taxonomy.py`, `seed_demo_lots.py`, `seed_agent_demo.py`, `agent_flow.py`, `agent_smoke_test.py`, `generate_vapid_keys.py` |
 | `docs/` | Specs, plans and runbooks | see section 8 |
 | `docker/` | Container support files | `Caddyfile` (production reverse proxy), `init.sh` |
 
