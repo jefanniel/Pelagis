@@ -84,8 +84,11 @@ sequentially; tool calls after `finish_turn` are rejected; hitting the cap close
 
 **Screener** (`agent/screener.py`): Indonesian and English patterns (ignore/abaikan instructions,
 role markers, approve/setujui, bid/tawar with amounts, URLs, tool names). A hit logs a `screener`
-step, revokes `propose_*` for the rest of the run (`WRITE_REVOKED`) and restricts `finish_turn` to
-`escalate`.
+step. In a lot field or a knowledge card it revokes `propose_*` for the rest of the run
+(`WRITE_REVOKED`, checked again after `propose_substitute` reads the card) and restricts
+`finish_turn` to `escalate`. A flagged review is left out of `get_species_reviews` whole, score
+included, without revoking: the model never sees it, and one planted review cannot block a species
+(review findings 10 and 11).
 
 ## 4. Pre-model gate
 
@@ -250,7 +253,7 @@ Choices made while building, open to review:
 - The gate checks event age before taking the run slot, because taking the slot is the gate's only write. Same outcome as the spec order; only the recorded reason differs when both fail.
 - `remaining_kg <= 0` skips the run but marks the mandate `completed` only once the target is won. kg that is only leading or pending can still be lost, and the `outbid` and `proposal_rejected` events that report it must reach the agent.
 - Substitutes count as verified only when the card cites sources and the field was not filled from the reference notes. Seeded fixture cards cite nothing, so their substitutes are unverified.
-- A flagged review comment or fisher-group name is withheld from the model entirely, not passed on wrapped, and the run's propose tools are revoked.
+- A flagged fisher-group name is withheld from the model entirely, not passed on wrapped, and the run's propose tools are revoked. A flagged review is left out of the results instead (changed 2026-12-20, review finding 11).
 - `seed_demo_lots` now clears agent proposals before the lots they point at, and leaves `demo_agent_` rows to the agent seed.
 
 ### Publishing without an OpenCode Go key (2026-12-19)
@@ -316,6 +319,8 @@ Choices made while building, open to review:
   lease is given back without counting the attempt. A crashing event is retried, then set aside after 3
   attempts. A failed run (model outage, timeout) keeps its events for a retry after 60 s, then 180 s; the
   third failure is processed and the buyer gets a message and a push (review finding 3).
+  A run that failed because the provider did (outage, timeout, 5xx, 429; `agent_runs.failure_kind`
+  = `provider`) does not use one of the mandate's `max_turns`; any other failure does.
 - **A mandate is completed when its target is won, wherever that is noticed.** At allocation, inside the
   allocation transaction; at the deadline, by the worker's expiry and by the gate, which complete instead
   of expire when won kilos reach the target (review finding 12).

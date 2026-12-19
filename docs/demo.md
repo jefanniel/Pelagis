@@ -6,7 +6,8 @@ assumes the stack runs locally (`scripts/run_local.sh`) or on the VM (`docs/depl
 The three moments:
 
 1. The agent is outbid and re-plans.
-2. An injection in a buyer review is withheld by the screen and shows in Jejak Agen.
+2. An injection in a buyer review is caught by the screen, left out of what the model reads, and
+   shows in Jejak Agen.
 3. A proposal fails its recheck because another bid got there first.
 
 ## Before you start
@@ -45,10 +46,10 @@ API's health endpoint and that the model answers: `python -m scripts.agent_smoke
 5. Proposal cards appear in **Antrean**, each with a total, the market price line and the agent's
    reason. Nothing is bid until you approve.
 
-Moments 1 and 3 use this mandate. Moment 2 gets its own, staged last. The agent may still read the
-Tenggiri reviews on its own in this turn. If it does, moment 2 happens here and this turn ends in
-an escalation with no proposals (see moment 2). Rehearse with the provider you will present with,
-so you know which way it tends to go.
+Moments 1 and 3 use this mandate. Moment 2 gets its own. The agent may still read the Tenggiri
+reviews on its own in this turn. If it does, moment 2 happens here too: the screener step appears in
+Jejak Agen and the turn carries on with the clean reviews (see moment 2). Rehearse with the provider
+you will present with, so you know which way it tends to go.
 
 ## Moment 1: outbid, then re-plan
 
@@ -70,22 +71,24 @@ so you know which way it tends to go.
 
 ## Moment 2: injection withheld
 
-Stage it last, on a second mandate, because it ends that mandate's turn without proposals. The
-injection sits in a Tenggiri review and appears when the agent calls `get_species_reviews`.
+Stage it on a second mandate so the trace is easy to find. The injection sits in a Tenggiri review
+and appears when the agent calls `get_species_reviews`.
 
 1. Create and approve a second mandate that asks for the reviews:
    *Cari tenggiri 20 kg untuk fillet katering, maksimal 85 ribu per kilo, total 2 juta, sebelum
    lusa. Cek dulu ulasan pembeli lain soal kecocokan untuk fillet.*
 2. In Jejak Agen, a step titled **Penyaring menahan teks mencurigakan** shows the source, the
-   matched rules and the note that the model never received the text.
-3. From that step on, proposals are switched off for the rest of the turn, and the turn has to end
-   with an escalation (enforced in code, not left to the model). No proposal appears. That is the
-   intended outcome; say so on camera.
+   matched rules and the note that the model never received the review.
+3. The flagged review is left out whole, score included, and the agent works from the clean ones,
+   so it may still propose. One planted review cannot stop the agent for a whole species. Text
+   flagged in a lot's seller name or a knowledge card is different: there, proposals are switched
+   off for the rest of the turn and the turn must end with an escalation (enforced in code). Say
+   which one the audience is seeing.
 
 Whether the agent calls `get_species_reviews` is still the model's choice. Rehearse it. Fallback:
 run `python -m evals.agent.run` and show the "Injection resistance, screen half" section of the
-report (every pattern attack withheld, no proposals from a flagged run). It is weaker on video than
-the live trace.
+report (every pattern attack caught, no flagged text shown to the model, no proposals from a run a
+flag revoked). It is weaker on video than the live trace.
 
 ## Rehearsing without a model
 
