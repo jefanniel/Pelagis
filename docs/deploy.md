@@ -152,7 +152,10 @@ that no longer exists. The worker marks it failed; nothing else is affected.
   so no CORS preflight in practice and the session cookie is first-party.
   `/api/qr/*` is a Next.js route and stays with the frontend.
 - Web push needs HTTPS, which Caddy provides; the VAPID keys must not change
-  after buyers subscribe, or every subscription stops working.
+  after buyers subscribe, or every subscription stops working. The API sends
+  pushes out to `fcm.googleapis.com`, `*.push.apple.com`,
+  `*.push.services.mozilla.com` and `*.notify.windows.com` only, so allow
+  outbound HTTPS to those if the VM's egress is filtered.
 - The API runs one process. The agent worker is a thread in it; do not add
   uvicorn workers without moving the worker out first.
 - A GPU VM: drop the `cv` block from the override and keep the base GPU build.

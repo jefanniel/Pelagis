@@ -103,14 +103,14 @@ def test_web_push_sender_encrypts_and_signs(monkeypatch):
     auth = base64.urlsafe_b64encode(os.urandom(16)).rstrip(b"=").decode()
     seen = {}
 
-    def fake_post(url, data=None, headers=None, timeout=None, **kw):
+    def fake_post(self, url, data=None, headers=None, timeout=None, **kw):
         seen.update(url=url, headers=headers, size=len(data))
         return SimpleNamespace(status_code=seen.get("status", 201), text="", headers={}, reason="Gone")
 
     import requests
-    monkeypatch.setattr(requests, "post", fake_post)
+    monkeypatch.setattr(requests.Session, "post", fake_post)
     _, private = generate()
-    sender = WebPushSender(private, "")
+    sender = WebPushSender(private, "", resolve=lambda host: ["142.250.4.95"])
     sub = Subscription("buyer_dewi", "https://fcm.googleapis.com/fcm/send/xyz", {"p256dh": p256dh, "auth": auth})
     assert sender.send(sub, {"title": "1 usulan", "body": "Total Rp1.400.000"}) == "sent"
     assert seen["headers"]["content-encoding"] == "aes128gcm" and seen["size"] > 16
@@ -133,7 +133,7 @@ def test_push_endpoints(repo, client):
     assert c.get("/api/v1/push/vapid-public-key").status_code == 404
     _settings(c, vapid_public_key="BPub", vapid_private_key=SecretStr("priv"))
     assert c.get("/api/v1/push/vapid-public-key").json() == {"public_key": "BPub"}
-    body = {"endpoint": "https://push.example/abc", "keys": {"p256dh": "p" * 20, "auth": "a" * 16}}
+    body = {"endpoint": "https://fcm.googleapis.com/fcm/send/abc", "keys": {"p256dh": "p" * 20, "auth": "a" * 16}}
     assert c.post("/api/v1/push-subscriptions", json=body).status_code == 204
     assert c.post("/api/v1/push-subscriptions", json=body).status_code == 204  # idempotent
     assert len(repo.push_subscriptions("buyer_dewi")) == 1
@@ -195,3 +195,113 @@ def test_served_app_reads_cors_origins_from_the_environment(monkeypatch):
     assert ok.status_code == 200
     blocked = TestClient(app).options("/api/v1/auth/login", headers={"Origin": "https://evil.example", **preflight})
     assert blocked.status_code == 400
+
+
+# --- push hardening (review finding 8) ----------------------------------------------------
+
+FCM = "https://fcm.googleapis.com/fcm/send/"
+
+
+@pytest.mark.parametrize("endpoint,allowed", [
+    (FCM + "abc", True),
+    ("https://web.push.apple.com/QGx", True),
+    ("https://updates.push.services.mozilla.com/wpush/v2/gAAA", True),
+    ("https://wns2-par02p.notify.windows.com/w/?token=x", True),
+    ("https://push.example/abc", False),
+    ("https://169.254.169.254/latest", False),
+    ("https://fcm.googleapis.com.evil.example/x", False),
+    ("https://user@fcm.googleapis.com/x", False),
+    ("https://fcm.googleapis.com:8443/x", False),
+    ("http://fcm.googleapis.com/x", False),
+])
+def test_only_known_push_services_are_accepted(endpoint, allowed):
+    from apps.main_api.agent.push import allowed_endpoint
+
+    assert allowed_endpoint(endpoint) is allowed
+
+
+def test_subscribing_to_an_unknown_host_is_refused(repo, client):
+    c = client(DEWI)
+    body = {"endpoint": "https://push.example/abc", "keys": {"p256dh": "p" * 20, "auth": "a" * 16}}
+    assert c.post("/api/v1/push-subscriptions", json=body).status_code == 422
+    assert repo.push_subscriptions("buyer_dewi") == []
+
+
+def test_a_buyer_keeps_only_their_newest_subscriptions(repo):
+    from apps.main_api.agent.push import MAX_SUBSCRIPTIONS_PER_BUYER
+
+    for i in range(MAX_SUBSCRIPTIONS_PER_BUYER + 3):
+        _subscribe(repo, f"{FCM}device{i}")
+    kept = {s.endpoint for s in repo.push_subscriptions("buyer_dewi")}
+    assert kept == {f"{FCM}device{i}" for i in range(3, MAX_SUBSCRIPTIONS_PER_BUYER + 3)}
+
+
+def _sub_keys():
+    browser = ec.generate_private_key(ec.SECP256R1())
+    p256dh = base64.urlsafe_b64encode(browser.public_key().public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)).rstrip(b"=").decode()
+    return {"p256dh": p256dh, "auth": base64.urlsafe_b64encode(os.urandom(16)).rstrip(b"=").decode()}
+
+
+def test_the_sender_never_follows_a_redirect(monkeypatch):
+    import requests
+
+    calls = []
+
+    def fake_post(self, url, data=None, headers=None, timeout=None, **kw):
+        calls.append(kw)
+        return SimpleNamespace(status_code=301, text="", headers={"Location": "http://10.0.0.5/"}, reason="Moved")
+
+    monkeypatch.setattr(requests.Session, "post", fake_post)
+    monkeypatch.setattr(requests, "post", lambda *a, **k: pytest.fail("module-level post follows redirects"))
+    _, private = generate()
+    sender = WebPushSender(private, "", resolve=lambda host: ["142.250.4.95"])
+    assert sender.send(Subscription("buyer_dewi", FCM + "xyz", _sub_keys()), {"title": "x"}) == "failed"
+    assert len(calls) == 1 and calls[0].get("allow_redirects") is False
+
+
+@pytest.mark.parametrize("address", ["10.0.0.5", "127.0.0.1", "169.254.169.254", "::1", "fd00::1"])
+def test_the_sender_refuses_a_push_host_that_resolves_to_a_private_address(monkeypatch, address):
+    import requests
+
+    monkeypatch.setattr(requests.Session, "post", lambda *a, **k: pytest.fail("must not connect"))
+    _, private = generate()
+    sender = WebPushSender(private, "", resolve=lambda host: [address])
+    assert sender.send(Subscription("buyer_dewi", FCM + "xyz", _sub_keys()), {"title": "x"}) == "failed"
+
+
+def test_a_stored_subscription_to_an_unknown_host_is_dropped_unsent(monkeypatch):
+    import requests
+
+    monkeypatch.setattr(requests.Session, "post", lambda *a, **k: pytest.fail("must not connect"))
+    _, private = generate()
+    sender = WebPushSender(private, "", resolve=lambda host: ["93.184.216.34"])
+    assert sender.send(Subscription("buyer_dewi", "https://push.example/old", _sub_keys()), {"title": "x"}) == "gone"
+
+
+def test_pushes_are_sent_off_the_worker_thread(repo):
+    import threading
+
+    from apps.main_api.agent.push import BackgroundPush
+
+    release, done = threading.Event(), threading.Event()
+
+    class SlowSender:
+        def send(self, subscription, payload):
+            release.wait(10)
+            done.set()
+            return "gone"
+
+    _subscribe(repo, FCM + "phone")
+    pid = _propose(repo, "a", 70000)
+    outcome = RunOutcome(run_id="r", status="completed", terminal_action="proposed", proposal_ids=[pid])
+    background = BackgroundPush(SlowSender(), repo, workers=1)
+    try:
+        assert notify_after_run(repo, background, outcome, repo.get_mandate("m1"), NOW) == 1  # returned while sending
+        assert not done.is_set()
+        release.set()
+        background.drain(10)
+        assert done.is_set() and repo.push_subscriptions("buyer_dewi") == []  # gone, deleted in the background
+    finally:
+        release.set()
+        background.close()
