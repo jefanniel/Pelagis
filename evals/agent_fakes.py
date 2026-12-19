@@ -332,8 +332,12 @@ class InMemoryAgentRepository:
     # --- web push subscriptions ---------------------------------------------
 
     def save_push_subscription(self, buyer_id, endpoint, keys):
-        from apps.main_api.agent.push import Subscription
+        from apps.main_api.agent.push import MAX_SUBSCRIPTIONS_PER_BUYER, Subscription
+        self.push_.pop(endpoint, None)  # a re-save counts as the newest
         self.push_[endpoint] = Subscription(buyer_id, endpoint, dict(keys))
+        mine = [e for e, s in self.push_.items() if s.buyer_id == buyer_id]
+        for old in mine[:-MAX_SUBSCRIPTIONS_PER_BUYER]:
+            del self.push_[old]
 
     def delete_push_subscription(self, buyer_id, endpoint):
         sub = self.push_.get(endpoint)

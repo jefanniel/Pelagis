@@ -111,11 +111,14 @@ def _start_agent_worker(app: FastAPI):
     settings, repo = app.state.settings, getattr(app.state.deps, "agent_repo", None)
     if settings is None or not settings.agent_worker_enabled or repo is None:
         return None
-    from apps.main_api.agent.push import make_sender
+    from apps.main_api.agent.push import BackgroundPush, make_sender
     from apps.main_api.agent.runner import default_llm_factory
     from apps.main_api.agent.worker import AgentWorker
 
-    worker = AgentWorker(repo, settings, default_llm_factory(settings), make_sender(settings))
+    sender = make_sender(settings)
+    # Sends on its own threads, so a slow push service never holds a turn.
+    background = BackgroundPush(sender, repo) if sender is not None else None
+    worker = AgentWorker(repo, settings, default_llm_factory(settings), background)
     worker.start()
     return worker
 
