@@ -166,8 +166,10 @@ def list_proposals(request: Request, status: Literal[PROPOSAL_STATUSES] | None =
 def approve_proposal(proposal_id: str, request: Request) -> dict:
     """Gate 2. 200 with result `placed` or `failed_recheck` (and why); 409 when no longer pending."""
     user = require_role(request, "buyer")
-    repo, now = request.app.state.deps.agent_repo, _now(request)
-    return _decision_view(repo, repo.approve_proposal(proposal_id, user.id, now), now)
+    repo = request.app.state.deps.agent_repo
+    # The clock, not a reading: the store reads it once its locks are held.
+    decision = repo.approve_proposal(proposal_id, user.id, lambda: _now(request))
+    return _decision_view(repo, decision, _now(request))
 
 
 @router.post("/bid-proposals/{proposal_id}/reject")
@@ -185,12 +187,13 @@ class BatchApproval(BaseModel):
 def approve_batch(payload: BatchApproval, request: Request) -> dict:
     """Each proposal in its own transaction, in the order given; one failure never undoes another."""
     user = require_role(request, "buyer")
-    repo, now = request.app.state.deps.agent_repo, _now(request)
+    repo = request.app.state.deps.agent_repo
     results = []
     for proposal_id in dict.fromkeys(payload.proposal_ids):  # a repeated id is approved once
         try:
-            decision = repo.approve_proposal(proposal_id, user.id, now)
-            results.append({"proposal_id": proposal_id, **_decision_view(repo, decision, now)})
+            # Each approval reads the clock under its own locks: a batch takes time.
+            decision = repo.approve_proposal(proposal_id, user.id, lambda: _now(request))
+            results.append({"proposal_id": proposal_id, **_decision_view(repo, decision, _now(request))})
         except ProposalNotFound:
             results.append({"proposal_id": proposal_id, "result": "not_found"})
         except ProposalNotPending as exc:
