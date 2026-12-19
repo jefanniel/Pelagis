@@ -418,6 +418,10 @@ export function IdentifyFlow({
 
       setStep(3)
       void fetchCard(declared.data.prediction_id)
+    } catch {
+      // The signal dropped: say so and keep the list open to pick again.
+      setIdentifyError({ ok: false, kind: 'offline', userMessage: messageFor('offline'), retryable: true, status: 0 })
+      setManualOpen(true)
     } finally {
       setBusy(false)
     }
@@ -431,7 +435,16 @@ export function IdentifyFlow({
     setKnowledgeMessage('')
     setKnowledgeStatus('loading')
     for (let attempt = 0; attempt < CARD_POLL_ATTEMPTS; attempt++) {
-      const result = await loadKnowledge(predictionId)
+      let result: Awaited<ReturnType<typeof loadKnowledge>>
+      try {
+        result = await loadKnowledge(predictionId)
+      } catch {
+        // A transport failure: stop the skeleton and offer Try again.
+        if (cardPoll.current !== predictionId) return
+        setKnowledgeMessage(messageFor('offline'))
+        setKnowledgeStatus('unavailable')
+        return
+      }
       if (cardPoll.current !== predictionId) return
       if (result.ok && hasCard(result.data)) {
         setKnowledge(result.data)

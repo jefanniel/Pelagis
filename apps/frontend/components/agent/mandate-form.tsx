@@ -9,7 +9,7 @@ import { isoToWibInput, kg, rp, speciesName, speciesTitle, whenWithDay, wibInput
 import { parseKilos, parseRupiah } from '@/lib/agent/numbers'
 import { ID } from '@/lib/agent/strings'
 import { failureText } from '@/lib/agent/use-poll'
-import { createMandate, draftMandate, mandateAction, type Draft } from '@/lib/api/agent'
+import { createMandate, draftMandate, getMandate, mandateAction, type Draft } from '@/lib/api/agent'
 import { ApiError } from '@/lib/api/errors'
 import { SUPPORTED_LABELS } from '@/lib/species'
 
@@ -133,7 +133,16 @@ export function MandateForm() {
         id = mandate.id
         setSavedId(id)
       }
-      await mandateAction(id, 'approve')
+      try {
+        await mandateAction(id, 'approve')
+      } catch (cause) {
+        // A 409 on a retry usually means the first approval went through and
+        // only its reply was lost. Open the mandate instead of letting the
+        // buyer resubmit and end up with two active ones.
+        if (!(cause instanceof ApiError && cause.status === 409)) throw cause
+        const saved = await getMandate(id)
+        if (saved.status !== 'active') throw cause
+      }
       router.push(`/agent/${encodeURIComponent(id)}`)
     } catch (cause) {
       setSaveError(cause instanceof ApiError && cause.status === 422 ? T.errors.saveFailed : failureText(cause))

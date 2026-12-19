@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
 import { ID } from '@/lib/agent/strings'
 
-const api = vi.hoisted(() => ({ draftMandate: vi.fn(), createMandate: vi.fn(), mandateAction: vi.fn() }))
+const api = vi.hoisted(() => ({ draftMandate: vi.fn(), createMandate: vi.fn(), mandateAction: vi.fn(), getMandate: vi.fn() }))
+const router = vi.hoisted(() => ({ push: vi.fn() }))
 vi.mock('@/lib/api/agent', () => api)
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('next/navigation', () => ({ useRouter: () => router }))
 
 import { MandateForm } from './mandate-form'
 
@@ -103,5 +104,19 @@ describe('MandateForm', () => {
     fireEvent.change(screen.getByLabelText(T.instructionLabel), { target: { value: 'tenggiri 50 kg' } })
     fireEvent.click(screen.getByRole('button', { name: T.draft }))
     expect(await screen.findByText(T.draftBusy)).toBeTruthy()
+  })
+
+  it('opens the mandate when a retried approval finds it already active (finding 19)', async () => {
+    api.draftMandate.mockResolvedValueOnce(draft('4000000'))
+    api.createMandate.mockResolvedValueOnce({ id: 'm1' })
+    // The first approval went through but its reply was lost; the retry gets 409.
+    api.mandateAction.mockRejectedValueOnce(new ApiError('offline', 0)).mockRejectedValueOnce(new ApiError('not_verified', 409))
+    api.getMandate.mockResolvedValueOnce({ id: 'm1', status: 'active' })
+    await makeDraft()
+    approve()
+    await screen.findByRole('alert')
+    approve()
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/agent/m1'))
+    expect(api.createMandate).toHaveBeenCalledTimes(1)
   })
 })
