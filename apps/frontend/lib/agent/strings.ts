@@ -122,6 +122,7 @@ export const ID = {
     errors: {
       required: 'Wajib diisi.',
       positive: 'Harus lebih dari 0.',
+      format: 'Tulis angkanya seperti 85.000 atau 12,5.',
       future: 'Tenggat harus di masa depan.',
       saveFailed: 'Mandat tidak tersimpan. Periksa isian lalu coba lagi.',
     },

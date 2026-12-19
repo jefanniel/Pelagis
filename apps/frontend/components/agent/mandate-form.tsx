@@ -6,6 +6,7 @@ import { Button } from '@/components/common/button'
 import { Field } from '@/components/common/field'
 import { Select } from '@/components/common/select'
 import { isoToWibInput, kg, rp, speciesName, speciesTitle, whenWithDay, wibInputToIso } from '@/lib/agent/format'
+import { parseKilos, parseRupiah } from '@/lib/agent/numbers'
 import { ID } from '@/lib/agent/strings'
 import { failureText } from '@/lib/agent/use-poll'
 import { createMandate, draftMandate, mandateAction, type Draft } from '@/lib/api/agent'
@@ -26,24 +27,22 @@ const SPECIES_OPTIONS = [
   ...SUPPORTED_LABELS.map((label) => ({ value: `species_${label}`, label: speciesTitle(`species_${label}`) })),
 ]
 
-/** `85.000`, `85000`, `Rp 85.000` -> `85000`. Rupiah amounts are whole. */
-function rupiahDigits(text: string): string {
-  return text.replace(/[^\d]/g, '')
-}
-
-/** `12,5` -> `12.5`: kilos may have a decimal comma. */
-function kilos(text: string): string {
-  return text.replace(/\s/g, '').replace(',', '.')
-}
-
 function validate(v: Values, now: number): Partial<Record<FieldName, string>> {
   const errors: Partial<Record<FieldName, string>> = {}
   for (const name of ['species_id', 'target_kg', 'max_price_per_kg', 'budget_total', 'deadline'] as FieldName[]) {
     if (!v[name]) errors[name] = T.errors.required
   }
-  if (v.target_kg && !(Number(kilos(v.target_kg)) > 0)) errors.target_kg = T.errors.positive
-  if (v.max_price_per_kg && !(Number(rupiahDigits(v.max_price_per_kg)) > 0)) errors.max_price_per_kg = T.errors.positive
-  if (v.budget_total && !(Number(rupiahDigits(v.budget_total)) > 0)) errors.budget_total = T.errors.positive
+  const numbers: [FieldName, (text: string) => string | null][] = [
+    ['target_kg', parseKilos],
+    ['max_price_per_kg', parseRupiah],
+    ['budget_total', parseRupiah],
+  ]
+  for (const [name, parse] of numbers) {
+    if (!v[name]) continue
+    const parsed = parse(v[name])
+    if (parsed === null) errors[name] = T.errors.format
+    else if (!(Number(parsed) > 0)) errors[name] = T.errors.positive
+  }
   if (v.deadline && new Date(wibInputToIso(v.deadline)).getTime() <= now) errors.deadline = T.errors.future
   return errors
 }
@@ -87,6 +86,7 @@ export function MandateForm() {
     try {
       const draft = await draftMandate(instruction)
       setValues(fromDraft(draft))
+      setSavedId(null) // new limits: the next approval saves these, never an older saved draft
       setMissing(draft.missing as FieldName[])
       setWarnings(draft.warnings)
       setErrors({})
@@ -116,9 +116,10 @@ export function MandateForm() {
       if (id === null) {
         const mandate = await createMandate({
           species_id: values.species_id,
-          target_kg: kilos(values.target_kg),
-          max_price_per_kg: rupiahDigits(values.max_price_per_kg),
-          budget_total: rupiahDigits(values.budget_total),
+          // validate() passed, so every number parses.
+          target_kg: parseKilos(values.target_kg)!,
+          max_price_per_kg: parseRupiah(values.max_price_per_kg)!,
+          budget_total: parseRupiah(values.budget_total)!,
           deadline: wibInputToIso(values.deadline),
           allow_substitutes: values.allow_substitutes,
           instruction_text: instruction.trim() || null,
@@ -137,9 +138,9 @@ export function MandateForm() {
   const complete = Object.keys(validate(values, 0)).length === 0
   const summary = complete
     ? T.summary(
-        rp(rupiahDigits(values.max_price_per_kg)),
-        rp(rupiahDigits(values.budget_total)),
-        kg(kilos(values.target_kg)),
+        rp(parseRupiah(values.max_price_per_kg)!),
+        rp(parseRupiah(values.budget_total)!),
+        kg(parseKilos(values.target_kg)!),
         speciesName(values.species_id),
         whenWithDay(wibInputToIso(values.deadline))
       )
