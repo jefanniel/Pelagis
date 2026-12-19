@@ -84,6 +84,12 @@ class MainSettings(BaseSettings):
     agent_run_timeout_seconds: int = Field(default=300, validation_alias=AliasChoices("PELAGIS_AGENT_RUN_TIMEOUT_SECONDS", "agent_run_timeout_seconds"))
     agent_event_max_age_seconds: int = Field(default=600, validation_alias=AliasChoices("PELAGIS_AGENT_EVENT_MAX_AGE_SECONDS", "agent_event_max_age_seconds"))
     agent_demo_mode: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_AGENT_DEMO_MODE", "agent_demo_mode"))
+    # The public demo accounts (rian/demo, dewi/demo) and the synthetic demo lots.
+    # Off: neither is ever created, so a non-demo deployment has no shared logins.
+    # On: they are seeded, and the deployment can be reset to that seed state
+    # (POST /api/v1/demo/reset, and every `demo_reset_hours` by the demo-reset service).
+    demo_data: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_DEMO_DATA", "demo_data"))
+    demo_reset_hours: float = Field(default=6, validation_alias=AliasChoices("PELAGIS_DEMO_RESET_HOURS", "demo_reset_hours"))
     # Web push (VAPID). Both keys blank: push is off and the app badge carries the queue.
     # Generate a pair with `python -m scripts.generate_vapid_keys`.
     vapid_public_key: str = Field(default="", validation_alias=AliasChoices("PELAGIS_VAPID_PUBLIC_KEY", "vapid_public_key"))
