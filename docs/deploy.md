@@ -1,0 +1,133 @@
+# Deploying Pelagis on one VM
+
+The whole stack runs on a single Linux VM with Docker: Postgres (pgvector), the
+FastAPI API with the agent worker and the E5 embedder, the CV service (DINOv3
+ViT-L classifier and SigLIP fish gate, on CPU), the Next.js frontend, and Caddy
+in front with automatic HTTPS.
+
+`docker-compose.prod.yml` is an override on `docker-compose.yml`. Not yet run
+end to end: Docker was not available where it was written. The YAML parses and
+the merge was checked by hand; do the first start below on a throwaway VM or
+watch it closely.
+
+## Size
+
+### Memory
+
+Measured on 2026-12-19 by loading each service as it runs and exercising it
+(Windows working set, CPU only; Linux RSS is about the same or a little lower):
+
+| Process | Measured peak | Limit in prod compose |
+|---|---|---|
+| CV service: DINOv3 ViT-L + SigLIP ViT-B/16, three photos classified | 2.5 GB | 3 GB |
+| API: FastAPI, SQLAlchemy, LangChain, agent, E5-base loaded, 32-passage batch | 2.2 GB (0.2 GB before E5) | 3 GB |
+| Next.js server (`next start`) | 0.1 GB | 768 MB |
+| Postgres 16, default `shared_buffers` (estimate, not measured) | about 0.3 GB | 1 GB |
+| Caddy (estimate) | under 0.05 GB | 256 MB |
+| OS, Docker daemon, page cache headroom (estimate) | about 0.8 GB | |
+| **Total** | **about 6 GB** | |
+
+LLM calls (agent, cards, mandate drafts) go to the provider's API and use no
+local memory beyond the API process above.
+
+### Recommendation
+
+- **Minimum: 4 vCPU, 8 GB RAM, 4 GB swap, 40 GB SSD.** About 2 GB to spare at peak.
+  Build the images one at a time on an 8 GB VM (`COMPOSE_PARALLEL_LIMIT=1`),
+  or build elsewhere and push.
+- **Comfortable: 4 vCPU, 16 GB RAM.** Builds in parallel and leaves room for a
+  second API worker or a larger Postgres cache later.
+- A GPU is not needed. On a 2-core laptop CPU (i3-1115G4) one identification
+  took about 3.6 s; a 4-vCPU server should be similar or faster. E5 query
+  embedding took about 80 ms.
+- Disk (estimates): API image about 3 GB (CPU torch plus E5), CV image about
+  3 GB, frontend image about 1 GB, model export 1.2 GB, SigLIP weights 0.8 GB,
+  plus Postgres and uploaded photos.
+
+## Before the first start
+
+1. **DNS:** an A record for the domain pointing at the VM. Caddy cannot get a
+   certificate until it resolves.
+2. **Firewall:** open 22, 80 and 443 (TCP) and 443/UDP. Nothing else: Postgres,
+   the API, CV and Next are not published in production.
+3. **Docker:** Docker Engine with Compose 2.24 or newer (the override uses `!reset`).
+4. **Swap:** on an 8 GB VM, add a 4 GB swap file.
+5. **Code and model:** copy the repository, and `ai/results/pelagis_dinov3_large_frozen/export`
+   (1.2 GB, not in git) to the same path on the VM.
+6. **`.env`:** start from `.env.example` and set at least:
+
+   | Key | Value |
+   |---|---|
+   | `PELAGIS_DOMAIN` | the public hostname, for example `pelagis.example.id` |
+   | `PELAGIS_ACME_EMAIL` | a team address for certificate notices |
+   | `PELAGIS_DB_PASSWORD` | `openssl rand -hex 24` (letters and digits only) |
+   | `PELAGIS_SESSION_SECRET` | `openssl rand -hex 32` |
+   | `PELAGIS_CV_EXPORT_DIR`, `PELAGIS_CV_MODEL_VERSION` | as in `.env.example` |
+   | `OPENCODE_GO_API_KEY` | provider key for cards and the agent |
+   | `PELAGIS_AGENT_ENABLED`, `PELAGIS_AGENT_WORKER_ENABLED` | `1` to run the agent |
+   | `PELAGIS_VAPID_PUBLIC_KEY`, `PELAGIS_VAPID_PRIVATE_KEY`, `PELAGIS_VAPID_SUBJECT` | from `scripts/generate_vapid_keys.py`, for push |
+   | `PELAGIS_AGENT_DEMO_MODE` | `1` only for a demo deployment |
+   | `PELAGIS_SEED_DEMO_LOTS` | `0` to start with an empty marketplace |
+
+   The compose file sets the database URL, CORS origin, secure cookies, the CV
+   device and the image directory itself; values for those in `.env` are overridden.
+
+## Start
+
+```sh
+COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
+COMPOSE_PARALLEL_LIMIT=1 $COMPOSE build
+$COMPOSE up -d
+$COMPOSE logs -f caddy api cv
+```
+
+`init` runs migrations and seeds the taxonomy and landing points, then exits;
+the API waits for it. The CV service downloads the SigLIP weights (about
+0.8 GB) on its first start, so identification answers 503 for a few minutes.
+
+Check:
+
+```sh
+curl -fsS https://$PELAGIS_DOMAIN/health
+$COMPOSE ps          # every service "running" or "healthy", init "exited (0)"
+docker stats --no-stream
+```
+
+## Update
+
+```sh
+git pull   # or copy the new code
+COMPOSE_PARALLEL_LIMIT=1 $COMPOSE build
+$COMPOSE up -d       # init runs the new migrations before the API restarts
+```
+
+## Data
+
+| Volume | Holds | Lost means |
+|---|---|---|
+| `pelagis_pgdata` | the database | everything |
+| `pelagis_data` | uploaded catch photos | lot photos |
+| `caddy_data` | certificates and ACME account | re-issue (rate-limited) |
+| `pelagis_cv_hf` | SigLIP weights | a re-download |
+
+Nightly backup, kept 14 days (crontab of a user in the `docker` group):
+
+```sh
+0 2 * * * cd /srv/pelagis && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db pg_dump -U pelagis -Fc pelagis > backups/pelagis-$(date +\%F).dump && find backups -name '*.dump' -mtime +14 -delete
+```
+
+Copy `backups/` off the VM as well. Photos: `docker run --rm -v pelagis_pelagis_data:/d -v $PWD/backups:/b alpine tar czf /b/photos-$(date +%F).tgz -C /d .`
+(the volume name carries the compose project prefix; `docker volume ls` shows it).
+
+Restore: `pg_restore -U pelagis -d pelagis --clean` inside the `db` container.
+
+## Notes
+
+- One origin: the browser reaches the API at `https://$PELAGIS_DOMAIN/api/v1/...`,
+  so no CORS preflight in practice and the session cookie is first-party.
+  `/api/qr/*` is a Next.js route and stays with the frontend.
+- Web push needs HTTPS, which Caddy provides; the VAPID keys must not change
+  after buyers subscribe, or every subscription stops working.
+- The API runs one process. The agent worker is a thread in it; do not add
+  uvicorn workers without moving the worker out first.
+- A GPU VM: drop the `cv` block from the override and keep the base GPU build.

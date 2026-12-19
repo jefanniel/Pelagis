@@ -1,0 +1,33 @@
+# Reverse proxy for docker-compose.prod.yml. Caddy obtains and renews the
+# certificate for PELAGIS_DOMAIN itself; the DNS A record must point here and
+# ports 80 and 443 must be open before the first start.
+{
+	email {$PELAGIS_ACME_EMAIL}
+}
+
+{$PELAGIS_DOMAIN} {
+	encode zstd gzip
+
+	# Catch photos: the API refuses images over 10 MB (PELAGIS_CV_MAX_IMAGE_BYTES).
+	request_body {
+		max_size 12MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# The API. /api/qr/* is a Next.js route, so only /api/v1/* goes to FastAPI;
+	# /docs and /openapi.json stay private.
+	@api path /api/v1/* /health
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
