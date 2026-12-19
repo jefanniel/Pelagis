@@ -1,0 +1,53 @@
+{
+  "run": "gated_vit_b_final",
+  "export": "/kaggle/input/datasets/jefanniel/pelagis-gated-output/pelagis_vit_b_gated_final/vit_b_gated_final/export",
+  "model_name": "vit_base_patch16_dinov3.lvd1689m",
+  "temperature": 0.2818359434604645,
+  "abstain_threshold": 0.0,
+  "device": "cuda",
+  "items": 21416,
+  "slice_counts": {
+    "clean": 849,
+    "dark": 2547,
+    "bright": 2547,
+    "blur": 2547,
+    "jpeg": 2547,
+    "lowres": 2547,
+    "rotate": 2547,
+    "occlusion": 2547,
+    "bg_removed": 848,
+    "fish_erased": 848,
+    "bg_swap": 848,
+    "ood_unknown_fish": 89,
+    "ood_nonfish": 83,
+    "ood_synthetic": 22
+  },
+  "plates": {
+    "ROBOFLOW": 24,
+    "FISH_GRES": 24
+  },
+  "load_seconds": 6.18,
+  "inference_seconds": 405.39,
+  "screening_sha256": "9a072b7a739c81800afb1861b0284b0caa463610d45e653297873842b6d8ed28",
+  "heldout_fold": null,
+  "field_training": "all",
+  "gate": {
+    "fish_head_file": "fish_head.pt",
+    "fish_threshold": 0.1516850450863066,
+    "fish_target_tpr": 0.99,
+    "knn_bank_file": "knn_bank.npy",
+    "knn_k": 1,
+    "knn_threshold": 0.43528446555137634,
+    "knn_target_tpr": 0.95,
+    "bank_size": 4190,
+    "embedding": "L2-normalised CLS pre-logits of the frozen backbone"
+  },
+  "field_folds_sha256": null,
+  "masks_used": true,
+  "corruptions": true,
+  "out_of_scope": {
+    "field_live": "out of operational scope: Pelagis classifies fish after landing, not live fish under water"
+  },
+  "limit": 0,
+  "seed": 1234
+}

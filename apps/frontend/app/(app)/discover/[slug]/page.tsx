@@ -1,0 +1,95 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Button } from '@/components/common/button'
+import { KnowledgeCardView } from '@/components/fish/knowledge-card'
+import { ReviewsRatings } from '@/components/fish/reviews-ratings'
+import { SpeciesArt } from '@/components/fish/species-art'
+import { SpeciesHeader } from '@/components/fish/species-header'
+import { getDiscover, getLot, listReviews, lotPhotoUrl, type Review } from '@/lib/api/commerce'
+import { getMeAsServer } from '@/lib/api/server'
+
+export const dynamic = 'force-dynamic'
+
+/**
+ * Where a diner lands after scanning the Pelagis QR a restaurant printed.
+ *
+ * The same fish page a buyer sees, inside the same app shell, minus bidding:
+ * the knowledge card, protein, and other buyers' ratings. Bidding needs a buyer
+ * account, so a signed-out visitor is offered sign-in instead. The URL is the
+ * one printed on the card, so it must keep working for as long as cards exist.
+ */
+export default async function DiscoverPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
+  let data
+  try {
+    data = await getDiscover(slug)
+  } catch {
+    notFound()
+  }
+  const label = data.species_id.replace('species_', '')
+
+  let reviews: Review[] = []
+  try {
+    reviews = await listReviews(data.lot_id)
+  } catch {
+    // The fish page stands without its ratings.
+  }
+
+  // Only for the catch photo; the page does not depend on it.
+  let photoUrl: string | undefined
+  try {
+    photoUrl = lotPhotoUrl(await getLot(data.lot_id))
+  } catch {
+    photoUrl = undefined
+  }
+
+  let signedIn = false
+  try {
+    await getMeAsServer()
+    signedIn = true
+  } catch {
+    // A diner, most likely.
+  }
+
+  return (
+    <div data-page="discover" className="mx-auto flex max-w-[720px] flex-col gap-6 pb-8">
+      <SpeciesHeader label={label} scientificName={data.card.scientific_name} verified />
+      {photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- served by the API, another origin
+        <img src={photoUrl} alt="Catch photo" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+      ) : (
+        <SpeciesArt label={label} className="aspect-[4/3] w-full rounded-2xl" />
+      )}
+      <KnowledgeCardView card={data.card} label={label} />
+      <ReviewsRatings reviews={reviews} />
+      <section className="flex flex-col gap-3 rounded-2xl border border-line px-5 py-5">
+        <h2 className="text-h3 text-ink">Explore Pelagis</h2>
+        <p className="text-body-sm text-ink-muted">
+          See this lot, or other fish being auctioned straight from the landing point.
+          {!signedIn && ' To place a bid, sign in with a buyer account.'}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/marketplace/${encodeURIComponent(data.lot_id)}`}>
+            <Button type="button">View this lot</Button>
+          </Link>
+          <Link href="/marketplace">
+            <Button type="button" variant="secondary">
+              See all lots
+            </Button>
+          </Link>
+          {!signedIn && (
+            <Link href={`/account?next=${encodeURIComponent(`/marketplace/${data.lot_id}`)}`}>
+              <Button type="button" variant="secondary">
+                Sign in to bid
+              </Button>
+            </Link>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}

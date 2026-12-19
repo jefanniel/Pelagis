@@ -1,0 +1,88 @@
+{
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "prompts": {
+    "fish": [
+      "a photo of a whole fish",
+      "a photo of a dead fish on ice at a fish market",
+      "a photo of a fish lying on a cloth",
+      "a photo of a fish held in a hand"
+    ],
+    "not_fish": [
+      "a photo of a shrimp",
+      "a photo of a squid",
+      "a photo of a crab",
+      "a photo of a plastic bucket",
+      "a photo of a woven basket",
+      "a photo of a person's hand",
+      "a photo of an empty table",
+      "a photo of ice cubes",
+      "a photo of a market floor",
+      "a photo of a tarpaulin"
+    ]
+  },
+  "seed": 0,
+  "threshold": 0.4795,
+  "threshold_rule": "midpoint of calibration max not-fish and min fish (protocol/fish_gate_threshold.lock)",
+  "counts": {
+    "calib/fish/inaturalist": 22,
+    "calib/not_fish/openverse": 24,
+    "test/fish/inaturalist": 21,
+    "test/not_fish/openverse": 24
+  },
+  "calibration": {
+    "n_fish": 22,
+    "n_not_fish": 24,
+    "fish_rejected": 0,
+    "fish_rejected_rate": 0.0,
+    "fish_rejected_ci95": [
+      0.0,
+      0.1487
+    ],
+    "not_fish_accepted": 0,
+    "not_fish_accepted_rate": 0.0,
+    "not_fish_accepted_ci95": [
+      0.0,
+      0.138
+    ]
+  },
+  "test": {
+    "n_fish": 21,
+    "n_not_fish": 24,
+    "fish_rejected": 1,
+    "fish_rejected_rate": 0.0476,
+    "fish_rejected_ci95": [
+      0.0085,
+      0.2267
+    ],
+    "not_fish_accepted": 0,
+    "not_fish_accepted_rate": 0.0,
+    "not_fish_accepted_ci95": [
+      0.0,
+      0.138
+    ]
+  },
+  "team_test": null,
+  "test_errors_by_group": {
+    "test/fish/nila": "1/3"
+  },
+  "targets": {
+    "not_fish_accepted_rate_max": 0.1,
+    "fish_rejected_rate_max": 0.05
+  },
+  "meets_targets": {
+    "test": true
+  },
+  "latency_gate_only": {
+    "threads": 4,
+    "n": 91,
+    "load_s": 12.5,
+    "p50_ms": 355.4,
+    "p95_ms": 495.7
+  },
+  "latency_vit_l_plus_gate": {
+    "n": 23,
+    "p50_ms": 2050.7,
+    "p95_ms": 2093.8
+  }
+}
