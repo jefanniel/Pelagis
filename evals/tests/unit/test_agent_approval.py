@@ -197,3 +197,17 @@ def test_queue_carries_the_landing_time_when_the_operator_entered_one(repo, clie
     _propose(repo, "a", 70000)
     [item] = client(DEWI).get("/api/v1/bid-proposals?status=pending").json()
     assert item["lot"]["landed_at"] == landed.isoformat()
+
+
+def test_each_approval_reads_the_clock_when_it_runs(repo, client):
+    # A batch takes time: a lot that closes while earlier proposals are placed gets no late bid.
+    repo.add_lot(_lot("late", kg="10", ends_in=timedelta(minutes=7)))
+    first, late = _propose(repo, "b", 61000), _propose(repo, "late", 61000)
+    ticks = iter(NOW + timedelta(minutes=5 * i) for i in range(100))
+    client_ = client(DEWI)
+    client_.app.state.clock = lambda: next(ticks)
+    body = client_.post("/api/v1/bid-proposals/approve-batch", json={"proposal_ids": [first, late]}).json()
+    results = {r["proposal_id"]: r["result"] for r in body["results"]}
+    assert results == {first: "placed", late: "failed_recheck"}
+    assert repo.proposals_[late].failure_code in ("LOT_CLOSED", "PROPOSAL_EXPIRED")  # it expires with its lot
+    assert [b.buyer_id for b in repo._lot_bids("late")] == []

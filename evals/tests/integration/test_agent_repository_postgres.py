@@ -7,6 +7,7 @@ Skipped unless PELAGIS_DATABASE_URL is set; every row it writes is removed.
 
 import os
 import threading
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
@@ -80,12 +81,12 @@ def world():
         engine.dispose()
 
 
-def _placed_proposal(world, lot_id, bid_id, price="70000", kg="20"):
+def _placed_proposal(world, lot_id, bid_id, price="70000", kg="20", mandate_id=None):
     from apps.main_api.db.models import BidProposal
 
     with world.factory() as session:
         session.add(BidProposal(
-            id=uuid4().hex, mandate_id=world.key, kind="bid", lot_id=lot_id, buyer_id=BUYER,
+            id=uuid4().hex, mandate_id=mandate_id or world.key, kind="bid", lot_id=lot_id, buyer_id=BUYER,
             price_per_kg=Decimal(price), quantity_kg=Decimal(kg), total=Decimal(price) * Decimal(kg),
             reason="test", status="placed", placed_bid_id=bid_id, expires_at=world.now + timedelta(hours=1),
         ))
@@ -123,6 +124,29 @@ def test_no_outbid_event_for_a_paused_mandate(world):
     world.repo.set_mandate_status(world.key, "paused")
     world.lots.place_bid(lot_a, RIVAL, Decimal("71000"))
     assert world.repo.events(world.key) == []
+
+
+def test_a_lot_counts_only_for_the_mandate_whose_bid_holds_it(world):
+    from apps.main_api.db.models import BidProposal, Mandate
+
+    lot_a = world.lot_ids[0]
+    other = f"{world.key}_b"
+    world.repo.create_mandate(replace(world.mandate, id=other, substitute_species_ids=()))
+    try:
+        _placed_proposal(world, lot_a, world.lots.place_bid(lot_a, BUYER, Decimal("70000")).id)
+        world.lots.place_bid(lot_a, RIVAL, Decimal("71000"))
+        _placed_proposal(world, lot_a, world.lots.place_bid(lot_a, BUYER, Decimal("72000")).id, mandate_id=other)
+
+        assert world.repo.touched_lots(world.key, BUYER) == []
+        assert [t.lot_id for t in world.repo.touched_lots(other, BUYER)] == [lot_a]
+
+        world.lots.place_bid(lot_a, BUYER, Decimal("73000"))  # a manual raise keeps the holder
+        assert [t.lot_id for t in world.repo.touched_lots(other, BUYER)] == [lot_a]
+    finally:
+        with world.factory() as session:
+            session.execute(delete(BidProposal).where(BidProposal.mandate_id == other))
+            session.execute(delete(Mandate).where(Mandate.id == other))
+            session.commit()
 
 
 def test_touched_lots_and_reads(world):
