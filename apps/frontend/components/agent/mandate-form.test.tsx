@@ -97,4 +97,11 @@ describe('MandateForm', () => {
     await screen.findByText(T.errors.format)
     expect(api.createMandate).not.toHaveBeenCalled()
   })
+
+  it('says to wait or fill the form by hand when drafts are limited (finding 9)', async () => {
+    api.draftMandate.mockRejectedValueOnce(new ApiError('server', 429))
+    fireEvent.change(screen.getByLabelText(T.instructionLabel), { target: { value: 'tenggiri 50 kg' } })
+    fireEvent.click(screen.getByRole('button', { name: T.draft }))
+    expect(await screen.findByText(T.draftBusy)).toBeTruthy()
+  })
 })

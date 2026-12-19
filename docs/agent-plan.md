@@ -30,7 +30,7 @@ proposal answers 404).
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| POST | `/api/v1/mandates/draft` | One structured-output LLM call; returns proposed fields, persists nothing (decision 13) |
+| POST | `/api/v1/mandates/draft` | One structured-output LLM call; returns proposed fields, persists nothing (decision 13). 503 with the kill switch off; 429 past 2 drafts at once or 6 per buyer per 10 minutes (finding 9) |
 | POST | `/api/v1/mandates` | Saves buyer-edited fields as `draft` |
 | GET | `/api/v1/mandates` | The buyer's mandates |
 | GET | `/api/v1/mandates/{id}` | Mandate, `get_mandate_status` numbers, last agent message |
@@ -134,7 +134,7 @@ Settings (`PELAGIS_AGENT_*`): `ENABLED`, `WORKER_ENABLED`, `POLL_SECONDS` (3), `
 2. Approval endpoints (claim, locks, recheck, `_place_bid_in`, `failed_recheck` + `recheck_failed`),
    reject, approve-batch.
 3. Mandate endpoints including draft and `/resume`.
-4. Outbox writes: `new_lot` in `create_many`, `mandate_approved`, `mandate_resumed`, `proposal_rejected`.
+4. Outbox writes: `new_lot` in `create_many`, `mandate_approved`, `mandate_resumed`, `proposal_rejected`, `recheck_failed`, and since finding 7 `substitute_approved` (approving a substitute) and `proposal_expired` (one per active mandate whose pending proposals expired undecided).
 5. Worker (lease claim), started in the lifespan when enabled; each tick also expires stale proposals.
 6. Full screener on `get_lot` and reviews.
 7. Web push: `pywebpush`, VAPID keys, `public/sw.js`, subscription after mandate approval.

@@ -380,6 +380,8 @@ class InMemoryAgentRepository:
             if proposal.substitute_species_id not in mandate.substitute_species_ids:
                 self.mandates[mandate.id] = replace(
                     mandate, substitute_species_ids=(*mandate.substitute_species_ids, proposal.substitute_species_id))
+            self.add_event(mandate.id, "substitute_approved",
+                           {"proposal_id": proposal.id, "substitute_species_id": proposal.substitute_species_id})
             return Decision(self._set(proposal, now, status="placed"), "placed")
         status = mandate_status(mandate, self.touched_lots(mandate.id, mandate.buyer_id), self.proposals(mandate.id),
                                 self.count_counted_runs(mandate.id), now)
@@ -413,8 +415,15 @@ class InMemoryAgentRepository:
 
     def expire_proposals(self, now: datetime) -> int:
         stale = [p for p in self.proposals_.values() if p.status == "pending" and p.expires_at and p.expires_at <= now]
+        by_mandate: dict[str, list] = {}
         for proposal in stale:
             self._set(proposal, now, status="expired")
+            by_mandate.setdefault(proposal.mandate_id, []).append(proposal)
+        for mandate_id, lost in sorted(by_mandate.items()):
+            if self.mandates[mandate_id].status == "active":
+                lost.sort(key=lambda p: (p.lot_id or "", p.id))
+                self.add_event(mandate_id, "proposal_expired", {
+                    "proposal_ids": [p.id for p in lost], "lot_ids": sorted({p.lot_id for p in lost if p.lot_id})})
         return len(stale)
 
     # --- lot reads --------------------------------------------------------
