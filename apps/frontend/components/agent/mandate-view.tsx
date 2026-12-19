@@ -101,7 +101,7 @@ export function MandateView({ mandateId, tab }: MandateViewProps) {
     let alive = true
     getAgentSettings().then(
       (s) => alive && setSettings(s),
-      () => alive && setSettings({ demo_mode: false, push_public_key: null })
+      () => alive && setSettings({ demo_mode: false, demo_reset: false, push_public_key: null })
     )
     return () => {
       alive = false
@@ -198,7 +198,14 @@ export function MandateView({ mandateId, tab }: MandateViewProps) {
       </section>
 
       {m.status === 'active' && settings && <PushPrompt publicKey={settings.push_public_key} />}
-      {settings?.demo_mode && live && <DemoPanel mandateId={mandateId} onChange={refresh} />}
+      {settings && ((settings.demo_mode && live) || settings.demo_reset) && (
+        <DemoPanel
+          mandateId={mandateId}
+          onChange={refresh}
+          botControls={settings.demo_mode && live}
+          reset={settings.demo_reset}
+        />
+      )}
 
       <nav aria-label={T.tabsLabel} className="flex gap-1 border-b border-line">
         {tabs.map((t) => (

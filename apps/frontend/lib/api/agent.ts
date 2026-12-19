@@ -179,6 +179,8 @@ export interface Run {
 
 export interface AgentSettings {
   demo_mode: boolean
+  /** The deployment has demo data (PELAGIS_DEMO_DATA) and can be reset to it. */
+  demo_reset: boolean
   push_public_key: string | null
 }
 
@@ -239,6 +241,10 @@ export function getAgentSettings() {
 
 export function savePushSubscription(subscription: PushSubscriptionJSON) {
   return apiFetch<void>('/api/v1/push-subscriptions', json({ endpoint: subscription.endpoint, keys: subscription.keys }))
+}
+
+export function demoReset() {
+  return apiFetch<{ lots: number }>('/api/v1/demo/reset', { method: 'POST' })
 }
 
 export function demoOutbid(lotId: string) {
