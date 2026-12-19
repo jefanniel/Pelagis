@@ -1,0 +1,35 @@
+{
+  "run": "xf_vit_s_A",
+  "export": "/kaggle/input/datasets/jefanniel/pelagis-models-2/pelagis_xf_vit_s_dinov3_xfA/vit_s_dinov3_xfA/export",
+  "model_name": "vit_small_patch16_dinov3.lvd1689m",
+  "temperature": 0.35124921798706055,
+  "abstain_threshold": 0.0,
+  "device": "cuda",
+  "items": 3716,
+  "slice_counts": {
+    "clean": 849,
+    "bg_removed": 848,
+    "fish_erased": 848,
+    "bg_swap": 848,
+    "field": 129,
+    "ood_unknown_fish": 89,
+    "ood_nonfish": 83,
+    "ood_synthetic": 22
+  },
+  "plates": {
+    "ROBOFLOW": 24,
+    "FISH_GRES": 24
+  },
+  "load_seconds": 5.61,
+  "inference_seconds": 89.89,
+  "screening_sha256": "9a072b7a739c81800afb1861b0284b0caa463610d45e653297873842b6d8ed28",
+  "heldout_fold": "A",
+  "field_folds_sha256": "4a76358dd906185e8dd985eff866cd54c1d7112bd27368eeef4b1af1518c7a53",
+  "masks_used": true,
+  "corruptions": false,
+  "out_of_scope": {
+    "field_live": "out of operational scope: Pelagis classifies fish after landing, not live fish under water"
+  },
+  "limit": 0,
+  "seed": 1234
+}

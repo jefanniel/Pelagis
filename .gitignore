@@ -1,0 +1,51 @@
+artifacts/
+ai/results/
+ai/training/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+
+# Tests and test tooling. Kept on disk and runnable locally, not tracked.
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+/tests/
+/apps/frontend/e2e/
+/apps/frontend/test/
+/apps/frontend/playwright.config.ts
+/apps/frontend/vitest.config.ts
+/apps/frontend/vitest.setup.ts
+/apps/frontend/test-results/
+/apps/frontend/playwright-report/
+
+# Uploaded catch photographs (PELAGIS_IMAGE_STORAGE_DIR). Operator content, and
+# in production real photographs from a landing point. Never tracked.
+/data/
+
+# Handoff and planning notes. Kept on disk, not tracked.
+/handoff.md
+/apps/frontend/HANDOFF.md
+/docs/plans/
+
+# Agent instruction files. next dev regenerates these on every run.
+/apps/frontend/AGENTS.md
+/apps/frontend/CLAUDE.md
+
+# create-next-app boilerplate; the root README is the real setup guide.
+/apps/frontend/README.md
+
+# Generated test/eval artifacts (python -m scripts.quality). Regenerate, never edit.
+/reports/
+.coverage
+
+# CV evaluation: third-party test photos, the training dataset copy, and Kaggle
+# outputs with model weights (~9 GB). Code, protocol locks and results are tracked.
+/evaluation/cv/data/*
+!/evaluation/cv/data/team_photos/
+/evaluation/cv/kaggle_outputs/
+
+# macOS
+.DS_Store
