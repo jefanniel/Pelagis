@@ -1,0 +1,11 @@
+rule=threshold = midpoint between the highest not-fish score and the lowest fish score in the calibration half of the internet photos
+model=ViT-B-16-SigLIP pretrained=webli
+threshold=0.4795
+calibration_max_not_fish=0.02064 (not_fish/ov_tarpaulin_64e63a99.jpg)
+calibration_min_fish=0.93826 (fish/inat_35538334.jpg)
+calibration_split=evaluation/cv/fish_gate_eval.py seed=0, internet photos only (22 fish, 24 not-fish)
+prompts sha256=cdaa9e160aeda3794eef7225b79c2e83be5da737033dc4358203ced0f2d2965d
+fish_gate_exclusions.csv sha256=8a5cecee48022882e384216140effce68451131598c3ebc4e092dacb8bd23a21
+locked_at=2026-12-19
+locked_by=team
+note=Locked before any team photo was added. Team photos in data/team_photos/ are a new test set, never used for calibration, and are reported with this threshold. This rule replaced the earlier "reject at most 5% of calibration fish" rule (0.9698) after the internet test half had been scored, so the internet test-half numbers at 0.4795 are not a clean held-out result; the team photos are. Do not edit after team results exist.
