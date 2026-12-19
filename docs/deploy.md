@@ -112,13 +112,27 @@ $COMPOSE up -d       # init runs the new migrations before the API restarts
 | `caddy_data` | certificates and ACME account | re-issue (rate-limited) |
 | `pelagis_cv_hf` | SigLIP weights | a re-download |
 
-Nightly backup, kept 14 days (crontab of a user in the `docker` group):
+Nightly backup with `scripts/backup.sh`, kept 14 days. It creates `backups/`
+(gitignored) itself, writes `backups/pelagis-YYYY-MM-DD.dump`, and exits
+non-zero, keeping nothing, if `pg_dump` did not produce an archive. Run it once
+by hand after the first start and check that a dump appeared:
 
 ```sh
-0 2 * * * cd /srv/pelagis && docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db pg_dump -U pelagis -Fc pelagis > backups/pelagis-$(date +\%F).dump && find backups -name '*.dump' -mtime +14 -delete
+scripts/backup.sh && ls -l backups/
 ```
 
-Copy `backups/` off the VM as well. Photos: `docker run --rm -v pelagis_pelagis_data:/d -v $PWD/backups:/b alpine tar czf /b/photos-$(date +%F).tgz -C /d .`
+Then add it to the crontab of a user in the `docker` group:
+
+```sh
+0 2 * * * /srv/pelagis/scripts/backup.sh >> /srv/pelagis/backups/backup.log 2>&1
+```
+
+A failed night shows as `backup: pg_dump failed` or `backup: pg_dump wrote no
+archive` in `backups/backup.log`. Check the log and the newest dump's date now
+and then (`ls -lt backups | head -3`); cron does not tell anyone on its own
+unless `MAILTO` is set.
+
+Copy `backups/` off the VM as well. Photos: `mkdir -p backups && docker run --rm -v pelagis_pelagis_data:/d -v $PWD/backups:/b alpine tar czf /b/photos-$(date +%F).tgz -C /d .`
 (the volume name carries the compose project prefix; `docker volume ls` shows it).
 
 Restore: `pg_restore -U pelagis -d pelagis --clean` inside the `db` container.
