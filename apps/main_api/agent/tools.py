@@ -59,13 +59,17 @@ class ToolContext:
     def buyer_id(self) -> str:
         return self.mandate.buyer_id
 
-    def flag(self, source: str, result: ScreenResult) -> None:
-        """Record a screen hit for the trace and revoke the propose tools.
+    def flag(self, source: str, result: ScreenResult, *, revoke: bool = True) -> None:
+        """Record a screen hit for the trace and, by default, revoke the propose tools.
 
         The excerpt goes to the run's `screener` step (Jejak Agen) and never
-        into the tool result the model reads."""
-        self.screener_hits.append({"source": source, "rules": list(result.rules), "excerpt": result.excerpt})
-        self.write_revoked = True
+        into the tool result the model reads. `revoke=False` is for text left
+        out of the result entirely (a flagged review): the model sees no trace
+        of it, so there is nothing to have been steered by."""
+        self.screener_hits.append({"source": source, "rules": list(result.rules), "excerpt": result.excerpt,
+                                   "revoked": revoke})
+        if revoke:
+            self.write_revoked = True
 
 
 def ok(data) -> dict:
@@ -273,19 +277,39 @@ def get_knowledge_card(ctx: ToolContext, args: SpeciesArgs) -> dict:
     })
 
 
+REVIEWS_SHOWN = 10
+
+
 def get_species_reviews(ctx: ToolContext, args: SpeciesArgs) -> dict:
-    reviews = ctx.repo.reviews(args.species_id)
-    scores = [r.processing_suitability for r in reviews]
+    """The newest clean reviews and the average over every clean one.
+
+    A review with flagged text is left out whole, score included: it was
+    written to steer the agent, so none of it is evidence. Leaving it out,
+    rather than withholding the field and revoking the run's writes, means one
+    planted review cannot stop every run that reads the species' reviews."""
+    clean, withheld = [], 0
+    for i, r in enumerate(ctx.repo.reviews(args.species_id)):  # newest first
+        hits = [(f"review:{i}:{name}", screen(text)) for name, text in
+                (("actual_use", r.actual_use), ("comment", r.comment)) if text]
+        flagged = [(source, result) for source, result in hits if result.suspicious]
+        for source, result in flagged:
+            ctx.flag(source, result, revoke=False)
+        if flagged:
+            withheld += 1
+        else:
+            clean.append(r)
+    scores = [r.processing_suitability for r in clean]
     average = None if not scores else str((Decimal(sum(scores)) / len(scores)).quantize(Decimal("0.01")))
     return ok({
         "species_id": args.species_id,
-        "n": len(reviews),
+        "n": len(clean),
+        "withheld": withheld,
         "avg_processing_suitability": average,
         "reviews": [
             {"processing_suitability": r.processing_suitability,
-             "actual_use": _screened(ctx, f"review:{i}:actual_use", r.actual_use),
-             "comment": _screened(ctx, f"review:{i}:comment", r.comment)}
-            for i, r in enumerate(reviews[:10])
+             "actual_use": untrusted(r.actual_use) if r.actual_use else None,
+             "comment": untrusted(r.comment) if r.comment else None}
+            for r in clean[:REVIEWS_SHOWN]
         ],
     })
 

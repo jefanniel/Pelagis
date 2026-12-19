@@ -67,6 +67,30 @@ class RunOutcome:
     cost_usd: object = None
     latency_ms: int = 0
     error: str | None = None
+    failure_kind: str | None = None  # failed runs: provider | internal (see is_provider_error)
+
+
+# Exception classes, by name, that mean the provider failed rather than this code:
+# the OpenAI and Google SDKs, httpx, and Python's own connection and timeout errors.
+_PROVIDER_ERRORS = frozenset({
+    "APIConnectionError", "APITimeoutError", "InternalServerError", "ServiceUnavailableError", "RateLimitError",
+    "TimeoutException", "ConnectError", "ReadTimeout", "ConnectTimeout", "RemoteProtocolError",
+    "ServiceUnavailable", "DeadlineExceeded", "ResourceExhausted", "ServerError",
+    "TimeoutError", "ConnectionError",
+})
+
+
+def is_provider_error(exc: BaseException) -> bool:
+    """An outage, a timeout or a 5xx (and a 429): the provider's failure, not ours.
+
+    Such a failed run does not count toward max_turns; the worker's three
+    attempts and the buyer notification already cap it. Anything else (a bug,
+    a validation error) still counts."""
+    for candidate in (getattr(exc, "status_code", None), getattr(getattr(exc, "response", None), "status_code", None),
+                      getattr(exc, "code", None)):
+        if isinstance(candidate, int) and 100 <= candidate <= 599:
+            return candidate >= 500 or candidate in (408, 429)
+    return any(cls.__name__ in _PROVIDER_ERRORS for cls in type(exc).__mro__)
 
 
 def default_llm_factory(settings) -> LLMFactory:
@@ -158,6 +182,7 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
                 ms = int((time.perf_counter() - t0) * 1000)
                 recorder.record("model_call", "error", args={"step": step}, latency_ms=ms,
                                 result={"error": f"{type(exc).__name__}: {str(exc)[:500]}"})
+                outcome.failure_kind = "provider" if is_provider_error(exc) else "internal"
                 raise
             ms = int((time.perf_counter() - t0) * 1000)
             outcome.model_calls_ms.append(ms)
@@ -191,6 +216,7 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
         logger.exception("agent run %s failed", run.id)
         outcome.status = "failed"
         outcome.error = outcome.error or f"{type(exc).__name__}: {str(exc)[:500]}"
+        outcome.failure_kind = outcome.failure_kind or "internal"  # raised outside the model call
 
     if outcome.status == "completed":
         if ctx.terminal is not None:
@@ -209,7 +235,7 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
         run.id, outcome.status, terminal_action=outcome.terminal_action, message_to_user=outcome.message_to_user,
         model=model_label, prompt_version=PROMPT_VERSION, input_tokens=outcome.input_tokens,
         output_tokens=outcome.output_tokens, cost_usd=outcome.cost_usd, latency_ms=outcome.latency_ms,
-        error=outcome.error,
+        error=outcome.error, failure_kind=outcome.failure_kind,
     )
     return outcome
 
