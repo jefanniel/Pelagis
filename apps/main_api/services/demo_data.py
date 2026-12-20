@@ -2,7 +2,7 @@
 
 A demo deployment (PELAGIS_DEMO_DATA=1) publishes two shared logins and
 synthetic lots. Anyone can sign in and change them, so the deployment is put
-back to its seed state every few hours (scripts/demo_data.py schedule) and on
+back to its seed state every night (scripts/demo_data.py schedule) and on
 request from the demo panel (POST /api/v1/demo/reset).
 
 Seed state: the two demo accounts, the demo marketplace lots

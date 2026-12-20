@@ -2,7 +2,7 @@
 
   python -m scripts.demo_data init      demo accounts, and the demo lots if the marketplace is empty
   python -m scripts.demo_data reset     back to the seed state now (apps/main_api/services/demo_data.py)
-  python -m scripts.demo_data schedule  reset every PELAGIS_DEMO_RESET_HOURS until stopped
+  python -m scripts.demo_data schedule  reset once a day at PELAGIS_DEMO_RESET_AT until stopped
 
 `init` runs in docker/init.sh; `schedule` is the demo-reset service in
 docker-compose.prod.yml.
@@ -15,13 +15,17 @@ import logging
 import signal
 import sys
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 from typing import Callable
+from zoneinfo import ZoneInfo
 
 from apps.main_api.config import MainSettings
 from apps.main_api.db.session import session_factory
 
 logger = logging.getLogger("demo_data")
+
+RETRY_SECONDS = 600
+ATTEMPTS = 3
 
 
 def _seed_accounts(settings) -> None:
@@ -69,21 +73,38 @@ def reset(settings) -> dict:
     return reset_demo(session_factory(settings))
 
 
-def schedule(settings, wait: Callable[[float], bool]) -> None:
-    """Reset, then wait the interval, until `wait` returns True. A failed reset
-    (the database restarting, say) is logged and tried again next interval.
-    With demo data off it returns at once, so the service exits cleanly."""
+def next_reset(after: datetime, at: time, zone: str) -> datetime:
+    """The first `at` o'clock in `zone` later than `after`, in UTC."""
+    local = after.astimezone(ZoneInfo(zone))
+    day = local.date() if local.time() < at else local.date() + timedelta(days=1)
+    return datetime.combine(day, at, ZoneInfo(zone)).astimezone(timezone.utc)
+
+
+def schedule(settings, wait: Callable[[float | None], bool],
+             now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> None:
+    """Reset once a day at `demo_reset_at`, until `wait` returns True. Starting
+    does not reset, so a redeploy leaves the demo as it is (init seeds an empty
+    one). A failed reset (the database restarting, say) is tried again the same
+    night. With demo data off it only waits: exiting would restart the service."""
     if not settings.demo_data:
         logger.info("PELAGIS_DEMO_DATA is off; nothing to reset")
+        wait(None)
         return
-    seconds = settings.demo_reset_hours * 3600
+    target = now()
     while True:
-        try:
-            logger.info("demo reset: %s", reset(settings))
-        except Exception:
-            logger.exception("demo reset failed; trying again in %.1f h", settings.demo_reset_hours)
-        if wait(seconds):
-            return
+        target = next_reset(max(now(), target), settings.demo_reset_at, settings.demo_reset_timezone)
+        logger.info("next demo reset: %s", target.astimezone(ZoneInfo(settings.demo_reset_timezone)).isoformat())
+        while (left := (target - now()).total_seconds()) > 0:
+            if wait(left):
+                return
+        for attempt in range(1, ATTEMPTS + 1):
+            try:
+                logger.info("demo reset: %s", reset(settings))
+                break
+            except Exception:
+                logger.exception("demo reset failed (attempt %d of %d)", attempt, ATTEMPTS)
+                if attempt < ATTEMPTS and wait(RETRY_SECONDS):
+                    return
 
 
 def main() -> int:
