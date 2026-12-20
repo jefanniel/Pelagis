@@ -25,9 +25,7 @@ export const BUYER = {
     intro: 'Semua lot yang lelangnya masih berjalan.',
     introMatched: 'Lot yang cocok dengan profil belanja Anda ditandai “Cocok untuk Anda”.',
     searchLabel: 'Cari ikan',
-    // Names only: search reads the cards, which are in English, so an
-    // Indonesian word for a taste or a use would find nothing.
-    searchPlaceholder: 'Cari nama ikan, misalnya tenggiri',
+    searchPlaceholder: 'Cari nama ikan, rasa, atau olahan',
     matchedOnly: 'Cocok untuk Anda',
     fresh: (n: number) => `${n} lot baru`,
     price: (active: number) => (active ? `Harga ${active}` : 'Harga'),
@@ -45,7 +43,7 @@ export const BUYER = {
     editProfile: 'Ubah profil belanja',
     signIn: 'Masuk',
     showAll: 'Tampilkan semua lot',
-    noResults: (query: string) => `Tidak ada lot untuk “${query}”. Coba nama ikan lain.`,
+    noResults: (query: string) => `Tidak ada lot untuk “${query}”. Coba kata lain.`,
     noPriceResults: 'Tidak ada lot di rentang harga ini. Ubah atau hapus filter harga.',
     clear: 'Hapus pencarian dan filter',
     similarTitle: 'Ikan serupa yang dilelang',
