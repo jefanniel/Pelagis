@@ -10,7 +10,9 @@ function subscribe(onChange: () => void) {
   return () => clearInterval(id)
 }
 
-const clientClock = () => Date.now()
+// Whole seconds: React re-reads this after every render, and a value that
+// differs each time would make it render again without end.
+const clientClock = () => Math.floor(Date.now() / 1000) * 1000
 // The server cannot know the viewer's clock, so it renders no figure at all
 // rather than one that will be wrong by the time it arrives.
 const serverClock = () => null
