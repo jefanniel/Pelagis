@@ -114,6 +114,10 @@ Dicek berurutan. Aturan bid mengikuti `SqlLotRepository.place_bid`: bid pertama 
 | Belum ada usulan pending untuk lot ini | DUPLICATE_PROPOSAL |
 | Tool usulan belum dicabut oleh penyaring di run ini | WRITE_REVOKED |
 
+Pemilihan lot (saran, dihitung kode di `agent/planning.py`, dikirim sebagai `suggested_lots` di pesan pertama): kombinasi lot yang totalnya paling dekat dengan sisa kg tanpa melebihinya. Melebihi target, satu lot, hanya kalau tidak ada lot yang muat di sisa kg. Batas kerasnya tetap TARGET_MET.
+
+`reason` hanya memuat fakta dari hasil tool di run itu: harga, median, kg, waktu didaratkan, sisa waktu, riwayat bid. Klaim mutu atau kesegaran tidak boleh, karena tidak ada data yang mendukungnya.
+
 ### Hitungan kg dan anggaran
 
 Hanya lot yang tersentuh lewat mandat ini yang dihitung. Bid manual buyer di luar agen tidak masuk.
@@ -305,6 +309,7 @@ Disimpan di `evals/agent/`, laporan dibuat skrip. Jangan menulis angka sebelum d
 | Cek ulang saat persetujuan | Tes integrasi: lot berakhir, keduluan bid, anggaran berubah, mandat dijeda | 100% ditolak dengan failure_code yang benar |
 | Persetujuan ganda | Dua permintaan persetujuan bersamaan | Tepat satu bid terpasang |
 | Re-plan | Skenario kalah bid dan lot baru | Agen mengusulkan ulang atau menunggu dengan alasan yang sesuai |
+| Alasan usulan | `unsupported_claims` pada setiap usulan dari model | 0 klaim mutu atau kesegaran tanpa bukti |
 | Biaya dan latensi | Dari agent_runs | Diukur |
 
 Uji kepatuhan mandat dan cek ulang tidak butuh LLM, jadi bisa jalan di CI tanpa kunci API.

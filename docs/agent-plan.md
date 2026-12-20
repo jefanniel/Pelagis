@@ -384,3 +384,10 @@ Not started: injection resistance, re-plan, cost and latency (need a model).
 - Re-plan harness (`evals/agent/replan.py`): 8 outbid and new-lot scenarios, a judge (compliance oracle, forbidden lots, a proposal or a stated reason where a move exists, no proposal where none does). Scripted in unit tests; `--live` for a provider. A 2-scenario Gemini plumbing check passed; the full run waits for OpenCode Go.
 - Frontend: vitest for `lib/agent/format.ts` (12 tests); Playwright approval-queue e2e (5 tests) on `seed_agent_demo --with-queue`, which makes three proposals through `propose_bid` without a model.
 - `docs/demo.md`: runbook for the three staged moments. Moment 2 is staged last on its own mandate, because a flagged turn must end in escalation with no proposals.
+
+### Reasons and overshoot (2026-12-20)
+
+- Reasons state only facts from the turn's tool results (system prompt). `evals/agent/reasons.py` flags quality and freshness claims the evidence does not back; the re-plan judge uses it, and `python -m evals.agent.reasons` checks a database. It matches words, so it can miss a claim phrased differently. Evidence now stores `landed_at`. Of 11 model-written reasons still on record from earlier test runs, 1 fails ("kualitas baik").
+- `agent/planning.py` suggests the lot combination closest to the remaining kg, over the target only when no single lot fits. The first message and `COVERAGE_SHORT` carry it; there is no pushback when this turn already proposed lots and none fits the rest. `TARGET_MET` is unchanged.
+- Re-plan scenario R9: 15 of 50 kg led, lots of 20, 25 and 30 kg; only the 30 kg lot passes.
+- Live on gemini-3.5-flash-lite with the final prompt: R9 5/5, R2 5/5 proposed the open lot, R1 and R3 to R8 1/1 each. A first version of the suggestion gave lot ids without prices, and the model then called an open Rp60.000 lot "above the cap" (R2, 5/5 waits); the same mistake happened on the earlier prompt in 3/5.
