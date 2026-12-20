@@ -41,7 +41,7 @@ test.describe.serial('approval queue', () => {
     await expect(page.getByText(/Harga pasaran sekitar Rp[\d.]+\/kg \(median \d+ lelang Pelagis/).first()).toBeVisible()
     await expect(page.getByText(/lelang selesai .* lagi/).first()).toBeVisible()
     await expect(page.getByRole('button', { name: /^Setujui semua \(3\)/ })).toBeVisible()
-    await expect(page.locator('nav[aria-label="Primary, phone"]').getByText('3 usulan menunggu persetujuan')).toBeAttached()
+    await expect(page.locator('nav[aria-label="Menu utama, ponsel"]').getByText('3 usulan menunggu persetujuan')).toBeAttached()
   })
 
   test('approving places the bid', async () => {
@@ -67,6 +67,6 @@ test.describe.serial('approval queue', () => {
   test('the queue is empty afterwards and the badge is gone', async () => {
     await page.goto('/agent/approvals')
     await expect(page.getByRole('button', { name: /^Setujui bid Rp/ })).toHaveCount(0)
-    await expect(page.locator('nav[aria-label="Primary, phone"]').getByText(/usulan menunggu persetujuan/)).toHaveCount(0)
+    await expect(page.locator('nav[aria-label="Menu utama, ponsel"]').getByText(/usulan menunggu persetujuan/)).toHaveCount(0)
   })
 })

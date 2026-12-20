@@ -1,3 +1,5 @@
+import type { Lang } from '@/lib/strings/shared'
+
 /**
  * The 11 labels the CV model emits. Nothing outside this set is identifiable.
  *
@@ -85,6 +87,18 @@ export function resolveSpecies(label: string): SpeciesNames {
   // Open water, not a fish: showing some other species' photograph next to an
   // unrecognised label would misinform a buyer about what is in the lot.
   return { commonName: label, localName: label, scientificName: null, photo: '/sea.jpg' }
+}
+
+/** The name a fish goes by on a page in that language: market name in Indonesian. */
+export function speciesNameIn(lang: Lang, label: string): string {
+  const { commonName, localName } = resolveSpecies(label)
+  return lang === 'id' ? localName : commonName
+}
+
+/** An English common name -> its market name; anything unknown is returned as is. */
+export function marketName(commonName: string): string {
+  const wanted = commonName.toLowerCase()
+  return Object.values(SPECIES).find((names) => names.commonName.toLowerCase() === wanted)?.localName ?? commonName
 }
 
 /** `Milkfish (Bandeng)`, or just `Gembolo` where there is no English name. */
