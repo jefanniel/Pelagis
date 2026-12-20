@@ -65,7 +65,8 @@ local memory beyond the API process above.
    | `PELAGIS_SESSION_SECRET` | `openssl rand -hex 32` |
    | `PELAGIS_CV_EXPORT_DIR`, `PELAGIS_CV_MODEL_VERSION` | as in `.env.example` |
    | `OPENCODE_GO_API_KEY` | provider key for cards and the agent |
-   | `PELAGIS_AGENT_ENABLED`, `PELAGIS_AGENT_WORKER_ENABLED` | `1` to run the agent |
+   | `PELAGIS_AGENT_ENABLED` | **`1`, required for the demo.** Off (the default), no agent run ever calls the model |
+   | `PELAGIS_AGENT_WORKER_ENABLED` | **`1`, required for the demo.** Off (the default), nothing picks up a mandate's events, so no proposal is ever made |
    | `PELAGIS_VAPID_PUBLIC_KEY`, `PELAGIS_VAPID_PRIVATE_KEY`, `PELAGIS_VAPID_SUBJECT` | from `scripts/generate_vapid_keys.py`, for push |
    | `PELAGIS_AGENT_DEMO_MODE` | `1` only for a demo deployment |
    | `PELAGIS_DEMO_DATA` | `1` only for a demo deployment: the public demo logins and lots, reset once a day (see "Demo deployment") |
@@ -74,13 +75,16 @@ local memory beyond the API process above.
 
    The compose file sets the database URL, CORS origin, secure cookies, the CV
    device and the image directory itself; values for those in `.env` are overridden.
+7. **Check it:** `sh scripts/deploy_check.sh`. With `PELAGIS_DEMO_DATA=1` it stops with
+   `DEPLOY CHECK FAILED` and a non-zero exit unless both agent settings above are on.
+   Without them the site starts normally and the agent silently does nothing. The
+   start and update commands below run it first and stop if it fails.
 
 ## Start
 
 ```sh
 COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
-COMPOSE_PARALLEL_LIMIT=1 $COMPOSE build
-$COMPOSE up -d
+sh scripts/deploy_check.sh && COMPOSE_PARALLEL_LIMIT=1 $COMPOSE build && $COMPOSE up -d
 $COMPOSE logs -f caddy api cv
 ```
 
@@ -100,9 +104,15 @@ docker stats --no-stream
 
 ```sh
 git pull   # or copy the new code
-COMPOSE_PARALLEL_LIMIT=1 $COMPOSE build
-$COMPOSE up -d       # init runs the new migrations before the API restarts
+# init runs the new migrations before the API restarts
+sh scripts/deploy_check.sh && COMPOSE_PARALLEL_LIMIT=1 $COMPOSE build && $COMPOSE up -d
 ```
+
+The Python images install exact versions with hashes from `requirements/api.txt` and
+`requirements/cv.txt` (`cv-gpu.txt` for the local GPU build), so a rebuild gets the
+same packages. After changing dependencies in `pyproject.toml`, run
+`sh scripts/lock_requirements.sh` (needs [uv](https://docs.astral.sh/uv/)) and commit
+the result. The locks are for x86-64 Linux; an ARM VM needs its own.
 
 ## Data
 
@@ -143,7 +153,8 @@ Restore: `pg_restore -U pelagis -d pelagis --clean` inside the `db` container.
 The competition deployment is a public demo: the README lists the logins
 `rian` / `demo` and `dewi` / `demo`, and every lot is synthetic. It runs with
 `PELAGIS_DEMO_DATA=1`. Without that setting none of this exists: no demo
-logins, no demo lots, no reset.
+logins, no demo lots, no reset. It also needs `PELAGIS_AGENT_ENABLED=1` and
+`PELAGIS_AGENT_WORKER_ENABLED=1`; `scripts/deploy_check.sh` fails without them.
 
 - **Seeding.** `init` creates the two demo accounts, and the demo lots if the
   marketplace is empty (`python -m scripts.demo_data init`).

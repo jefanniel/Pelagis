@@ -59,7 +59,7 @@ services:
     build:
       args:
         TORCH_INDEX: https://download.pytorch.org/whl/cpu
-        TORCH_PACKAGES: torch torchvision
+        REQUIREMENTS: cv
     image: pelagis-cv:cpu
     environment:
       PELAGIS_CV_DEVICE: cpu

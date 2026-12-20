@@ -16,6 +16,8 @@ x-env-file: &env-file
 x-api-build: &api-build
   build:
     context: .
+    args:
+      REQUIREMENTS: api
   image: pelagis-api:local
 
 x-db-url: &db-url postgresql+psycopg://pelagis:pelagis@db:5432/pelagis
@@ -76,8 +78,7 @@ services:
       context: .
       args:
         TORCH_INDEX: https://download.pytorch.org/whl/cu126
-        TORCH_PACKAGES: torch torchvision
-        EXTRAS: cv
+        REQUIREMENTS: cv-gpu
         BAKE_E5: "0"
     image: pelagis-cv:local
     command: ["python", "-m", "uvicorn", "apps.cv_service.main:app", "--host", "0.0.0.0", "--port", "8001"]
