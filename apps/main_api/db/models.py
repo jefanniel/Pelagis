@@ -11,9 +11,10 @@ from apps.main_api.db.base import Base
 
 class FishSpecies(Base):
     __tablename__ = "fish_species"
+    __table_args__ = (UniqueConstraint("normalized_label", name="uq_fish_species_normalized_label"),)
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
-    normalized_label: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    normalized_label: Mapped[str] = mapped_column(String(80), index=True)
     common_name_id: Mapped[str] = mapped_column(String(120), nullable=False)
     scientific_name: Mapped[str | None] = mapped_column(String(160))
     taxonomic_rank: Mapped[str] = mapped_column(String(40), nullable=False)
@@ -161,7 +162,7 @@ class KnowledgeJob(Base):
     id: Mapped[str] = mapped_column(String(120), primary_key=True)
     prediction_id: Mapped[str] = mapped_column(ForeignKey("predictions.id", ondelete="CASCADE"), nullable=False, index=True)
     species_id: Mapped[str] = mapped_column(ForeignKey("fish_species.id"), nullable=False, index=True)
-    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     expert_outputs: Mapped[dict | None] = mapped_column(JSONB)
     critic_feedback: Mapped[str | None] = mapped_column(Text)
     final_card: Mapped[dict | None] = mapped_column(JSONB)
