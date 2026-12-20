@@ -1,33 +1,289 @@
 # Pelagis
 
-Pelagis is an AI catch-intelligence platform for Indonesian capture fisheries. A DINOv3 image
-classifier identifies a landed fish, a human confirms or corrects it, and retrieval-augmented
-generation turns the verified species into a grounded, source-cited commercial knowledge card in
-Bahasa Indonesia.
+**Fish auctions for small buyers, with an AI agent that proposes bids and a person who approves them.**
 
-The local runtime starts PostgreSQL in Docker and runs the CV service, the API and the web frontend
-on the host. Only the database is containerised, so the CV service can reach a GPU directly when one
-is available; it also runs on CPU at roughly a second per image, which is enough to demonstrate the
-whole flow. To run every service in containers instead, see
-[Or run everything in Docker](#or-run-everything-in-docker).
+Built by Giantical Team for Tech League 2026 (Software Development).
 
-**Running this for the first time? Start with [Quick start](#quick-start).**
+## Ringkasan (Bahasa Indonesia)
 
-**Evaluation.** The full evaluation of both AI components (test suites and their rationale, baseline
-failures, before/after results, what did not work and what is still open) is in
-[`evaluation/Evaluation-Artifact.pdf`](evaluation/Evaluation-Artifact.pdf). Headline results:
+Pelagis membantu pembeli kecil, seperti katering, warung, dan UMKM olahan ikan, membeli ikan laut
+lewat lelang langsung dari tempat pendaratan.
+
+- **Operator** memotret tangkapan. AI mengenali spesiesnya, lalu operator mengonfirmasi atau
+  mengoreksi sebelum lot dilelang.
+- **Pembeli** menulis kebutuhannya dalam satu kalimat, misalnya *"tenggiri 50 kg, maksimal 85 ribu
+  per kilo"*. Agen memantau lot, membandingkan harga, lalu mengusulkan bid beserta alasannya.
+- **Keputusan tetap di tangan manusia.** Agen hanya bisa mengusulkan. Bid baru terpasang setelah
+  pembeli menyetujuinya, dan semua langkah agen bisa dibaca di **Jejak Agen**.
+
+Coba dengan akun demo `dewi` (pembeli) atau `rian` (operator), kata sandi `demo`. Cara menjalankannya
+ada di [Getting started](#getting-started).
+
+**Contents:** [Main features](#main-features) · [Tech stack](#tech-stack) ·
+[Prerequisites](#prerequisites) · [Environment variables](#environment-variables) ·
+[Getting started](#getting-started) · [Usage examples](#usage-examples) ·
+[Demo credentials](#demo-credentials) · [License](#license) · [Reference](#reference)
+
+## Main features
+
+**Buyer agent** (pages in Indonesian)
+
+- **Mandate from one sentence.** The buyer states species, kilos, price cap, budget and deadline. A
+  model drafts the form; the buyer checks and approves it.
+- **Proposals, never bids.** The agent reacts to new lots, being outbid and skipped proposals. Each
+  proposal shows the total, the market price and the reason. A bid is placed only when the buyer
+  approves it, after the price, budget and lot are checked again.
+- **Limits in code.** Price cap, budget, target kilos and turn count are enforced outside the model,
+  and a kill switch stops every run.
+- **Jejak Agen.** Every gate check, tool call, argument and result is recorded and readable.
+- **Prompt-injection screen.** Text written by other users is checked before the model reads it.
+- **Web push** when proposals are waiting.
+
+**Auction**
+
+- **Photo to lot.** A DINOv3 classifier suggests one of 11 species, behind a gate that rejects
+  photos that are not fish. The operator confirms or corrects it, or names the species by hand.
+- **Knowledge cards.** Taste, texture, uses and substitutes, written in English from retrieved
+  sources. A claim its cited source does not support is dropped.
+- **Marketplace and bidding** per kilogram, with search, matches for a saved buying profile, and
+  reviews from winning buyers.
+- **Pelagis QR.** The winner prints a card whose code opens a public page about the fish.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| API | Python, FastAPI, Pydantic, SQLAlchemy 2, Alembic |
+| Database | PostgreSQL 16 with pgvector |
+| Agent and cards | LangChain; `gpt-6-luna` through OpenCode Go by default, Gemini as an optional agent provider |
+| Retrieval | `intfloat/multilingual-e5-base` embeddings |
+| Species identification | PyTorch, DINOv3 ViT-L/16, SigLIP ViT-B/16 as the fish gate |
+| Tests | pytest, Vitest with Testing Library, Playwright |
+| Deployment | Docker Compose, Caddy |
+
+How the parts connect: [docs/architecture.md](docs/architecture.md).
+
+## Prerequisites
+
+To run everything in Docker: Docker with Docker Compose 2.24 or newer. Nothing else.
+
+To run the API and frontend on your machine:
+
+- Python 3.11 or newer
+- Node.js 22.22 or newer and pnpm 10 (the app itself runs on Node 20.9; the component tests need 22)
+- Docker, for the database
+
+Optional:
+
+- `OPENCODE_GO_API_KEY`, for agent runs, mandate drafts and generated cards. Without it you can still
+  sign in, publish, bid, fill in a mandate by hand and approve seeded proposals.
+- The model export, for photo identification. See
+  [AI species identification](#ai-species-identification). Without it the operator names the species.
+
+## Environment variables
+
+Copy `.env.example` to `.env`. It lists every application setting with a comment. These matter most:
+
+| Variable | Value in `.env.example` | What it does |
+| --- | --- | --- |
+| `PELAGIS_DATABASE_URL` | the local compose database | Required. The API does not start without it |
+| `PELAGIS_DEMO_DATA` | `0` | **Set to `1` to get the demo logins and lots** |
+| `PELAGIS_SESSION_SECRET` | blank | Signs login cookies. Blank: everyone is signed out when the API restarts |
+| `OPENCODE_GO_API_KEY` | blank | Model access for the agent, mandate drafts and cards |
+| `PELAGIS_AGENT_ENABLED` | `0` | The agent's kill switch. `1` allows runs and drafts |
+| `PELAGIS_AGENT_WORKER_ENABLED` | `0` | `1` starts the worker that answers auction events |
+| `PELAGIS_AGENT_DEMO_MODE` | `0` | `1` adds the rival-bot buttons to the demo panel |
+| `PELAGIS_AGENT_PROVIDER` | `opencode_go` | `gemini` needs `GEMINI_API_KEY`, `PELAGIS_GEMINI_MODEL` and, outside Docker, `pip install -e '.[gemini]'` |
+| `PELAGIS_CV_SERVICE_URL` | `http://localhost:8001` | Where the API sends photos |
+| `PELAGIS_FRONTEND_PORT`, `PELAGIS_MAIN_API_PORT` | `3000`, `8000` | Ports for Docker and `run_local.sh` |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | The API address the browser calls, compiled into the frontend |
+| `PELAGIS_CORS_ALLOW_ORIGINS` | port 3000 on localhost | Browser origins the API accepts |
+| `PELAGIS_VAPID_PUBLIC_KEY`, `PELAGIS_VAPID_PRIVATE_KEY` | blank | Web push. Generate with `python -m scripts.generate_vapid_keys` |
+
+Production settings (`PELAGIS_DOMAIN`, `PELAGIS_DB_PASSWORD`, `PELAGIS_DEMO_RESET_AT` and others) are
+explained in [docs/deploy.md](docs/deploy.md). Never commit `.env`.
+
+## Getting started
+
+```bash
+git clone https://github.com/jefanniel/Pelagis.git
+cd Pelagis
+cp .env.example .env
+```
+
+Open `.env` and set `PELAGIS_DEMO_DATA=1`. To run the agent, also set `OPENCODE_GO_API_KEY`,
+`PELAGIS_AGENT_ENABLED=1` and `PELAGIS_AGENT_WORKER_ENABLED=1`.
+
+### Option A: everything in Docker
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:3000**. The first build downloads PyTorch and the embedding model, so it
+takes a while. Migrations and demo data run on their own.
+
+### Option B: API and frontend on your machine
+
+Run these from the repository root, in Git Bash on Windows.
+
+**1. Install.** On macOS and Linux, use the second `PY` line instead. Later commands reuse it.
+
+```bash
+python -m venv .venv
+PY=.venv/Scripts/python.exe   # Windows
+# PY=.venv/bin/python         # macOS and Linux
+"$PY" -m pip install -e .
+```
+
+**2. Create the database.** The species list here is a synthetic stand-in, because the real dataset
+is not in git.
+
+```bash
+docker compose up -d db
+"$PY" -m alembic upgrade head
+"$PY" -m scripts.make_synthetic_taxonomy
+"$PY" -m scripts.seed_taxonomy
+```
+
+**3. Start the API** and leave it running:
+
+```bash
+"$PY" -m uvicorn apps.main_api.main:app --port 8000
+```
+
+**4. Add the demo lots.** Open a second terminal in the repository root and set `PY` again. Do this
+after the API has started: its first start creates the landing points the lots refer to.
+
+```bash
+"$PY" -m scripts.demo_data init        # prints "demo data: seeded"
+```
+
+**5. Start the frontend** in the same terminal:
+
+```bash
+cd apps/frontend
+pnpm install
+pnpm dev --port 3000
+```
+
+Open **http://localhost:3000**. To check the API, open http://localhost:8000/health: it should answer
+`{"status":"ok","taxonomy_seeded":true}`. If something fails, see [Troubleshooting](#troubleshooting).
+
+## Usage examples
+
+### In the browser
+
+As the buyer, `dewi`:
+
+1. Open **Agen**, then **Buat mandat baru**, and type
+   *Cari tenggiri 50 kg, maksimal 85 ribu per kilo, total paling banyak 4,5 juta, sebelum lusa.*
+2. Press **Buat draf**, check the numbers, then **Setujui mandat**. Drafting needs the model; without
+   it, fill in the form by hand.
+3. With the worker running, proposals appear in **Antrean**. Approve one to place the bid, and open
+   **Jejak Agen** to see how the agent got there.
+4. Open **Marketplace** to browse lots and bid yourself.
+
+As the operator, `rian`:
+
+1. Open **Identify**, photograph or upload a fish, confirm the species, and publish a lot.
+2. Open **My lots** to close an auction and allocate it to the highest bidder.
+
+To try the approval queue without a model, seed a mandate with three waiting proposals. This replaces
+Dewi's existing mandates:
+
+```bash
+"$PY" -m scripts.seed_agent_demo --reset --with-queue
+# in Docker: docker compose exec api python -m scripts.seed_agent_demo --reset --with-queue
+```
+
+[docs/demo.md](docs/demo.md) stages the outbid, failed-recheck and prompt-injection moments.
+
+### Through the API
+
+Interactive docs: http://localhost:8000/docs. Sign in, list the open tenggiri lots, and bid:
+
+```bash
+API=http://localhost:8000/api/v1
+curl -c dewi.txt -H 'Content-Type: application/json' \
+  -d '{"username":"dewi","password":"demo"}' $API/auth/login
+curl "$API/lots?species_id=species_tenggiri"
+curl -b dewi.txt -H 'Content-Type: application/json' \
+  -d '{"amount_per_kg":"70000"}' $API/lots/demo_lot_1/bids
+```
+
+Create a mandate. It stays a draft, and the agent does nothing, until
+`POST /api/v1/mandates/{id}/approve`:
+
+```bash
+curl -b dewi.txt -H 'Content-Type: application/json' -d '{
+  "species_id": "species_tenggiri", "target_kg": "50", "max_price_per_kg": "85000",
+  "budget_total": "4500000", "deadline": "2027-12-31T23:59:00+07:00"}' $API/mandates
+```
+
+Publish a catch as the operator without the photo model, by naming the species:
+
+```bash
+curl -c rian.txt -H 'Content-Type: application/json' \
+  -d '{"username":"rian","password":"demo"}' $API/auth/login
+curl -b rian.txt -F file=@apps/frontend/public/tenggiri.jpeg \
+  -F species_id=species_tenggiri $API/fish/manual          # returns a prediction_id
+curl -b rian.txt -H 'Content-Type: application/json' -d '{
+  "prediction_id": "<prediction_id>", "quantity_kg": "25", "starting_price_per_kg": "60000",
+  "size_category": "L", "landing_point_id": "lp_muara_angke", "auction_minutes": 60}' $API/lots
+```
+
+## Demo credentials
+
+| Username | Password | Role | What to try |
+| --- | --- | --- | --- |
+| `dewi` | `demo` | Buyer | Mandates and the agent, marketplace, bidding, buying profile, reviews |
+| `rian` | `demo` | Operator | Identify a catch, publish a lot, close and allocate an auction |
+
+Choose one under **Use a demo account** on `/account`. They exist only with `PELAGIS_DEMO_DATA=1`.
+Anyone can use them, so keep real details out. All demo lots, prices and reviews are synthetic.
+
+On the public demo everything returns to this starting state daily at 03:00 WIB. **Reset demo** in the
+demo panel, on any mandate's page, does it straight away.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Giantical Team.
+
+---
+
+# Reference
+
+Details for developing, evaluating and operating Pelagis. `$PY` is the interpreter chosen in
+[Getting started](#getting-started).
+
+| Document | What it covers |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | Repo map, request flows, the agent's parts |
+| [docs/deploy.md](docs/deploy.md) | Production on one VM: settings, backups, demo reset |
+| [docs/demo.md](docs/demo.md) | Runbook for the staged demo |
+| [docs/agent-spec.md](docs/agent-spec.md), [docs/agent-plan.md](docs/agent-plan.md) | The agent's specification (Indonesian) and build plan |
+| [evals/README.md](evals/README.md) | The knowledge-card test suite |
+
+## Evaluation results
+
+The recorded runs are in [`evals/results/`](evals/results/) (knowledge cards),
+[`evals/agent/results/`](evals/agent/results/) (buyer agent) and
+[`evaluation/cv/results/`](evaluation/cv/results/) (species identification). How to rerun them is in
+[Evaluate](#evaluate). Headline results:
 
 | Component | Metric | Before | Now |
 | --- | --- | --- | --- |
-| Species identification | Held-out test split: top-1 / top-3 / macro-F1 (849 images) | — | **100% / 100% / 1.000** (ViT-L) |
-| Species identification | Validation split: top-1 / top-3 / macro-F1 (847 images) | — | **100% / 100% / 1.000** (ViT-L) |
+| Species identification | Held-out test split: top-1 / top-3 / macro-F1 (849 images) | not measured | **100% / 100% / 1.000** (ViT-L) |
+| Species identification | Validation split: top-1 / top-3 / macro-F1 (847 images) | not measured | **100% / 100% / 1.000** (ViT-L) |
 | Species identification | Non-fish images accepted | 100% (ViT-L alone) | **0/24** (SigLIP gate; 95% CI 0–13.8%) |
 | Knowledge cards | Claims supported by their evidence | 53% | **100%** (79/79) |
 | Knowledge cards | Evidence facts stated on the card | 44.2% | **84–87%** |
 | Knowledge cards | Cost per 1,000 cards | $0.90 | **$0.70** |
 
-The ViT-L numbers come from `ai/results/pelagis_dinov3_large_frozen/final_summary.json`: a frozen
-DINOv3 ViT-L/16 with a linear head, trained on 3,932 images. These are **in-distribution** numbers.
+The ViT-L numbers come from the training run's `final_summary.json`, kept with the weights outside git:
+a frozen DINOv3 ViT-L/16 with a linear head, trained on 3,932 images. These are **in-distribution** numbers.
 The test split shares its photographing conditions with training: the three Roboflow classes are
 always on red cloth. A perfect score there says little about photos taken at a landing site. On 258
 real field photos the same ViT-L reached 81.8% (see the history below). The non-fish row is the
@@ -45,79 +301,225 @@ these numbers do not describe the running app.
 | Non-fish images accepted | 100% | 0% |
 | CPU latency p50 | 896 ms (ViT-L MVP) | 256 ms |
 
-## Quick start
+## System at a glance
 
-Everything below is copy-paste from the repository root. It assumes Python 3.11+, Node 20.9+ with
-pnpm, and Docker. No GPU, no API key and no dataset are needed to get a working app.
+| Service | Port | Runs on | Responsibility |
+| --- | --- | --- | --- |
+| Frontend (Next.js 16) | 3000 | Host, Node | Operator flow, marketplace, agent pages, public QR page |
+| Main API (FastAPI) | 8000 | Host, Python | Identification, knowledge cards, auctions, and the agent worker thread |
+| CV service (FastAPI) | 8001 | Host, Python (CPU or CUDA) | Fish gate (SigLIP) and DINOv3 ViT-L species classification |
+| PostgreSQL + pgvector | 55432 | Docker | Species, knowledge chunks and embeddings, predictions |
 
-**1. Pick the interpreter.** The venv layout differs by platform, so the rest of this guide uses
-`$PY`:
+The browser talks to the Main API directly, so two settings must agree or every request fails:
+`NEXT_PUBLIC_API_BASE_URL` (where the frontend sends requests) and `PELAGIS_CORS_ALLOW_ORIGINS`
+(which browser origins the API accepts). The API's own default accepts ports 3000 and 3111 on
+localhost. An API started directly with uvicorn reads `PELAGIS_CORS_ALLOW_ORIGINS` only from the
+environment, not from `.env`; Docker and `run_local.sh` pass it on.
 
-```bash
-python -m venv .venv
-PY=.venv/Scripts/python.exe   # Windows (Git Bash / MSYS)
-PY=.venv/bin/python           # macOS and Linux
-"$PY" -m pip install --upgrade pip
-"$PY" -m pip install -e .
+```text
+Browser ──HTTP──> Frontend :3000
+   │
+   └────HTTP────> Main API :8000 ──> CV service :8001 ──> DINOv3 (CPU or CUDA)
+                      │
+                      ├──> PostgreSQL + pgvector :55432
+                      └──> OpenCode Go (knowledge cards, agent)
 ```
 
-**2. Point at the database.** It has no default, and every command below needs it:
+## API surface
 
-```bash
-export PELAGIS_DATABASE_URL=postgresql+psycopg://pelagis:pelagis@localhost:55432/pelagis
-```
+Identification and knowledge:
 
-**3. Create the schema and seed something to click through.** `artifacts/` is gitignored, so a fresh
-clone has no taxonomy and no lots; these scripts stand in for the real dataset:
-
-```bash
-docker compose up -d db
-"$PY" -m alembic upgrade head
-"$PY" -m scripts.make_synthetic_taxonomy
-"$PY" -m scripts.seed_taxonomy
-"$PY" -m scripts.seed_demo_lots --reset
-```
-
-**4. Start the API** (leave it running):
-
-```bash
-"$PY" -m uvicorn apps.main_api.main:app --host 0.0.0.0 --port 8000
-```
-
-**5. Start the frontend** in a second terminal:
-
-```bash
-cd apps/frontend && pnpm install && pnpm dev --port 3111
-```
-
-Open **http://localhost:3111**.
-
-### Signing in
-
-Go to `/account` and pick an account from the dropdown. Both use the password `demo`, which the form
-fills for you. The API creates these two accounts only with `PELAGIS_DEMO_DATA=1` in `.env`; a
-deployment without it has no shared logins. The public demo deployment resets to this seed state
-once a day at 03:00 WIB, and "Reset demo" in the demo panel does it on demand (`docs/deploy.md`).
-
-| Account | Role | What it can do |
+| Method | Path | Purpose |
 | --- | --- | --- |
-| Rian Setiawan | Operator | Photograph a catch, confirm the species, publish a lot, close and allocate an auction, print the QR card |
-| Dewi Anggraini | Buyer | Browse the marketplace, set a buyer profile, bid by the kilogram, review a species after winning |
+| GET | `/health` | Liveness plus `taxonomy_seeded` |
+| POST | `/api/v1/fish/identify` | Multipart image upload, returns a prediction and ranked candidates |
+| POST | `/api/v1/fish/verify` | Human confirms or corrects the predicted species |
+| POST | `/api/v1/fish/manual` | Operator declares the species themselves, used when the CV service is down |
+| GET | `/api/v1/predictions/{id}/knowledge` | Grounded knowledge card for a **verified** prediction |
 
-### A five-minute tour
+Commerce, buyers, and session:
 
-1. **`/`** the landing page: the scroll descent, then the flow, then what a QR card carries.
-2. **`/marketplace`** as Dewi: eleven species with real catch photography, filters by species, price
-   and volume.
-3. **`/marketplace/demo_lot_1`**: the knowledge panel, the market-signal reviews, and a bid bar.
-4. **`/preferences`**: set a buyer profile and watch the match count move before you save.
-5. **`/operator`** as Rian: the four-step publish flow.
-6. **`/operator/lots`** as Rian: close an auction, allocate it, then **Buat QR** for the printable
-   3:4 card.
-7. **`/discover/demo_tenggiri-l-1`**: the public page a shopper reaches by scanning that card. No
-   auth, no commercial data.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/lots` | Publish a verified catch as `lot_count` lots of `quantity_kg` each. Optional `auction_minutes` |
+| GET | `/api/v1/lots` | Public list with filters. `mine=1` scopes it to the signed-in operator |
+| GET | `/api/v1/lots/search` | Text search, with similar fish |
+| GET | `/api/v1/lots/{id}` | One lot |
+| POST | `/api/v1/lots/{id}/bids` | Place a bid (buyer session) |
+| GET | `/api/v1/lots/{id}/bids` | Bid history for a lot |
+| POST | `/api/v1/lots/{id}/close` | Listing operator closes the auction |
+| POST | `/api/v1/lots/{id}/allocate` | Listing operator allocates to the winning bid |
+| POST, GET | `/api/v1/lots/{id}/review`, `/api/v1/lots/{id}/reviews` | The winning buyer reviews; anyone reads |
+| GET | `/api/v1/landing-points`, `/api/v1/species` | Reference lists |
+| GET, PUT | `/api/v1/buyers/{id}/preferences` | Buyer preference profile |
+| GET | `/api/v1/buyers/{id}/recommendations` | Explainable matches for a buyer |
+| GET | `/api/v1/discover/{public_slug}` | Public consumer profile from the publish-time snapshot |
+| POST | `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/logout` | Accounts and the session cookie |
+| GET | `/api/v1/auth/me` | The signed-in user |
 
-### Optional: AI species identification
+Buyer agent (buyer session, except `agent/settings`):
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/mandates/draft` | Fields proposed from one sentence. Stores nothing |
+| POST, GET | `/api/v1/mandates` | Save a draft mandate; list the buyer's mandates |
+| GET | `/api/v1/mandates/{id}`, `/api/v1/mandates/{id}/runs` | One mandate with progress; its agent trace |
+| POST | `/api/v1/mandates/{id}/approve`, `/pause`, `/resume`, `/cancel` | Mandate state changes |
+| GET | `/api/v1/bid-proposals` | Proposals, filtered by `status` and `mandate_id` |
+| POST | `/api/v1/bid-proposals/{id}/approve`, `/reject` | Approve (recheck, then bid) or skip |
+| POST | `/api/v1/bid-proposals/approve-batch` | Approve several, each rechecked on its own |
+| GET | `/api/v1/agent/settings` | Which demo controls are on |
+| POST, DELETE | `/api/v1/push-subscriptions` | Web push for this browser |
+| POST | `/api/v1/demo/outbid/{lot_id}`, `/api/v1/demo/reset` | Demo deployments only |
+
+Interactive docs: `http://localhost:8000/docs`.
+
+`GET /health` returns `{"status": "ok", "taxonomy_seeded": bool}`. `taxonomy_seeded` is false when the
+species table is empty, which is a distinct failure mode from the API being down: the API answers 200,
+but every identification and manual declaration fails on species resolution.
+
+`POST /api/v1/fish/manual` takes multipart `file` plus a `species_id` form field and creates a
+verified prediction directly, so a CV outage cannot strand a catch. It records
+`model_version="manual-entry"` and `confidence=0.0` so the audit trail never implies the model agreed.
+
+A knowledge card is only issued for a verified prediction. Requesting one for a pending prediction
+returns `409` by design: an AI guess must not become a public commercial record.
+
+`POST /api/v1/lots` splits one catch into `lot_count` lots (1 to `MAX_LOT_COUNT`, 50) of
+`quantity_kg` each; every lot is its own auction with its own winner, and the response is the list.
+`auction_minutes` is optional and must be one of `AUCTION_MINUTE_OPTIONS` (30, 60, 120, 180) in
+`apps/main_api/services/lots.py`. Omitting it keeps the 60-minute default.
+
+## Other ways to run
+
+### `scripts/run_local.sh`
+
+Starts PostgreSQL, applies migrations, seeds the taxonomy, then runs the CV service, the API and the
+frontend together. It needs an NVIDIA GPU with CUDA-enabled PyTorch, and stops early without one. For a
+machine without a GPU, use [Getting started](#getting-started).
+
+```bash
+"$PY" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+"$PY" -m pip install -e '.[cv,dev]'
+(cd apps/frontend && pnpm install)
+"$PY" -m scripts.make_synthetic_taxonomy     # once, unless you have the real dataset
+bash scripts/run_local.sh
+```
+
+It also needs the model export and gate weights from
+[AI species identification](#ai-species-identification). It does not add demo lots; with
+`PELAGIS_DEMO_DATA=1`, run `"$PY" -m scripts.demo_data init` once it is up. `Ctrl+C` stops the three
+processes; the database stays up until `docker compose down`.
+
+To skip the frontend, set `PELAGIS_SKIP_FRONTEND=1`. To change ports, edit the port variables,
+`NEXT_PUBLIC_API_BASE_URL` and `PELAGIS_CORS_ALLOW_ORIGINS` together in `.env`.
+
+### Docker services
+
+| Service | What it does |
+|---|---|
+| `db` | PostgreSQL + pgvector on port 55432 |
+| `init` | Migrations, taxonomy (the synthetic fixture if `artifacts/` has none) and, with `PELAGIS_DEMO_DATA=1`, the demo logins and lots (into an empty marketplace), then exits |
+| `api` | Main API on `PELAGIS_MAIN_API_PORT`, with the E5 weights in the image; `data/` and `reports/` are mounted |
+| `frontend` | `next build` and `next start` on `PELAGIS_FRONTEND_PORT`. `NEXT_PUBLIC_API_BASE_URL` is a build argument, so rebuild after changing it |
+| `cv` | Off unless `COMPOSE_PROFILES=cv` is in `.env`. Needs the export under `ai/` and an NVIDIA GPU visible to Docker |
+
+Stop with `docker compose down`; add `-v` to also delete the database.
+
+### Seed scripts
+
+| Script | What it writes |
+| --- | --- |
+| `scripts.make_synthetic_taxonomy` | The 11 species, marked synthetic. Refuses to overwrite a real dataset |
+| `scripts.seed_taxonomy` | Loads that file into the database |
+| `scripts.demo_data init` | Demo logins, plus all demo lots if there are none. Needs `PELAGIS_DEMO_DATA=1` |
+| `scripts.demo_data reset` | Puts the whole demo back to its starting state. Deletes every other account, mandate and bid |
+| `scripts.seed_demo_lots --reset` | The marketplace lots only. Clears every lot first |
+| `scripts.seed_agent_demo --reset` | The agent's lots, price history and reviews. Clears Dewi's mandates |
+
+The lot scripts need the landing points, so start the API once before running them on a new database.
+
+### Testing on a phone
+
+The phone must reach both servers, so use your machine's address for each. Start the API with
+`--host 0.0.0.0`:
+
+```bash
+PELAGIS_CORS_ALLOW_ORIGINS=http://192.168.1.20:3000 \
+  "$PY" -m uvicorn apps.main_api.main:app --host 0.0.0.0 --port 8000
+cd apps/frontend
+NEXT_PUBLIC_API_BASE_URL=http://192.168.1.20:8000 pnpm dev --port 3000 --hostname 0.0.0.0
+```
+
+## Verify the services
+
+```bash
+curl -fsS http://localhost:8000/health                       # API: status and taxonomy_seeded
+curl -fsS http://localhost:8001/health                       # CV service, if it is running
+curl -fsS http://localhost:8000/openapi.json | head -c 200   # API is serving
+```
+
+`{"status":"ok","taxonomy_seeded":false}` means the API is healthy but unseeded. Fix the taxonomy
+file before debugging anything downstream of species resolution.
+
+Confirm the browser is actually allowed to call the API. An empty `access-control-allow-origin` here
+is the cause of nearly every "the frontend cannot reach the backend" report:
+
+```bash
+curl -si -X OPTIONS http://localhost:8000/api/v1/fish/identify \
+  -H 'Origin: http://localhost:3000' \
+  -H 'Access-Control-Request-Method: POST' | grep -i access-control-allow-origin
+```
+
+The default allow-list (`DEFAULT_CORS_ALLOW_ORIGINS` in `apps/main_api/config.py`) covers
+`localhost` and `127.0.0.1` on both 3000 and 3111, with `allow_credentials=True` so the session
+cookie survives the round trip.
+
+## Run tests
+
+Install the test tools first: `"$PY" -m pip install -e '.[dev]'`.
+
+### Backend
+
+The Python tests live in `evals/tests`, split by marker (`pyproject.toml` lists them).
+
+```bash
+"$PY" -m pytest evals/tests/unit -q          # no model, network or database
+PELAGIS_DATABASE_URL=... "$PY" -m pytest evals/tests/integration -q   # needs a migrated, throwaway database
+```
+
+Database tests skip unless `PELAGIS_DATABASE_URL` is set. **Use a throwaway database:** the demo reset test
+clears every lot, mandate and extra account in it. The retrieval and generation layers need the E5
+model and the corpus; see [Evaluate](#evaluate).
+
+Tests that build `MainSettings` must pass `_env_file=None`. Otherwise a developer's real `.env` overrides
+the values under test, and a failing assertion can print a live key.
+
+### Frontend
+
+```bash
+cd apps/frontend
+pnpm test     # Vitest
+pnpm lint
+pnpm build    # type check plus production build
+```
+
+Component tests (`components/**/*.test.tsx`) run in jsdom, which needs Node 22.22 or newer. On
+Node 20 the `lib/` tests still pass and the component file fails to start.
+
+### End to end
+
+`e2e/agent-queue.spec.ts` drives the installed Chrome at 390 px through the approval queue: five
+tests, no model called. It needs the whole stack running and fresh queue data before each run:
+
+```bash
+"$PY" -m scripts.seed_agent_demo --reset --with-queue   # three pending proposals
+# API with PELAGIS_AGENT_DEMO_MODE=1, frontend built and started on port 3010
+cd apps/frontend
+pnpm e2e                                   # or E2E_BASE_URL=http://host:port pnpm e2e
+```
+
+## AI species identification
 
 The classifier needs the model export, the gate's SigLIP weights and a few extra packages. It runs
 on CPU.
@@ -129,8 +531,8 @@ folder and unpack it into `ai/`:
 ```bash
 # 1. Download results.zip from the shared folder:
 #    https://drive.google.com/drive/folders/1hR3S90zmTi2V4ljUOtS5t88JW6-WCCv9?usp=drive_link
-# 2. Extract it inside ai/ so the export lands at the default path:
-cd ai && unzip results.zip && cd ..
+# 2. From the repository root, extract it into ai/ so the export lands at the default path:
+mkdir -p ai && unzip results.zip -d ai
 ```
 
 The export must end up at `ai/results/pelagis_dinov3_large_frozen/export/` (the default
@@ -166,18 +568,21 @@ because they are the non-fish catch most often photographed at a landing site. I
 ever lists non-fish seafood, move those prompts in `apps/cv_service/fish_gate.py` to the fish side
 (and their test photos to `fish/`), then re-run the evaluation below.
 
-### Optional: knowledge cards
+## Knowledge cards
 
-Generated cards need three things, in this order:
+Generated cards need three things. Without a key, a published lot gets a reference-notes card labelled
+as sample data.
 
 1. `OPENCODE_GO_API_KEY` in `.env`.
 2. The E5 weights in the local Hugging Face cache. The embedder is constructed with
    `local_files_only=True` so a request never triggers a download, which means fetching it once, on
    purpose:
 
-```bash
-"$PY" -c "from huggingface_hub import snapshot_download; snapshot_download('intfloat/multilingual-e5-base')"
-```
+   ```bash
+   "$PY" -c "from huggingface_hub import snapshot_download; snapshot_download('intfloat/multilingual-e5-base')"
+   ```
+
+3. An approved corpus in the database (below). The Docker image already includes the E5 weights.
 
 Cards are written by the writer-critic workflow on `gpt-6-luna` at `low` reasoning effort
 (`PELAGIS_OPENCODE_GO_REASONING_EFFORT`, default `low`): one writer call drafts one claim per fact,
@@ -188,9 +593,9 @@ Even with all three, cards come back empty with the limitation `No information a
 approved corpus is ingested: generation is fail-closed and will not assert anything it cannot cite.
 That approval requires a human attestation and is deliberately not automated.
 
-To load the corpus into a database (the 116 candidate chunks in `artifacts/knowledge_sources/`,
-reviewed before loading; the review record is
-`artifacts/knowledge_sources/review/approval.json`):
+**The corpus is not in git.** `artifacts/` is ignored, so the commands below work only where the team's
+`artifacts/knowledge_sources/` folder is present.
+It holds 116 candidate chunks that were reviewed before loading; the review record is review/approval.json in that folder. To load it:
 
 ```bash
 export PELAGIS_CORPUS_APPROVAL_KEY=$("$PY" -c "import secrets; print(secrets.token_hex(32))")
@@ -226,383 +631,20 @@ and scombrids; the Sydney Fish Market seafood guide and the FRDC Fish Files (tas
 substitutes); a Western Australian government fact sheet; Indonesian, Minangkabau and English
 Wikipedia (only for what the market name *gembolo* refers to and for local names); and further papers
 in Scientific Reports, Scientific Data, Ecology and Evolution, Heliyon, the Italian Journal of Food
-Safety and Asian Fisheries Science. Each source's title and URL are in its chunk files under
-`artifacts/knowledge_sources/candidates/`.
+Safety and Asian Fisheries Science. Each source's title and URL are in its chunk files in
+the corpus folder.
 
 Weaker evidence is scoped in the claim itself (genus-level taste for *Johnius* and *Upeneus*; gembolo's
 facts scoped to the *Rastrelliger* mackerels). The verifier still drops a claim its evidence does not
 carry, so a card field can stay empty even though its cell has a chunk (for example gembolo's taste).
 `python -m evals.corpus_gaps` lists any cell without evidence.
 
-## System at a Glance
-
-| Service | Port | Runs on | Responsibility |
-| --- | --- | --- | --- |
-| Frontend (Next.js 16) | 3111 | Host, Node | Operator flow, marketplace, public QR profile |
-| Main API (FastAPI) | 8000 | Host, Python | Identification, verification, knowledge cards |
-| CV service (FastAPI) | 8001 | Host, Python (CPU or CUDA) | Gated DINOv3 ViT-B species classification |
-| PostgreSQL + pgvector | 55432 | Docker | Species, knowledge chunks and embeddings, predictions |
-
-`scripts/run_local.sh` still defaults `PELAGIS_FRONTEND_PORT` to 3000, but 3111 is the port used in
-practice: 3000 is often taken by an unrelated app on this machine. The API's default CORS allow-list
-covers both, so either port works from a browser without extra configuration.
-
-The browser talks to the Main API directly, so two settings must agree or every request fails:
-`NEXT_PUBLIC_API_BASE_URL` (where the frontend sends requests) and `z_CORS_ALLOW_ORIGINS`
-(which browser origins the API accepts). `scripts/run_local.sh` derives both from the port variables,
-so changing a port keeps them in step automatically.
-
-```text
-Browser ──HTTP──> Frontend :3111
-   │
-   └────HTTP────> Main API :8000 ──> CV service :8001 ──> DINOv3 (CUDA)
-                      │
-                      ├──> PostgreSQL + pgvector :55432
-                      └──> OpenCode Go (knowledge card generation)
-```
-
-## API Surface
-
-Identification and knowledge:
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/health` | Liveness plus `taxonomy_seeded` |
-| POST | `/api/v1/fish/identify` | Multipart image upload, returns a prediction and ranked candidates |
-| POST | `/api/v1/fish/verify` | Human confirms or corrects the predicted species |
-| POST | `/api/v1/fish/manual` | Operator declares the species themselves, used when the CV service is down |
-| GET | `/api/v1/predictions/{id}/knowledge` | Grounded knowledge card for a **verified** prediction |
-
-Commerce, buyers, and session:
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/api/v1/lots` | Publish a verified catch as `lot_count` lots of `quantity_kg` each. Optional `auction_minutes` |
-| GET | `/api/v1/lots` | Public list with filters. `mine=1` scopes it to the signed-in operator |
-| GET | `/api/v1/lots/{id}` | One lot |
-| POST | `/api/v1/lots/{id}/bids` | Place a bid (buyer session) |
-| GET | `/api/v1/lots/{id}/bids` | Bid history for a lot |
-| POST | `/api/v1/lots/{id}/close` | Listing operator closes the auction |
-| POST | `/api/v1/lots/{id}/allocate` | Listing operator allocates to the winning bid |
-| PUT | `/api/v1/buyers/{id}/preferences` | Buyer preference profile |
-| GET | `/api/v1/buyers/{id}/recommendations` | Explainable matches for a buyer |
-| GET | `/api/v1/discover/{public_slug}` | Public consumer profile from the publish-time snapshot |
-| POST | `/api/v1/auth/login`, `/api/v1/auth/logout`, GET `/api/v1/auth/me` | Role-based demo session |
-
-Interactive docs: `http://localhost:8000/docs`.
-
-`GET /health` returns `{"status": "ok", "taxonomy_seeded": bool}`. `taxonomy_seeded` is false when the
-species table is empty, which is a distinct failure mode from the API being down: the API answers 200,
-but every identification and manual declaration fails on species resolution.
-
-`POST /api/v1/fish/manual` takes multipart `file` plus a `species_id` form field and creates a
-verified prediction directly, so a CV outage cannot strand a catch. It records
-`model_version="manual-entry"` and `confidence=0.0` so the audit trail never implies the model agreed.
-
-A knowledge card is only issued for a verified prediction. Requesting one for a pending prediction
-returns `409` by design: an AI guess must not become a public commercial record.
-
-`POST /api/v1/lots` splits one catch into `lot_count` lots (1 to `MAX_LOT_COUNT`, 50) of
-`quantity_kg` each; every lot is its own auction with its own winner, and the response is the list.
-`auction_minutes` is optional and must be one of `AUCTION_MINUTE_OPTIONS` (30, 60, 120, 180) in
-`apps/main_api/services/lots.py`. Omitting it keeps the 60-minute default.
-
-## Prerequisites
-
-Required:
-
-- Python 3.11 or newer
-- Node.js 20.9 or newer (22.x recommended) and pnpm 10
-- Docker with Docker Compose
-
-Optional, and only for AI species identification:
-
-- A model export containing `model_state_dict.pt`, `inference_config.json` and `inference.py`. The
-  default path is `ai/results/pelagis_dinov3_large_frozen/export`. It is not in git, so download the
-  archive from the shared Google Drive folder and unpack it into `ai/` — see
-  [AI species identification](#ai-species-identification).
-- An NVIDIA GPU with a CUDA driver. Not required: the classifier runs on CPU at about a second per
-  image. Without the export at all, the operator names the species by hand, which is a designed path
-  rather than a workaround, and nothing downstream is affected.
-
-Optional, and only for generated knowledge cards:
-
-- `OPENCODE_GO_API_KEY` in `.env`, plus the embedding model cached locally. See
-  [Knowledge cards](#knowledge-cards).
-
-## Setup
-
-### 1. Python environment
-
-Create one virtual environment and install CUDA-enabled PyTorch before installing Pelagis:
-
-```bash
-python3.11 -m venv .venv
-
-# The venv layout differs by platform. Set this once and reuse it everywhere below.
-PY=.venv/Scripts/python.exe   # Windows (Git Bash / MSYS)
-PY=.venv/bin/python           # macOS and Linux
-
-"$PY" -m pip install --upgrade pip
-"$PY" -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-"$PY" -m pip install -e '.[cv,dev]'
-```
-
-`run_local.sh` detects either layout on its own, so the run command below is the same either way.
-
-The torch line is only needed for the CV service. Skip it to run everything else; identification
-then returns 503 and the operator picks the species by hand.
-
-Verify that PyTorch can access the GPU:
-
-```bash
-.venv/bin/python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))'
-```
-
-Cache the embedding model once while internet access is available. Runtime loading is offline-only.
-
-```bash
-.venv/bin/python -c 'from sentence_transformers import SentenceTransformer; SentenceTransformer("intfloat/multilingual-e5-base")'
-```
-
-### 2. Frontend dependencies
-
-```bash
-cd apps/frontend
-pnpm install
-cd ../..
-```
-
-### 3. Configuration
-
-Defaults are ready for local use. Create `.env` only to override them or to supply an OpenCode Go
-API key for generated knowledge cards:
-
-```bash
-cp .env.example .env
-```
-
-Set `OPENCODE_GO_API_KEY` in `.env`. A verified species gets its card from the writer-critic
-workflow (`apps/main_api/services/workflow.py`): one writer call, then a claim verifier that checks
-every claim against the chunk it cites. Both share one OpenCode Go client configured with
-`PELAGIS_OPENCODE_GO_MODEL=gpt-6-luna`. The earlier four-expert graph is kept for comparison in
-`evals/iteration2.py`. Without the key
-everything still starts, and identification and verification work normally; only knowledge card
-generation fails, with a `502`.
-
-The key is not sufficient on its own. Retrieval runs before generation, so a knowledge card also
-needs the embedding stack (`sentence-transformers` and `langchain-huggingface`, core dependencies of
-`pip install -e .`, plus torch and numpy, which sentence-transformers pulls in) **and** the E5
-weights already in the local Hugging Face cache. The embedder is constructed with
-`local_files_only=True` so a request never triggers a download, which means the model has to be
-fetched once, deliberately:
-
-```bash
-"$PY" -c "from huggingface_hub import snapshot_download; snapshot_download('intfloat/multilingual-e5-base')"
-```
-
-Skip that and the endpoint answers `502 knowledge retrieval is temporarily unavailable`, which is
-the retrieval stack missing rather than anything wrong with your API key.
-
-**Tests that construct `MainSettings` must pass `_env_file=None`.** `MainSettings` sets
-`env_file=".env"`, so on a machine with a real `.env` the file beats `monkeypatch.delenv`, a test
-pinning defaults asserts that developer's values instead, and if the field is the API key pytest
-prints the live secret in its assertion diff.
-
-Never commit `.env` or API keys.
-
-## Run
-
-Start the whole stack:
-
-```bash
-bash scripts/run_local.sh
-```
-
-The script verifies CUDA, starts PostgreSQL, applies migrations, seeds taxonomy data, then launches
-the CV service, the API, and the frontend. It prints the resolved URLs, the API base the frontend
-will call, and the CORS allow-list, so a mismatch is visible before you open a browser. DINOv3 runs
-on CUDA while multilingual E5 embeddings run on CPU.
-
-Two preconditions are worth checking before blaming the code:
-
-- `scripts/seed_taxonomy` reads `artifacts/Dataset/pelagis_dataset/metadata/taxonomy.csv`. Without
-  that file the species table stays empty, `GET /health` reports `taxonomy_seeded: false`, and every
-  identification and manual declaration fails on species resolution.
-- The CV service needs PyTorch. In an environment where torch is not installed it cannot start at
-  all, so any flow that needs AI identification has to go through `POST /api/v1/fish/manual`
-  instead. Verification, publication, bidding, and knowledge snapshots are unaffected.
-
-### What the seed scripts do
-
-The command sequence lives in [Quick start](#quick-start); this is what those three scripts are for.
-
-`make_synthetic_taxonomy` stamps every row `synthetic-dev-fixture` and refuses to overwrite a file
-that does not look synthetic, so restoring the real dataset later is safe. `seed_demo_lots` writes
-`demo_`-prefixed rows only, attaches an illustrative knowledge card to each lot so the knowledge
-panel and buyer matching have something to work on, and allocates one Nila lot to `buyer_dewi` so
-the review flow is reachable.
-
-`--reset` clears every lot first, including ones published by hand.
-
-None of these values are authoritative. Replace them with the real dataset before publishing any
-claim about a species.
-
-### Or start everything at once
-
-```bash
-PELAGIS_FRONTEND_PORT=3111 bash scripts/run_local.sh
-```
-
-The script verifies CUDA, starts PostgreSQL, applies migrations, seeds taxonomy, then launches the
-CV service, the API and the frontend, printing the resolved URLs, the API base compiled into the
-browser bundle, and the CORS allow-list, so a mismatch is visible before you open a browser. It
-needs the CV stack installed; use the manual sequence above if torch is missing.
-
-Demo logins are `rian` / `demo` (operator) and `dewi` / `demo` (buyer).
-
-Stop with `Ctrl+C`. All three processes are terminated; PostgreSQL stays up in Docker:
-
-```bash
-docker compose down
-```
-
-### Or run everything in Docker
-
-Needs only Docker and a `.env` (copy `.env.example`); no Python, Node or pnpm on the host:
-
-```bash
-docker compose up --build
-```
-
-Open the frontend on `PELAGIS_FRONTEND_PORT` from `.env` (3111 if unset; keep
-`PELAGIS_CORS_ALLOW_ORIGINS` in step with it). Compose reads the same `.env` as
-`run_local.sh`, both for the services and for the published ports, and only swaps the host
-addresses (`localhost:55432`, `localhost:8001`) for the service names.
-
-| Service | What it does |
-|---|---|
-| `db` | PostgreSQL + pgvector, same volume and port (55432) as the host workflow |
-| `init` | Migrations, taxonomy (the synthetic fixture if `artifacts/` has none), and with `PELAGIS_DEMO_DATA=1` the demo logins and the demo lots (into an empty database), then exits |
-| `api` | Main API on `PELAGIS_MAIN_API_PORT`, E5 weights baked into the image, `data/` and `reports/` mounted |
-| `frontend` | `next build` + `next start` on `PELAGIS_FRONTEND_PORT`. `NEXT_PUBLIC_API_BASE_URL` is a build argument, so rebuild after changing it |
-| `cv` | Opt-in: `COMPOSE_PROFILES=cv` in `.env`. Needs the export under `ai/` and an NVIDIA GPU visible to Docker |
-
-Without the `cv` profile, identification returns 503 and the operator names the species by hand, as
-in the host workflow. Demo logins and lots are created only with `PELAGIS_DEMO_DATA=1` in `.env`,
-and the lots only when the database has no lots. Stop with `docker compose down`; add `-v` to also drop the
-database volume.
-
-### Running a subset
-
-```bash
-# Backend and CV only, no Node required
-PELAGIS_SKIP_FRONTEND=1 bash scripts/run_local.sh
-
-# Frontend alone, against an API already running elsewhere
-cd apps/frontend && pnpm dev
-```
-
-Run standalone, the frontend defaults to `http://localhost:8000` for the API. Point it elsewhere with
-`NEXT_PUBLIC_API_BASE_URL`, and remember to add that frontend's origin to
-`PELAGIS_CORS_ALLOW_ORIGINS` on the API side.
-
-### Avoiding port conflicts
-
-Override any port; the derived URLs and CORS list follow:
-
-```bash
-PELAGIS_FRONTEND_PORT=3111 PELAGIS_MAIN_API_PORT=8080 bash scripts/run_local.sh
-```
-
-3000 is the script's default and 3111 is the port that is actually free on this machine, so passing
-`PELAGIS_FRONTEND_PORT=3111` is the normal case rather than the exception.
-
-### Testing on a real phone
-
-The dev server binds `0.0.0.0`, so a phone on the same network can open
-`http://<your-machine-ip>:3111`. Mobile is the primary target, and layout at 390px
-cannot be judged from a desktop browser. For the phone to reach the API, use your machine's address
-on both sides:
-
-```bash
-PELAGIS_FRONTEND_PORT=3111 \
-PELAGIS_CORS_ALLOW_ORIGINS="http://192.168.1.20:3111" \
-NEXT_PUBLIC_API_BASE_URL="http://192.168.1.20:8000" \
-bash scripts/run_local.sh
-```
-
-## Verify the Services
-
-```bash
-curl -fsS http://localhost:8000/health                       # API: status and taxonomy_seeded
-curl -fsS http://localhost:8001/health                       # CV service: status and model_version
-curl -fsS http://localhost:8000/openapi.json | head -c 200   # API is serving
-```
-
-`{"status":"ok","taxonomy_seeded":false}` means the API is healthy but unseeded. Fix the taxonomy
-file before debugging anything downstream of species resolution.
-
-Confirm the browser is actually allowed to call the API. An empty `access-control-allow-origin` here
-is the cause of nearly every "the frontend cannot reach the backend" report:
-
-```bash
-curl -si -X OPTIONS http://localhost:8000/api/v1/fish/identify \
-  -H 'Origin: http://localhost:3111' \
-  -H 'Access-Control-Request-Method: POST' | grep -i access-control-allow-origin
-```
-
-The default allow-list (`DEFAULT_CORS_ALLOW_ORIGINS` in `apps/main_api/config.py`) covers
-`localhost` and `127.0.0.1` on both 3000 and 3111, with `allow_credentials=True` so the session
-cookie survives the round trip.
-
-Then open `http://localhost:3111`.
-
-## Run Tests
-
-Same `$PY` and `PELAGIS_DATABASE_URL` as above. Every suite below is tracked in git.
-
-### Backend
-
-The Python tests live in `evals/tests`, split by marker (`pyproject.toml` lists them).
-
-```bash
-"$PY" -m pytest evals/tests/unit -q          # pure logic, no model, network or database: 354 passed
-PELAGIS_DATABASE_URL=... "$PY" -m pytest evals/tests/integration -q   # 46 passed, 8 skipped
-```
-
-Integration tests skip unless `PELAGIS_DATABASE_URL` is set. They delete the rows they write, but
-point them at a throwaway database: active mandates already in it receive `new_lot` events from the
-lots the tests publish, and the event-lease test then fails. The retrieval and generation layers load
-the E5 model; see [Evaluate](#evaluate).
-
-### Frontend
-
-```bash
-cd apps/frontend
-pnpm test     # Vitest: 3 files, 50 tests
-pnpm lint
-pnpm build    # type check plus production build
-```
-
-Component tests (`components/**/*.test.tsx`) run in jsdom, which needs Node 22.22 or newer. On
-Node 20 the `lib/` tests still pass and the component file fails to start.
-
-### End to end
-
-`e2e/agent-queue.spec.ts` drives the installed Chrome at 390 px through the approval queue: five
-tests, no model called. It needs the whole stack running and fresh queue data before each run:
-
-```bash
-"$PY" -m scripts.seed_agent_demo --reset --with-queue   # three pending proposals
-# API with PELAGIS_AGENT_DEMO_MODE=1, frontend built and started on port 3010
-cd apps/frontend
-pnpm e2e                                   # or E2E_BASE_URL=http://host:port pnpm e2e
-```
-
 ## Evaluate
 
-Two evaluation suites feed one dashboard. Both run offline and need no database.
+Two evaluation suites feed one dashboard. Neither needs a database. The `evals/` suite reads the knowledge
+corpus in `artifacts/knowledge_sources/`, which is not in git, so it runs only where that folder is
+present. The recorded results are in git. The buyer agent has its own evaluation,
+`"$PY" -m evals.agent.run`. Its core checks need no corpus, database or key.
 
 | Suite | Measures | Needs |
 | --- | --- | --- |
@@ -622,15 +664,15 @@ It writes `reports/<label>/` (JSON artifacts, JUnit XML, coverage) and `reports/
 `reports/` is generated and gitignored; the recorded baseline, including a copy of the dashboard,
 lives in `evals/results/baseline/`.
 
-The baseline code (tag `checkpoint-1-baseline`) gives **35 passed, 15 failed**. The failures were
+The baseline run gives **35 passed, 15 failed**. The failures were
 deliberate: each one is a weakness a fix had to close, and the dashboard lists them with their
 computed evidence. The recorded iteration-1 run passes **all 71**
-(`evals/results/iteration-1/tests.json`), the iteration-2 run **all 84**
-(`evals/results/iteration-2/tests.json`), and the current suite passes **all 213**. The test layers can also run alone:
+(`evals/results/iteration-1/tests.json`), and the iteration-2 run **all 84**
+(`evals/results/iteration-2/tests.json`). The test layers can also run alone:
 
 ```bash
-HF_HUB_OFFLINE=1 "$PY" -m pytest evals/tests -m unit -q        # no model load, about 2 s
-HF_HUB_OFFLINE=1 "$PY" -m pytest evals/tests -q                # all layers, about 40 s
+HF_HUB_OFFLINE=1 "$PY" -m pytest evals/tests -m unit -q        # no model load
+HF_HUB_OFFLINE=1 "$PY" -m pytest evals/tests -q                # all layers
 ```
 
 `evals/README.md` describes each layer and what the measurements can and cannot show.
@@ -828,36 +870,37 @@ the review critique. A change without a source finding does not go in.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| Browser console shows a CORS error | The frontend's origin is not in `PELAGIS_CORS_ALLOW_ORIGINS`. Run the OPTIONS check above. Changing `PELAGIS_FRONTEND_PORT` without restarting the API is the usual cause |
+| Browser console shows a CORS error | The frontend's origin is not in `PELAGIS_CORS_ALLOW_ORIGINS`. Run the OPTIONS check in [Verify the services](#verify-the-services). An API started directly with uvicorn does not read this setting from `.env`; export it |
 | `pnpm not found`, backend starts anyway | Install pnpm, or keep going with `PELAGIS_SKIP_FRONTEND=1` |
 | `Frontend dependencies missing` | `cd apps/frontend && pnpm install` |
 | `PyTorch is not installed in .venv` | The `cv` extra was never installed. The script prints the exact two commands to run |
 | `cannot see a CUDA device` | Torch is installed without CUDA support. Reinstall from the cu128 index |
+| No demo logins, or sign-in fails with `invalid username or password` | `PELAGIS_DEMO_DATA` is not `1` in `.env`. Set it and restart the API |
+| Seeding lots fails with a foreign key error | The landing points do not exist yet. Start the API once, then run the seed again |
+| Agent makes no proposals | It needs `PELAGIS_AGENT_ENABLED=1`, `PELAGIS_AGENT_WORKER_ENABLED=1` and a model key, and then an API restart |
 | `Missing .venv` | No virtualenv found at `.venv`. The script accepts both `bin/` (POSIX) and `Scripts/` (Windows) layouts |
-| `/health` reports `taxonomy_seeded: false` | The species table is empty. `scripts/seed_taxonomy` needs `artifacts/Dataset/pelagis_dataset/metadata/taxonomy.csv` |
+| `/health` reports `taxonomy_seeded: false` | The species table is empty. Run `"$PY" -m scripts.make_synthetic_taxonomy`, then `"$PY" -m scripts.seed_taxonomy` |
 | Identification returns 503 | The CV service is down or was never started (no torch). Use `POST /api/v1/fish/manual` to keep publishing |
 | Knowledge card returns 502 | `OPENCODE_GO_API_KEY` is blank or OpenCode Go is unreachable. Identification and verification are unaffected |
 | Knowledge card returns 409 | The prediction is still `pending`. Verify the species first |
 | `EADDRINUSE` on startup | A previous run is still bound. Override the port, or stop the old process |
 | Frontend loads but every request fails | Check the `API base` line the run script prints. It is compiled into the browser bundle, so it must be reachable *from the browser*, never an internal hostname |
 
-## Repository Layout
+## Repository layout
 
 ```text
 apps/
-  frontend/       Next.js 16 app: App Router, Tailwind v4, design tokens
-  main_api/       FastAPI: identification, verification, RAG knowledge cards
-  cv_service/     FastAPI: DINOv3 inference
+  frontend/       Next.js 16 app: App Router, Tailwind 4, design tokens
+  main_api/       FastAPI: identification, knowledge cards, auctions, the buyer agent (agent/)
+  cv_service/     FastAPI: fish gate and DINOv3 inference
   common/         Shared image validation
-ai/training/      PRD.md, the product requirements document
 alembic/          Schema migrations
-scripts/          run_local.sh, taxonomy and demo seeding, corpus pipeline, quality.py
-evals/            RAG evaluation, its test suite (evals/tests), baseline and dashboard generator
+docker/           Caddyfile and the init script
+docs/             Architecture, agent spec and plan, deployment, demo runbook
+scripts/          run_local.sh, seeding, demo reset, backup, corpus pipeline, quality.py
+evals/            Python tests (evals/tests), knowledge-card and agent evaluations, results
 evaluation/cv/    Species-identification evaluation suite and committed results
-artifacts/        Knowledge corpus and model export (gitignored)
-reports/          Generated evaluation output and dashboard (gitignored)
-
-Not tracked, present only in a working checkout: the other test suites (tests/, *.test.tsx, e2e/),
-and the handoff and planning notes. The design reference is `apps/frontend/lib/theme.ts` and
-`apps/frontend/app/globals.css`.
 ```
+
+Not in git: `ai/results/` (model weights), `artifacts/` (taxonomy and knowledge corpus), `data/`
+(uploaded photos) and `reports/` (generated evaluation output).

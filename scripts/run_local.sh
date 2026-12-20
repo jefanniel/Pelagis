@@ -12,7 +12,7 @@ if [[ -x .venv/bin/python ]]; then
 elif [[ -x .venv/Scripts/python.exe ]]; then
   PY=".venv/Scripts/python.exe"
 else
-  printf 'Missing .venv. Follow the Setup section in README.md first.\n' >&2
+  printf 'Missing .venv. Follow Getting started in README.md first.\n' >&2
   exit 1
 fi
 
