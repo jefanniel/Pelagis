@@ -63,3 +63,63 @@ def test_every_term_must_match_and_the_generic_word_is_ignored():
 def test_blank_query_returns_everything():
     result = search_lots(LOTS, " ")
     assert ids(result.matches) == ids(LOTS) and result.similar == []
+
+
+# The cards buyers search are in English; the buyers type Indonesian.
+CARDS = [
+    _lot("tenggiri", taste="Savory and not too oily.", uses=["Fillet", "Smoked", "Fish balls"]),
+    _lot("kembung", taste="Savory. Soft and slightly oily.", uses=["Deep-fried", "Canned"]),
+    _lot("nila", taste="Mild and clean, with white flesh.", uses=["Grilled", "Curry"]),
+    _lot("gelama_bunga", taste="Slightly sweet.", uses=["Boiled"]),
+]
+
+
+@pytest.mark.parametrize(("query", "found"), [
+    ("gurih", ["tenggiri", "kembung"]),
+    ("digoreng", ["kembung"]),
+    ("Goreng", ["kembung"]),
+    ("bakso ikan", ["tenggiri"]),
+    ("diasap", ["tenggiri"]),
+    ("dibakar", ["nila"]),
+    ("rasa ringan", ["nila"]),
+    ("daging putih", ["nila"]),
+    ("kari", ["nila"]),
+    ("dikalengkan", ["kembung"]),
+    ("direbus", ["gelama_bunga"]),
+    ("manis", ["gelama_bunga"]),
+    ("gurih digoreng", ["kembung"]),
+    ("tenggiri gurih", ["tenggiri"]),
+    ("ikan gelama bunga", ["gelama_bunga"]),
+])
+def test_indonesian_words_find_english_cards(query, found):
+    assert ids(search_lots(CARDS, query).matches) == [f"lot_{label}" for label in found]
+
+
+def test_an_indonesian_word_respects_not_on_the_card():
+    # Tenggiri's card says "not too oily".
+    assert ids(search_lots(CARDS, "berminyak").matches) == ["lot_kembung"]
+
+
+def test_an_indonesian_word_matches_while_it_is_being_typed():
+    assert ids(search_lots(CARDS, "gor").matches) == ["lot_kembung"]
+
+
+def test_a_half_typed_fish_name_is_not_read_as_a_dish():
+    # "gul" starts "gulai" (curry), but a buyer near a Gulamah lot means the fish.
+    lots = [_lot("gulamah", uses=["Surimi"]), _lot("senangin", uses=["Curry"])]
+    assert ids(search_lots(lots, "gul").matches) == ["lot_gulamah"]
+    assert ids(search_lots(lots, "gulai").matches) == ["lot_senangin"]
+
+
+def test_every_choice_on_the_buying_profile_can_be_searched_in_indonesian():
+    """The profile's Indonesian labels are the words buyers learn from the app."""
+    import re
+    from pathlib import Path
+
+    source = Path("apps/frontend/lib/buyer/strings.ts").read_text(encoding="utf-8")
+    chips = re.search(r"chips: \{(.*?)\}", source, re.S).group(1)
+    pairs = re.findall(r"^\s*'?([a-z ]+)'?: '([^']+)'", chips, re.M)
+    assert len(pairs) == 16
+    for english, indonesian in pairs:
+        lots = [_lot("tuna", taste=english), _lot("nila", taste="Nothing to see")]
+        assert ids(search_lots(lots, indonesian).matches) == ["lot_tuna"], indonesian
