@@ -70,3 +70,22 @@ def test_reset_puts_the_demo_back_to_its_seed_state():
         session.commit()
     assert verify_password("demo", users.get_by_username("dewi").password_hash)
     assert verify_password("demo", users.get_by_username("rian").password_hash)
+
+
+def test_every_demo_species_stays_open_until_the_next_daily_reset():
+    from apps.main_api.db.lot_repository import SqlLandingPointRepository
+    from apps.main_api.db.models import Lot
+    from apps.main_api.services.demo_data import reset_demo
+    from apps.main_api.services.landing_points import seed_demo_landing_points
+
+    factory = sessionmaker(bind=create_engine(os.environ["PELAGIS_DATABASE_URL"]), expire_on_commit=False)
+    seed_demo_landing_points(SqlLandingPointRepository(factory))
+    now = datetime.now(timezone.utc)
+    reset_demo(factory, now)
+    with factory() as session:
+        lots = session.scalars(select(Lot)).all()
+    live = [lot for lot in lots if lot.status == "active"]
+    assert live and all(now + timedelta(hours=25) <= lot.auction_ends_at <= now + timedelta(hours=48) for lot in live)
+    # The price history stays closed, or the agent has no market price to quote.
+    history = [lot for lot in lots if lot.id.startswith("demo_agent_lot_hist_")]
+    assert len(history) == 7 and all(lot.status == "allocated" and lot.auction_ends_at < now for lot in history)

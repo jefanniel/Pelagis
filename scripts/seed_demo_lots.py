@@ -54,22 +54,24 @@ TEST_ROW_MARKER = "_race_"
 # The spread is deliberate: two species repeat at different sizes and prices so
 # the filters and the sort have something to actually separate, and the closing
 # windows are staggered so the countdowns do not all read the same.
+# Every window is 25 to 48 h: a demo deployment resets once a day, and each lot
+# must still be open when the next reset replaces it.
 DEMO_LOTS = [
-    ("tenggiri", "L", "120.000", "68000.00", "lp_muara_angke", "KUB Bahari Jaya", 6),
-    ("tuna", "L", "240.000", "92000.00", "lp_cilacap", "KUB Samudra Biru", 11),
-    ("kembung", "M", "310.000", "27000.00", "lp_muara_angke", "KUB Bahari Jaya", 3),
-    ("kembung", "S", "180.000", "21000.00", "lp_karangsong", None, 30),
-    ("bandeng", "M", "150.000", "32000.00", "lp_karangsong", "KUB Tambak Makmur", 44),
-    ("gelama_bunga", "S", "85.000", "17500.00", "lp_cilacap", None, 22),
-    ("gembolo", "M", "140.000", "23000.00", "lp_cilacap", "KUB Mina Sejahtera", 38),
-    ("gulamah", "M", "165.000", "24500.00", "lp_muara_angke", "KUB Mina Sejahtera", 17),
-    ("kuniran", "S", "260.000", "18500.00", "lp_muara_angke", None, 26),
-    ("mujair", "M", "130.000", "26000.00", "lp_karangsong", "KUB Tambak Makmur", 34),
-    ("senangin", "L", "95.000", "61000.00", "lp_cilacap", "KUB Samudra Biru", 15),
+    ("tenggiri", "L", "120.000", "68000.00", "lp_muara_angke", "KUB Bahari Jaya", 27),
+    ("tuna", "L", "240.000", "92000.00", "lp_cilacap", "KUB Samudra Biru", 30),
+    ("kembung", "M", "310.000", "27000.00", "lp_muara_angke", "KUB Bahari Jaya", 25),
+    ("kembung", "S", "180.000", "21000.00", "lp_karangsong", None, 38),
+    ("bandeng", "M", "150.000", "32000.00", "lp_karangsong", "KUB Tambak Makmur", 47),
+    ("gelama_bunga", "S", "85.000", "17500.00", "lp_cilacap", None, 35),
+    ("gembolo", "M", "140.000", "23000.00", "lp_cilacap", "KUB Mina Sejahtera", 43),
+    ("gulamah", "M", "165.000", "24500.00", "lp_muara_angke", "KUB Mina Sejahtera", 32),
+    ("kuniran", "S", "260.000", "18500.00", "lp_muara_angke", None, 36),
+    ("mujair", "M", "130.000", "26000.00", "lp_karangsong", "KUB Tambak Makmur", 41),
+    ("senangin", "L", "95.000", "61000.00", "lp_cilacap", "KUB Samudra Biru", 31),
     # Same species as the allocated lot below, different fisherman and landing
     # point: reviews are keyed to the species, so a review earned on that lot
     # has to surface here too. Without this pair there is nothing to show it on.
-    ("nila", "L", "175.000", "34000.00", "lp_muara_angke", "KUB Bahari Jaya", 9),
+    ("nila", "L", "175.000", "34000.00", "lp_muara_angke", "KUB Bahari Jaya", 29),
 ]
 
 # One lot already won, so the review flow has something to attach to.

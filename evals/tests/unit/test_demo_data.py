@@ -171,3 +171,23 @@ def test_with_demo_data_off_the_schedule_idles_and_never_resets(monkeypatch):
     waits = []
     clock = SimpleNamespace(now=datetime.now(timezone.utc), wait=lambda s: waits.append(s) or True)
     assert _run_schedule(monkeypatch, _settings(demo_data=False), clock) == [] and waits == [None]
+
+
+def _live_windows() -> list[tuple[str, float]]:
+    """(species, hours until close) for every lot a reset seeds as active."""
+    from scripts.seed_agent_demo import LIVE_LOTS
+    from scripts.seed_demo_lots import DEMO_LOTS
+
+    return [(spec[0], spec[6]) for spec in [*DEMO_LOTS, *LIVE_LOTS]]
+
+
+def test_every_seeded_live_lot_outlasts_the_day_until_the_next_reset():
+    # 25 h, not 24: a failed reset is retried for twenty minutes past its time.
+    hours = [h for _, h in _live_windows()]
+    assert min(hours) >= 25 and max(hours) <= 48
+
+
+def test_a_few_lots_close_soon_after_the_next_reset_and_the_rest_are_spread_out():
+    hours = [h for _, h in _live_windows()]
+    assert 2 <= sum(h <= 27 for h in hours) <= 4
+    assert len(set(hours)) == len(hours) and max(hours) >= 44
