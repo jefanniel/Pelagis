@@ -17,10 +17,12 @@ export interface LotCardProps {
   priority?: boolean
   /** The lot fits the signed-in buyer's preferences. */
   matched?: boolean
+  /** Fixes the countdown's clock, for a sample lot that must not expire. */
+  now?: number
   lang?: Lang
 }
 
-export function LotCard({ lot, photoUrl, matched = false, priority = false, lang = 'en' }: LotCardProps) {
+export function LotCard({ lot, photoUrl, matched = false, priority = false, now, lang = 'en' }: LotCardProps) {
   const label = lot.species_id.replace('species_', '')
   const name = speciesNameIn(lang, label)
   const T = SHARED[lang].lot
@@ -67,7 +69,7 @@ export function LotCard({ lot, photoUrl, matched = false, priority = false, lang
         <p className="text-num-sm tabular-nums text-ink">
           {rupiahPerKg(Number(lot.current_highest_per_kg ?? lot.starting_price_per_kg))}
         </p>
-        {live && <Countdown endsAt={lot.auction_ends_at} lang={lang} />}
+        {live && <Countdown endsAt={lot.auction_ends_at} now={now} lang={lang} />}
       </div>
     </article>
   )

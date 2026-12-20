@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next'
+import { LANDING } from '@/lib/marketing/strings'
 import { RootHtml } from '../root-html'
 
 export const metadata: Metadata = {
   title: 'Pelagis',
-  description:
-    'AI catch intelligence and market discovery for multispecies capture fisheries.',
+  description: LANDING.description,
 }
 
 export const viewport: Viewport = {
@@ -18,5 +18,5 @@ export default function MarketingLayout({
 }: {
   children: React.ReactNode
 }) {
-  return <RootHtml lang="en" htmlClassName="theme-abyss">{children}</RootHtml>
+  return <RootHtml lang="id" htmlClassName="theme-abyss">{children}</RootHtml>
 }

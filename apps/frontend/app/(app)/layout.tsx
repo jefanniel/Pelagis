@@ -5,7 +5,7 @@ import { RootHtml } from '../root-html'
 
 export const metadata: Metadata = {
   title: 'Pelagis',
-  description: 'Identify your catch and publish auction lots.',
+  description: 'Lelang ikan langsung dari tempat pendaratan.',
 }
 
 export const viewport: Viewport = {

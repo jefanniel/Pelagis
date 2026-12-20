@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useId, useState } from 'react'
 import { Button } from '@/components/common/button'
 import { Field } from '@/components/common/field'
+import { ACCOUNT } from '@/lib/account/strings'
 import {
   MIN_PASSWORD_LENGTH,
   USERNAME_PATTERN,
@@ -14,6 +15,8 @@ import {
   type Session,
 } from '@/lib/api/auth'
 import { ApiError } from '@/lib/api/errors'
+
+const T = ACCOUNT
 
 type Mode = 'signin' | 'register'
 
@@ -29,29 +32,21 @@ const DEMO_ACCOUNTS = [
     username: 'rian',
     password: 'demo',
     name: 'Rian Setiawan',
-    role: 'Operator',
-    blurb: 'Identify catches and publish lots.',
+    role: T.demo.operatorRole,
+    blurb: T.demo.operatorBlurb,
   },
   {
     username: 'dewi',
     password: 'demo',
     name: 'Dewi Anggraini',
-    role: 'Buyer',
-    blurb: 'Browse auctions, place bids, write reviews.',
+    role: T.demo.buyerRole,
+    blurb: T.demo.buyerBlurb,
   },
 ] as const
 
 const ROLE_OPTIONS: { value: Role; label: string; blurb: string }[] = [
-  {
-    value: 'operator',
-    label: 'Fisher / landing-site operator',
-    blurb: 'Photograph catches, confirm the species and put lots up for auction.',
-  },
-  {
-    value: 'buyer',
-    label: 'Business buyer',
-    blurb: 'Find lots that suit your business and bid on them.',
-  },
+  { value: 'operator', ...T.roles.operator },
+  { value: 'buyer', ...T.roles.buyer },
 ]
 
 /** Only a same-site path: `next` comes from the URL, so it must not send anyone off-site. */
@@ -65,12 +60,12 @@ function safeNext(next: string | undefined): string | null {
  */
 function describe(cause: unknown): string {
   if (cause instanceof ApiError) {
-    if (cause.status === 401) return 'Wrong username or password.'
-    if (cause.status === 422) return 'Some details are not valid. Check the fields and try again.'
-    if (cause.kind === 'offline') return 'No connection. Check your network and try again.'
-    if (cause.kind === 'timeout') return 'The server took too long to answer. Try again.'
+    if (cause.status === 401) return T.errors.wrong
+    if (cause.status === 422) return T.errors.invalid
+    if (cause.kind === 'offline') return T.errors.offline
+    if (cause.kind === 'timeout') return T.errors.timeout
   }
-  return 'Something went wrong. Try again.'
+  return T.errors.failed
 }
 
 function validate(
@@ -79,18 +74,18 @@ function validate(
 ): FieldErrors {
   const errors: FieldErrors = {}
   if (mode === 'signin') {
-    if (!fields.username) errors.username = 'Enter your username.'
-    if (!fields.password) errors.password = 'Enter your password.'
+    if (!fields.username) errors.username = T.errors.usernameRequired
+    if (!fields.password) errors.password = T.errors.passwordRequired
     return errors
   }
-  if (!fields.displayName) errors.displayName = 'Enter the name buyers and sellers will see.'
+  if (!fields.displayName) errors.displayName = T.errors.nameRequired
   if (!USERNAME_PATTERN.test(fields.username)) {
-    errors.username = '3 to 32 characters: lowercase letters, numbers and underscores.'
+    errors.username = T.errors.usernameFormat
   }
   if (fields.password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`
+    errors.password = T.passwordHelp(MIN_PASSWORD_LENGTH)
   }
-  if (!fields.role) errors.role = 'Choose how you will use Pelagis.'
+  if (!fields.role) errors.role = T.errors.roleRequired
   return errors
 }
 
@@ -136,7 +131,7 @@ export function LoginForm({
       // only send the same request again.
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) {
-        setFieldErrors({ username: 'That username is taken. Choose another one.' })
+        setFieldErrors({ username: T.errors.taken })
       } else {
         setError(describe(cause))
       }
@@ -170,11 +165,11 @@ export function LoginForm({
 
   return (
     <div className="mt-6 flex max-w-md flex-col gap-8">
-      <div className="flex rounded-full border border-line p-1" role="group" aria-label="Account">
+      <div className="flex rounded-full border border-line p-1" role="group" aria-label={T.tabs}>
         {(
           [
-            ['signin', 'Sign in'],
-            ['register', 'Create account'],
+            ['signin', T.signIn],
+            ['register', T.register],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -202,7 +197,7 @@ export function LoginForm({
       >
         {registering && (
           <Field
-            label="Your name"
+            label={T.name}
             autoComplete="name"
             maxLength={80}
             value={displayName}
@@ -211,7 +206,7 @@ export function LoginForm({
           />
         )}
         <Field
-          label="Username"
+          label={T.username}
           autoComplete="username"
           autoCapitalize="none"
           autoCorrect="off"
@@ -219,16 +214,16 @@ export function LoginForm({
           maxLength={32}
           value={username}
           onChange={(event) => setUsername(event.target.value)}
-          helper={registering ? 'Lowercase letters, numbers and underscores.' : undefined}
+          helper={registering ? T.usernameHelp : undefined}
           error={fieldErrors.username}
         />
         <Field
-          label="Password"
+          label={T.password}
           type={showPassword ? 'text' : 'password'}
           autoComplete={registering ? 'new-password' : 'current-password'}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          helper={registering ? `At least ${MIN_PASSWORD_LENGTH} characters.` : undefined}
+          helper={registering ? T.passwordHelp(MIN_PASSWORD_LENGTH) : undefined}
           error={fieldErrors.password}
         />
         <label className="text-body-sm -mt-2 flex min-h-11 items-center gap-3 text-ink-muted">
@@ -238,12 +233,12 @@ export function LoginForm({
             checked={showPassword}
             onChange={(event) => setShowPassword(event.target.checked)}
           />
-          Show password
+          {T.showPassword}
         </label>
 
         {registering && (
           <fieldset className="mt-2 flex flex-col gap-2">
-            <legend className="text-label text-ink">I am a</legend>
+            <legend className="text-label text-ink">{T.roleTitle}</legend>
             {ROLE_OPTIONS.map((option) => (
               <label
                 key={option.value}
@@ -281,8 +276,8 @@ export function LoginForm({
           </p>
         )}
 
-        <Button type="submit" block loading={busy === 'form'} disabled={busy !== ''} className="mt-4">
-          {registering ? 'Create account' : 'Sign in'}
+        <Button type="submit" block loading={busy === 'form'} loadingLabel={T.loading} disabled={busy !== ''} className="mt-4">
+          {registering ? T.register : T.signIn}
         </Button>
       </form>
 
@@ -294,13 +289,12 @@ export function LoginForm({
             checked={useDemo}
             onChange={(event) => setUseDemo(event.target.checked)}
           />
-          Use a demo account
+          {T.demo.toggle}
         </label>
         {useDemo && (
           <>
             <p className="text-body-sm text-ink-muted">
-              Public accounts for trying Pelagis, password <span className="font-mono">demo</span>.
-              Anyone can sign in to them, so keep real details out.
+              {T.demo.intro} <span className="font-mono">demo</span>. {T.demo.warning}
             </p>
             {DEMO_ACCOUNTS.map((account) => (
               <div key={account.username} className="flex flex-col gap-1">
@@ -309,12 +303,13 @@ export function LoginForm({
                   variant="secondary"
                   block
                   loading={busy === account.username}
+                  loadingLabel={T.loading}
                   disabled={busy !== ''}
                   onClick={() =>
                     void run(account.username, () => login(account.username, account.password))
                   }
                 >
-                  Sign in as {account.name} ({account.role})
+                  {T.demo.signInAs(account.name, account.role)}
                 </Button>
                 <p className="text-body-sm text-center text-ink-muted">{account.blurb}</p>
               </div>
