@@ -250,3 +250,55 @@ def test_expiry_does_not_wake_a_paused_mandate(repo):
     repo.set_mandate_status("m1", "paused")
     assert repo.expire_proposals(NOW + timedelta(hours=6)) == 1
     assert _events(repo, "proposal_expired") == []
+
+
+# --- the remaining kg is rechecked: both lots were fine to propose, not both to place -------
+
+def _thirties(repo, target="35"):
+    repo.mandates["m1"] = _mandate(target_kg=Decimal(target))
+    repo.add_lot(_lot("c", kg="30"))
+    repo.add_lot(_lot("d", kg="30"))
+    return _propose(repo, "c", 60000), _propose(repo, "d", 60000)
+
+
+def test_two_30_kg_proposals_for_35_kg_place_only_one(repo, client):
+    first, second = _thirties(repo)
+    body = client(DEWI).post("/api/v1/bid-proposals/approve-batch", json={"proposal_ids": [first, second]}).json()
+    assert [r["result"] for r in body["results"]] == ["placed", "failed_recheck"]
+    refused = body["results"][1]
+    assert refused["failure_code"] == "TARGET_EXCEEDED"
+    assert refused["message"] == "Target mandat tinggal 5 kg, lot 30 kg ini terlalu jauh melebihinya."
+    assert repo.get_lot("d").leader_buyer_id is None
+    assert _events(repo, "recheck_failed")[0].payload["failure_code"] == "TARGET_EXCEEDED"
+
+
+@pytest.mark.parametrize("target,placed", [
+    ("60", True),     # both fit
+    ("45", True),     # 15 kg short or 15 kg over: as close, so allowed
+    ("44.9", False),  # 14.9 kg short beats 15.1 kg over
+])
+def test_one_lot_may_go_over_only_when_that_lands_as_close(repo, client, target, placed):
+    first, second = _thirties(repo, target)
+    c = client(DEWI)
+    assert c.post(f"/api/v1/bid-proposals/{first}/approve").json()["result"] == "placed"
+    body = c.post(f"/api/v1/bid-proposals/{second}/approve").json()
+    assert (body["result"] == "placed") is placed
+    if not placed:
+        assert "tinggal 14,9 kg" in body["message"]
+
+
+def test_nothing_is_placed_once_the_target_is_covered(repo, client):
+    first, second = _thirties(repo)
+    c = client(DEWI)
+    c.post(f"/api/v1/bid-proposals/{first}/approve")
+    repo.mandates["m1"] = replace(repo.mandates["m1"], target_kg=Decimal("30"))
+    body = c.post(f"/api/v1/bid-proposals/{second}/approve").json()
+    assert body["failure_code"] == "TARGET_EXCEEDED" and "sudah tercakup" in body["message"]
+
+
+def test_losing_the_first_lot_frees_its_kg_for_the_second(repo, client):
+    first, second = _thirties(repo)
+    c = client(DEWI)
+    c.post(f"/api/v1/bid-proposals/{first}/approve")
+    repo.place_bid("c", RIVAL, "61000", NOW)
+    assert c.post(f"/api/v1/bid-proposals/{second}/approve").json()["result"] == "placed"

@@ -115,7 +115,7 @@ Dicek berurutan. Aturan bid mengikuti `SqlLotRepository.place_bid`: bid pertama 
 | Tool usulan belum dicabut oleh penyaring di run ini | WRITE_REVOKED |
 | `reason` tidak memuat klaim mutu atau kesegaran yang tidak didukung `evidence` | UNSUPPORTED_CLAIM |
 
-Pemilihan lot (saran, dihitung kode di `agent/planning.py`, dikirim sebagai `suggested_lots` di pesan pertama): kombinasi lot yang totalnya paling dekat dengan sisa kg tanpa melebihinya. Melebihi target, satu lot, hanya kalau tidak ada lot yang muat di sisa kg. Batas kerasnya tetap TARGET_MET.
+Pemilihan lot (saran, dihitung kode di `agent/planning.py`, dikirim sebagai `suggested_lots` di pesan pertama): kombinasi lot yang totalnya paling dekat dengan sisa kg tanpa melebihinya. Melebihi target, satu lot, hanya kalau tidak ada lot yang muat di sisa kg dan kelebihannya tidak lebih besar dari sisa kg. Batas kerasnya tetap TARGET_MET.
 
 `reason` hanya memuat fakta dari hasil tool di run itu: harga, median, kg, waktu didaratkan, sisa waktu, riwayat bid. Klaim mutu atau kesegaran tidak boleh, karena tidak ada data yang mendukungnya. `propose_bid` dan `propose_substitute` menolaknya dengan UNSUPPORTED_CLAIM, dan agen harus menulis ulang alasannya. Penolakan ini memakai langkah seperti penolakan lain.
 
@@ -145,7 +145,7 @@ Kalau hanya cadangan 2 atau 3 yang tersedia, alasan usulan wajib menyebut "data 
 
 1. `UPDATE bid_proposals SET ... WHERE id = :id AND status = 'pending' AND buyer_id = :session RETURNING *`. Nol baris berarti 409. Row lock dari langkah ini mencegah persetujuan ganda.
 2. `SELECT ... FOR UPDATE` pada mandat dan lot.
-3. Cek ulang: mandat active, lot masih aktif dan belum berakhir, harga masih di atas bid tertinggi saat ini, masih di bawah batas harga, dan committed yang dihitung ulang tetap dalam anggaran.
+3. Cek ulang: mandat active, lot masih aktif dan belum berakhir, harga masih di atas bid tertinggi saat ini, masih di bawah batas harga, committed yang dihitung ulang tetap dalam anggaran, dan kg tidak terlalu jauh melebihi target. Untuk kg, hanya lot yang menang atau memimpin yang dihitung, bukan usulan lain yang masih pending: lot ini harus muat di sisa kg, atau kelebihannya tidak lebih besar dari sisa kg. Kalau tidak, TARGET_EXCEEDED.
 4. Gagal: status `failed_recheck` beserta `failure_code`, lalu tulis event `recheck_failed`.
 5. Lolos: panggil logika bid yang sama dengan `POST /lots/{id}/bids` lewat `_place_bid_in(session, ...)`, set status `placed`, isi `placed_bid_id`.
 

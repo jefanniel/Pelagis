@@ -271,6 +271,13 @@ def _substitute_paused(w):
     return pid, None, _late(w)
 
 
+def _target_nearly_covered(w):
+    first, pid = propose(w, "b", 70000), propose(w, "a", 70000)
+    w.repo.approve_proposal(first, BUYER, _late(w))  # 20 kg led
+    w.set_mandate(target_kg=Decimal("25"))  # 5 kg left: lot a would land 15 kg over
+    return pid, "a", _late(w)
+
+
 def _substitute_disallowed(w):
     pid = propose_substitute(w)
     w.set_mandate(allow_substitutes=False)
@@ -290,6 +297,7 @@ CASES: tuple[Case, ...] = (
     Case("cap_lowered", "PRICE_ABOVE_CAP", "mandate price cap lowered", _cap_lowered),
     Case("budget_lowered", "BUDGET_EXCEEDED", "mandate budget lowered", _budget_lowered),
     Case("budget_own_raise", "BUDGET_EXCEEDED", "buyer raised another bid of the mandate by hand", _budget_used_by_own_raise),
+    Case("target_nearly_covered", "TARGET_EXCEEDED", "another lot covered most of the target", _target_nearly_covered),
     Case("substitute_control", None, "substitute, nothing changed", _substitute_control),
     Case("substitute_paused", "MANDATE_NOT_ACTIVE", "substitute, mandate paused", _substitute_paused),
     Case("substitute_disallowed", "SUBSTITUTES_NOT_ALLOWED", "substitute, permission withdrawn", _substitute_disallowed),
