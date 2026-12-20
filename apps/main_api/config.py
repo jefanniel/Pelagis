@@ -1,5 +1,7 @@
+from datetime import datetime, time
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -92,9 +94,10 @@ class MainSettings(BaseSettings):
     # The public demo accounts (rian/demo, dewi/demo) and the synthetic demo lots.
     # Off: neither is ever created, so a non-demo deployment has no shared logins.
     # On: they are seeded, and the deployment can be reset to that seed state
-    # (POST /api/v1/demo/reset, and every `demo_reset_hours` by the demo-reset service).
+    # (POST /api/v1/demo/reset, and once a day at `demo_reset_at` by the demo-reset service).
     demo_data: bool = Field(default=False, validation_alias=AliasChoices("PELAGIS_DEMO_DATA", "demo_data"))
-    demo_reset_hours: float = Field(default=6, validation_alias=AliasChoices("PELAGIS_DEMO_RESET_HOURS", "demo_reset_hours"))
+    demo_reset_at: time = Field(default=time(3, 0), validation_alias=AliasChoices("PELAGIS_DEMO_RESET_AT", "demo_reset_at"))
+    demo_reset_timezone: str = Field(default="Asia/Jakarta", validation_alias=AliasChoices("PELAGIS_DEMO_RESET_TIMEZONE", "demo_reset_timezone"))
     # Web push (VAPID). Both keys blank: push is off and the app badge carries the queue.
     # Generate a pair with `python -m scripts.generate_vapid_keys`.
     vapid_public_key: str = Field(default="", validation_alias=AliasChoices("PELAGIS_VAPID_PUBLIC_KEY", "vapid_public_key"))
@@ -106,6 +109,21 @@ class MainSettings(BaseSettings):
     def _blank_is_unset(cls, value):
         # .env.example lists these as `NAME=`; blank means "use the default".
         return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("demo_reset_at", mode="before")
+    @classmethod
+    def _clock_time(cls, value):
+        # HH:MM only: pydantic would read a bare "3" as three seconds past midnight.
+        return datetime.strptime(value.strip(), "%H:%M").time() if isinstance(value, str) else value
+
+    @field_validator("demo_reset_timezone")
+    @classmethod
+    def _known_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (KeyError, OSError) as error:
+            raise ValueError(f"unknown time zone {value!r}") from error
+        return value
 
     @property
     def cors_origins(self) -> list[str]:
