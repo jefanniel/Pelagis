@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
+from apps.main_api.agent.accounting import may_cover
 from apps.main_api.agent.records import LotView, MandateRecord, ProposalRecord
 
 MANDATE_STATUS_ID = {
@@ -61,12 +62,21 @@ def rupiah(value: Decimal | int | float) -> str:
     return ("-" if amount < 0 else "") + "Rp" + text
 
 
+def kg_text(value: Decimal) -> str:
+    """5 kg, 14,9 kg: no trailing zeros, decimal comma."""
+    text = f"{Decimal(value):f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text.replace(".", ",") + " kg"
+
+
 def recheck_bid(mandate: MandateRecord, lot: LotView | None, proposal: ProposalRecord, status,
                 now: datetime) -> tuple[str, str] | None:
     """(code, message for the buyer), or None when the bid may be placed.
 
     `status` is the mandate's accounting with this proposal still pending, so
-    its total is already in `committed`."""
+    its total is already in `committed`. Other pending proposals are left out of
+    the kg check: only lots won or led count, so approving one at a time works."""
     if proposal.expires_at is not None and proposal.expires_at <= now:
         return "PROPOSAL_EXPIRED", "Waktu usulan sudah habis."
     if mandate.status != "active":
@@ -86,6 +96,12 @@ def recheck_bid(mandate: MandateRecord, lot: LotView | None, proposal: ProposalR
     if status.committed > mandate.budget_total:
         return "BUDGET_EXCEEDED", (f"Anggaran mandat tidak cukup: sisa {rupiah(mandate.budget_total - status.committed + proposal.total)}, "
                                    f"usulan ini {rupiah(proposal.total)}.")
+    remaining = mandate.target_kg - status.kg_won - status.kg_leading
+    if not may_cover(lot.quantity_kg, remaining):
+        if remaining <= 0:
+            return "TARGET_EXCEEDED", "Target mandat sudah tercakup oleh lot yang Anda menangkan atau pimpin."
+        return "TARGET_EXCEEDED", (f"Target mandat tinggal {kg_text(remaining)}, lot {kg_text(lot.quantity_kg)} ini "
+                                   "terlalu jauh melebihinya.")
     return None
 
 

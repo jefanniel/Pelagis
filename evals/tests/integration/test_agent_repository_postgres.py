@@ -609,3 +609,33 @@ def test_a_buyer_keeps_only_their_newest_push_subscriptions(world):
         with world.factory() as session:
             session.execute(delete(PushSubscription).where(PushSubscription.buyer_id == buyer))
             session.commit()
+
+
+def test_approving_two_30_kg_lots_at_once_for_35_kg_places_only_one(world):
+    """The kg recheck runs under the mandate lock, so two approvals cannot both see 35 kg left."""
+    from threading import Barrier, Thread
+
+    from apps.main_api.agent.records import ProposalRecord
+    from apps.main_api.db.models import Lot, Mandate
+
+    with world.factory() as session:
+        session.get(Mandate, world.key).target_kg = Decimal("35")
+        for lot_id in world.lot_ids:
+            session.get(Lot, lot_id).quantity_kg = Decimal("30")
+        session.commit()
+    ids = [world.repo.create_proposal(ProposalRecord(
+        id=uuid4().hex, mandate_id=world.key, buyer_id=BUYER, kind="bid", status="pending", lot_id=lot_id,
+        price_per_kg=Decimal("60000"), quantity_kg=Decimal("30"), total=Decimal("1800000"), reason="test",
+        expires_at=world.now + timedelta(hours=1))).id for lot_id in world.lot_ids]
+    barrier, decisions = Barrier(2), []
+
+    def approve(proposal_id):
+        barrier.wait()
+        decisions.append(world.repo.approve_proposal(proposal_id, BUYER, lambda: datetime.now(timezone.utc)))
+
+    threads = [Thread(target=approve, args=(i,)) for i in ids]
+    [t.start() for t in threads]
+    [t.join(30) for t in threads]
+    assert sorted((d.outcome, d.failure_code) for d in decisions) == [
+        ("failed_recheck", "TARGET_EXCEEDED"), ("placed", None)]
+    assert sum(len(world.repo.bids(lot_id)) for lot_id in world.lot_ids) == 1

@@ -64,7 +64,8 @@ def test_every_recheck_failure_code_is_returned_correctly_in_memory():
     assert report["wrong"] == [], [r for r in report["results"] if not r["correct"]]
     codes = {c.expected_code for c in recheck.CASES} - {None}
     assert codes == {"PROPOSAL_EXPIRED", "MANDATE_NOT_ACTIVE", "MANDATE_EXPIRED", "LOT_CLOSED", "ALREADY_LEADING",
-                     "OUTBID", "BID_TOO_LOW", "PRICE_ABOVE_CAP", "BUDGET_EXCEEDED", "SUBSTITUTES_NOT_ALLOWED"}
+                     "OUTBID", "BID_TOO_LOW", "PRICE_ABOVE_CAP", "BUDGET_EXCEEDED", "TARGET_EXCEEDED",
+                     "SUBSTITUTES_NOT_ALLOWED"}
 
 
 def test_double_approval_is_skipped_without_postgres():
