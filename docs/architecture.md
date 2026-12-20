@@ -186,9 +186,10 @@ README). `pnpm lint` and `pnpm build` cover lint and type checking.
 "$PY" -m evals.agent.run                       # compliance, recheck, double approval, injection screen
 "$PY" -m evals.agent.runs_report               # cost and latency from agent_runs (needs the DB URL)
 "$PY" -m evals.agent.replan --live             # re-plan scenarios against the configured model
+"$PY" -m evals.agent.reasons                   # stored proposal reasons with unbacked quality claims (needs the DB URL)
 ```
 
-`run` and `runs_report` call no model; `replan --live` does and costs tokens. Reports go to
+`run`, `runs_report` and `reasons` call no model; `replan --live` does and costs tokens. Reports go to
 `evals/agent/results/`. Without `PELAGIS_DATABASE_URL`, `run` uses the in-memory repository and
 skips the double-approval test.
 
