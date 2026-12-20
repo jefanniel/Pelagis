@@ -9,8 +9,7 @@ import { LANDING } from '@/lib/marketing/strings'
 const T = LANDING.nav
 
 const LINKS = [
-  { href: '#platform', label: T.gap },
-  { href: '#flow', label: T.agent },
+  { href: '#agent', label: T.agent },
   { href: '#buyers', label: T.buyers },
   { href: '#operators', label: T.operators },
   { href: '#knowledge', label: T.cards },
@@ -47,7 +46,7 @@ export function LandingNav() {
           <Logo />
         </Link>
 
-        <nav className="text-body-sm ml-auto hidden items-center gap-1 whitespace-nowrap xl:flex" aria-label={T.label}>
+        <nav className="ml-auto hidden items-center gap-1 whitespace-nowrap xl:flex" aria-label={T.label}>
           {LINKS.map((link) => (
             <a key={link.href} className="flex min-h-11 items-center px-3" href={link.href}>
               {link.label}
