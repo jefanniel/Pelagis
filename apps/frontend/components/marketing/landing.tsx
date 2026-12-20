@@ -9,6 +9,7 @@ import { HeroDescent } from '@/components/marketing/hero-descent'
 import { LandingNav } from '@/components/marketing/landing-nav'
 import { SpeciesArt } from '@/components/fish/species-art'
 import { Logo } from '@/components/common/logo'
+import { LANDING } from '@/lib/marketing/strings'
 import type { components } from '@/lib/api/schema'
 
 type Lot = components['schemas']['LotResponse']
@@ -35,12 +36,16 @@ const DEMO_LOT: Lot = {
   batch_size: 1,
 }
 
+// The sample lot always has 2 hours 15 minutes left.
+const DEMO_NOW = Date.parse('2026-08-24T11:45:00+00:00')
+
+// Worded as the API words them; MatchReasons turns them into Indonesian.
 const DEMO_REASONS = [
-  { criterion: 'intended_use', met: true, detail: 'suitable for frying', value: 'frying' },
-  { criterion: 'characteristics', met: true, detail: 'matches your preferred characteristics', value: 'savoury' },
-  { criterion: 'price', met: true, detail: 'Rp 68,000/kg', value: '68000' },
-  { criterion: 'volume', met: true, detail: '24 kg', value: '24 kg' },
-  { criterion: 'distance', met: true, detail: '37 km', value: '37 km' },
+  { criterion: 'intended_use', met: true, detail: 'Suits how you use fish: fried', value: 'fried' },
+  { criterion: 'characteristics', met: true, detail: 'Has the qualities you want: savory', value: 'savory' },
+  { criterion: 'price', met: true, detail: 'Starts at Rp 68.000/kg, within your limit', value: '68000' },
+  { criterion: 'volume', met: true, detail: '24 kg available, meets your minimum', value: '24 kg' },
+  { criterion: 'distance', met: true, detail: 'Landed 37 km from you', value: '37 km' },
 ]
 
 const DEMO_ID: Parameters<typeof PredictionCard>[0]['result'] = {
@@ -84,22 +89,18 @@ export function LandingPage() {
         >
           <FishermanBackdrop />
           <div className={`relative ${SHELL}`}>
-            <h2 className="reveal text-display-2 max-w-[18ch]">
-              Indonesian boats land hundreds of species. Buyers order a handful.
-            </h2>
+            <h2 className="reveal text-display-2 max-w-[18ch]">{LANDING.gap.title}</h2>
             <dl className="reveal-stagger mt-12 flex flex-col gap-8 md:flex-row md:gap-16">
-              <Figure value="100 km" caption="serviceability radius, MVP" />
-              <Figure value="5 to 10" caption="species in the MVP model" />
-              <Figure value="under 90s" caption="from photo to published lot" />
+              {LANDING.gap.figures.map((figure) => (
+                <Figure key={figure.caption} {...figure} />
+              ))}
             </dl>
           </div>
         </section>
 
         <section data-block="flow" className={SECTION}>
-          <p className={`reveal text-eyebrow text-ink-faint ${SHELL}`}>THE FLOW</p>
-          <h2 className={`reveal text-h1 mt-2 max-w-[20ch] ${SHELL}`}>
-            Eight steps from a boat to a buyer.
-          </h2>
+          <p className={`reveal text-eyebrow text-ink-faint ${SHELL}`}>{LANDING.flow.eyebrow}</p>
+          <h2 className={`reveal text-h1 mt-2 max-w-[20ch] ${SHELL}`}>{LANDING.flow.title}</h2>
           {/* Full bleed on purpose: the strip runs edge to edge past the shell. */}
           <div className="mt-10">
             <FlowStrip />
@@ -110,10 +111,8 @@ export function LandingPage() {
           <div className={`${SHELL} lg:grid lg:grid-cols-12 lg:items-center lg:gap-8`}>
             {/* Copy leads in the DOM on both viewports; only the visual order swaps. */}
             <div className="reveal lg:order-2 lg:col-span-5">
-              <h2 className="text-h1">The model proposes. A person decides.</h2>
-              <p className="text-body mt-3 max-w-[34ch] text-abyss-200">
-                Nothing publishes until an operator confirms the species on the landing floor.
-              </p>
+              <h2 className="text-h1">{LANDING.identify.title}</h2>
+              <p className="text-body mt-3 max-w-[34ch] text-abyss-200">{LANDING.identify.body}</p>
             </div>
             <div className="reveal mt-8 lg:order-1 lg:col-span-6 lg:mt-0">
               <IdentificationDemo result={DEMO_ID} />
@@ -123,18 +122,18 @@ export function LandingPage() {
 
         <section data-block="match" id="buyers" className={SECTION}>
           <div className={SHELL}>
-            <p className="reveal text-eyebrow text-ink-faint">WHY IT MATCHED</p>
-            <h2 className="reveal text-h1 mt-2">Need, then supply, then the reason.</h2>
+            <p className="reveal text-eyebrow text-ink-faint">{LANDING.match.eyebrow}</p>
+            <h2 className="reveal text-h1 mt-2">{LANDING.match.title}</h2>
             <div className="reveal-stagger mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
-              <LotCard lot={DEMO_LOT} matched />
-              <MatchReasons reasons={DEMO_REASONS} />
+              <LotCard lot={DEMO_LOT} matched now={DEMO_NOW} lang="id" />
+              <MatchReasons reasons={DEMO_REASONS} lang="id" />
             </div>
           </div>
         </section>
 
         <section data-block="knowledge" id="knowledge" className={SECTION}>
           <div className={SHELL}>
-            <h2 className="reveal text-h1 max-w-[20ch]">What a shopper can learn from a QR.</h2>
+            <h2 className="reveal text-h1 max-w-[20ch]">{LANDING.knowledge.title}</h2>
 
             {/* Exactly five cells for the five things a knowledge card answers.
                 A three-column grid left a hole at the end, because five items do
@@ -143,12 +142,11 @@ export function LandingPage() {
               <Cell className="md:col-span-2 md:row-span-2">
                 <SpeciesArt
                   label="tenggiri"
+                  lang="id"
                   className="aspect-[16/10] w-full"
                   sizes="(max-width: 768px) 100vw, (max-width: 1279px) 62vw, 750px"
                 />
-                <CellBody title="Taste and texture">
-                  Savoury and not especially oily. Firm, with a fine grain.
-                </CellBody>
+                <CellBody title={LANDING.knowledge.tasteTitle}>{LANDING.knowledge.taste}</CellBody>
               </Cell>
 
               {/* Tuna, not kembung: only tenggiri and tuna are 1600px sources.
@@ -157,23 +155,24 @@ export function LandingPage() {
               <Cell>
                 <SpeciesArt
                   label="tuna"
+                  lang="id"
                   className="aspect-[16/9] w-full"
                   sizes="(max-width: 768px) 100vw, (max-width: 1279px) 31vw, 370px"
                 />
-                <CellBody title="Cooking">Fresh loins, grilled, steamed.</CellBody>
+                <CellBody title={LANDING.knowledge.cookingTitle}>{LANDING.knowledge.cooking}</CellBody>
               </Cell>
 
               <Cell className="bg-abyss-850">
-                <CellBody title="Commercial uses">Fillet. Steak. Restaurants.</CellBody>
+                <CellBody title={LANDING.knowledge.usesTitle}>{LANDING.knowledge.uses}</CellBody>
               </Cell>
 
               <Cell className="bg-gradient-to-b from-abyss-900 to-abyss-800">
-                <CellBody title="Substitutes">Indian mackerel. Tuna.</CellBody>
+                <CellBody title={LANDING.knowledge.substitutesTitle}>{LANDING.knowledge.substitutes}</CellBody>
               </Cell>
 
               <Cell className="md:col-span-2">
-                <CellBody title="Sources">
-                  <span className="text-num-sm">1 verified source</span>
+                <CellBody title={LANDING.knowledge.sourcesTitle}>
+                  <span className="text-num-sm">{LANDING.knowledge.sources}</span>
                 </CellBody>
               </Cell>
             </div>
@@ -182,21 +181,19 @@ export function LandingPage() {
 
         <section data-block="close" id="access" className={`${SECTION} border-t border-abyss-900`}>
           <div className={SHELL}>
-            <h2 className="reveal text-display-2 max-w-[20ch]">
-              Every catch already carries its value. Pelagis makes it legible.
-            </h2>
+            <h2 className="reveal text-display-2 max-w-[20ch]">{LANDING.close.title}</h2>
             <div className="reveal mt-10 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/account"
                 className="text-body-sm inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 font-medium text-accent-ink"
               >
-                Request access
+                {LANDING.signInOrRegister}
               </Link>
               <Link
                 href="/marketplace"
                 className="text-body-sm inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong px-6 font-medium text-ink"
               >
-                Open the marketplace
+                {LANDING.openMarketplace}
               </Link>
             </div>
           </div>
@@ -272,17 +269,17 @@ function CellBody({ title, children }: { title: string; children: React.ReactNod
 }
 
 const FOOTER_PRODUCT = [
-  { href: '/marketplace', label: 'Marketplace' },
-  { href: '/preferences', label: 'Buyer preferences' },
-  { href: '/operator', label: 'Operator app' },
-  { href: '/account', label: 'Sign in' },
+  { href: '/marketplace', label: LANDING.nav.marketplace },
+  { href: '/preferences', label: LANDING.nav.profile },
+  { href: '/operator', label: LANDING.nav.operatorApp },
+  { href: '/account', label: LANDING.nav.signIn },
 ]
 
 const FOOTER_PAGE = [
-  { href: '#platform', label: 'The gap' },
-  { href: '#flow', label: 'The flow' },
-  { href: '#operators', label: 'Identification' },
-  { href: '#knowledge', label: 'Knowledge cards' },
+  { href: '#platform', label: LANDING.nav.gap },
+  { href: '#flow', label: LANDING.nav.flow },
+  { href: '#operators', label: LANDING.nav.identification },
+  { href: '#knowledge', label: LANDING.nav.cards },
 ]
 
 function SiteFooter() {
@@ -291,14 +288,11 @@ function SiteFooter() {
       <div className={`${SHELL} grid gap-10 md:grid-cols-3`}>
         <div>
           <Logo className="text-h3" />
-          <p className="text-body-sm mt-3 max-w-[32ch] text-abyss-200">
-            Species identification, verified knowledge, and a B2B auction for the catch that has just
-            landed.
-          </p>
+          <p className="text-body-sm mt-3 max-w-[32ch] text-abyss-200">{LANDING.footer.about}</p>
         </div>
 
-        <FooterColumn title="Product" links={FOOTER_PRODUCT} internal />
-        <FooterColumn title="This page" links={FOOTER_PAGE} />
+        <FooterColumn title={LANDING.footer.product} links={FOOTER_PRODUCT} internal />
+        <FooterColumn title={LANDING.footer.page} links={FOOTER_PAGE} />
       </div>
 
       <div className={`${SHELL} mt-12 flex flex-col gap-2 border-t border-abyss-900 pt-8`}>
