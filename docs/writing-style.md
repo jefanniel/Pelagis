@@ -50,13 +50,14 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | market price | harga pasaran |
 | failed recheck | Tidak jadi dipasang |
 | matched for you | Cocok untuk Anda |
-| buying profile | profil beli |
+| buying profile | profil belanja |
 | knowledge card | kartu ikan |
 | substitute species | ikan pengganti |
 | landing point | tempat pendaratan |
 | starting price | Harga awal |
 | highest bid | Bid tertinggi |
 | bidder (another buyer in the bid history) | Penawar |
+| operator (as a buyer sees them) | petugas pelelangan |
 | auction ended | Lelang selesai |
 | buyer (in the app) | pembeli |
 | sign in / sign out | Masuk / Keluar |
