@@ -27,13 +27,15 @@ const T = ID.status
 const POLL_MS = 10_000
 
 /** Won, leading and awaiting approval, as shares of the target. Text carries the numbers; colour is never alone. */
-function ProgressBar({ m }: { m: Mandate }) {
+export function ProgressBar({ m }: { m: Mandate }) {
   const target = Number(m.target_kg) || 1
   const parts = [
     { key: 'won', label: T.won, value: Number(m.progress.kg_won), bar: 'bg-state-live' },
     { key: 'leading', label: T.leading, value: Number(m.progress.kg_leading), bar: 'bg-ink-muted' },
     { key: 'pending', label: T.pendingApproval, value: Number(m.progress.kg_pending), bar: 'bg-line-strong' },
   ]
+  // To the 0.1 kg the page shows, so a few grams over never read as "lebih 0 kg".
+  const over = Math.round((parts.reduce((sum, p) => sum + p.value, 0) - target) * 10) / 10
   return (
     <div className="flex flex-col gap-3">
       <div
@@ -55,8 +57,14 @@ function ProgressBar({ m }: { m: Mandate }) {
         ))}
         <li className="flex items-center gap-2">
           <span className="size-2.5 rounded-full border border-line-strong" aria-hidden />
-          <span className="text-ink-muted">{T.remaining}</span>
-          <span className="text-num-sm text-ink">{kg(m.progress.remaining_kg)}</span>
+          {over > 0 ? (
+            <span className="text-ink">{T.covered(kg(over))}</span>
+          ) : (
+            <>
+              <span className="text-ink-muted">{T.remaining}</span>
+              <span className="text-num-sm text-ink">{kg(Math.max(0, Number(m.progress.remaining_kg)))}</span>
+            </>
+          )}
         </li>
       </ul>
     </div>

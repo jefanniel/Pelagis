@@ -135,6 +135,7 @@ export const ID = {
     leading: 'Memimpin',
     pendingApproval: 'Menunggu persetujuan',
     remaining: 'Belum tercakup',
+    covered: (over: string) => `Target tercakup, lebih ${over}`,
     ofTarget: (target: string) => `dari target ${target}`,
     budgetLeft: 'Sisa anggaran',
     budgetOf: (total: string) => `dari ${total}`,
