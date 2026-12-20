@@ -99,7 +99,7 @@ const EN = {
     name: 'Name',
     role: 'Role',
     username: 'Username',
-    roles: { operator: 'Fisher / landing-site operator', buyer: 'Business buyer' } as Record<string, string>,
+    roles: { operator: 'Landing-site operator', buyer: 'Business buyer' } as Record<string, string>,
   },
   prediction: {
     high: 'High',
@@ -208,7 +208,7 @@ const ID: SharedStrings = {
     name: 'Nama',
     role: 'Peran',
     username: 'Username',
-    roles: { operator: 'Nelayan atau petugas pelelangan', buyer: 'Pembeli untuk usaha' },
+    roles: { operator: 'Petugas pelelangan', buyer: 'Pembeli untuk usaha' },
   },
   prediction: {
     high: 'Tinggi',

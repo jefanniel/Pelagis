@@ -42,6 +42,7 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | approve | Setujui |
 | skip a proposal | Lewati |
 | approve all | Setujui semua |
+| agent | agen |
 | agent trace | Jejak Agen |
 | landed at | Didaratkan |
 | published at | Dipublikasikan |

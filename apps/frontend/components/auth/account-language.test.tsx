@@ -43,7 +43,7 @@ it('registers with the same role values as before', async () => {
 
 it('keeps the operator account and identification in English', () => {
   render(<AccountSummary session={{ id: 'o', role: 'operator', name: 'Rian', username: 'rian' }} lang="en" />)
-  expect(screen.getByText('Fisher / landing-site operator')).toBeTruthy()
+  expect(screen.getByText('Landing-site operator')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy()
   const result = {
     prediction_id: 'p', model_version: 'v1', status: 'confident_prediction' as const, threshold: 0.8,
