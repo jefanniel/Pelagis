@@ -156,9 +156,9 @@ logins, no demo lots, no reset.
   and account that visitors made, then seeds the demo accounts and lots again.
   The taxonomy, knowledge cards, uploaded photos and the demo accounts' own push
   subscriptions stay. With demo data off the service idles.
-- **Lots close during the day.** Demo lots are seeded with 3 to 44 hours left, so
-  by evening some have closed. Press "Reset demo" before a judging session to
-  open them all again.
+- **Lots stay open all day.** A reset seeds the live lots with 25 to 48 hours
+  left, so each one is still open at the next daily reset unless an operator
+  closes it. To show a lot being won, sign in as `rian`, then close and allocate it.
 - **On demand.** "Reset demo" in the demo panel (on a mandate's page) does the
   same through `POST /api/v1/demo/reset`. Any signed-in user can press it,
   at most once a minute.

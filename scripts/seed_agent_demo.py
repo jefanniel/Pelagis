@@ -1,7 +1,7 @@
 """Seed what the buyer agent demo needs (docs/agent-plan.md, Phase 1).
 
 - Live Tenggiri lots with auction windows long enough to watch a mandate work
-  (hours, not the 30-180 minutes an operator picks), one already bid on by a rival.
+  (a day or more, not the 30-180 minutes an operator picks), one already bid on by a rival.
 - Live Kembung lots, the substitute the Tenggiri card names, for a mandate
   that allows substitutes.
 - Allocated Tenggiri lots from the last 30 days with their winning bids, so
@@ -45,13 +45,14 @@ PREFIX = "demo_agent_"
 BOTS = ("buyer_bot_1", "buyer_bot_2", "buyer_bot_3")
 
 # (label, size, kg, starting price/kg, landing point, fisher group, hours until close, rival bid or None)
+# 25 to 48 h, as in seed_demo_lots: open until the next daily reset replaces them.
 LIVE_LOTS = [
-    ("tenggiri", "L", "20.000", "64000.00", "lp_muara_angke", "KUB Bahari Jaya", 6, None),
-    ("tenggiri", "M", "25.000", "62000.00", "lp_karangsong", "KUB Mina Sejahtera", 18, ("buyer_bot_2", "66000.00")),
-    ("tenggiri", "L", "30.000", "66000.00", "lp_cilacap", "KUB Samudra Biru", 30, None),
-    ("tenggiri", "S", "15.000", "60000.00", "lp_muara_angke", None, 44, None),
-    ("kembung", "M", "40.000", "26000.00", "lp_muara_angke", "KUB Bahari Jaya", 12, None),
-    ("kembung", "L", "35.000", "28000.00", "lp_karangsong", "KUB Tambak Makmur", 26, None),
+    ("tenggiri", "L", "20.000", "64000.00", "lp_muara_angke", "KUB Bahari Jaya", 26, None),
+    ("tenggiri", "M", "25.000", "62000.00", "lp_karangsong", "KUB Mina Sejahtera", 33, ("buyer_bot_2", "66000.00")),
+    ("tenggiri", "L", "30.000", "66000.00", "lp_cilacap", "KUB Samudra Biru", 40, None),
+    ("tenggiri", "S", "15.000", "60000.00", "lp_muara_angke", None, 48, None),
+    ("kembung", "M", "40.000", "26000.00", "lp_muara_angke", "KUB Bahari Jaya", 28, None),
+    ("kembung", "L", "35.000", "28000.00", "lp_karangsong", "KUB Tambak Makmur", 37, None),
 ]
 
 # (label, size, kg, starting price, landing point, days ago the auction ended, [(bot, price/kg), ...] in bid order)
