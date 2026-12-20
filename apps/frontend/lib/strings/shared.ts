@@ -113,7 +113,7 @@ const ID: SharedStrings = {
   },
   match: {
     heading: 'Kenapa lot ini cocok',
-    intro: 'Dibandingkan dengan profil beli Anda: lokasi, jenis usaha, pengolahan, rasa dan tekstur, harga, dan jumlah.',
+    intro: 'Dibandingkan dengan profil belanja Anda: lokasi, jenis usaha, pengolahan, rasa dan tekstur, harga, dan jumlah.',
     met: (met, total) => `${met} dari ${total} kriteria terpenuhi`,
     metPrefix: 'Terpenuhi: ',
     notMetPrefix: 'Belum terpenuhi: ',
@@ -163,7 +163,7 @@ const ID: SharedStrings = {
     copy: 'Salin tautan',
     copied: 'Tersalin',
     url: 'Tautan',
-    scan: 'Lihat di Pelagis',
+    scan: 'Pindai untuk melihat di Pelagis',
     codeFor: (name) => `Kode QR untuk ${name}`,
     cardTitle: 'Kartu Ikan',
     taste: 'Rasa',

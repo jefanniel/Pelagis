@@ -10,7 +10,7 @@
 export const BUYER = {
   nav: {
     marketplace: 'Marketplace',
-    preferences: 'Profil beli',
+    preferences: 'Profil belanja',
     account: 'Akun',
   },
 
@@ -23,7 +23,7 @@ export const BUYER = {
   marketplace: {
     title: 'Semua lot',
     intro: 'Semua lot yang lelangnya masih berjalan.',
-    introMatched: 'Lot yang cocok dengan profil beli Anda ditandai “Cocok untuk Anda”.',
+    introMatched: 'Lot yang cocok dengan profil belanja Anda ditandai “Cocok untuk Anda”.',
     searchLabel: 'Cari ikan',
     // Names only: search reads the cards, which are in English, so an
     // Indonesian word for a taste or a use would find nothing.
@@ -40,9 +40,9 @@ export const BUYER = {
     max: 'Maks',
     noLots: 'Belum ada lot yang dilelang. Muat ulang untuk memeriksa lagi.',
     reload: 'Muat ulang',
-    noMatches: 'Belum ada lot yang cocok dengan profil beli Anda. Ubah profil atau lihat semua lot.',
-    matchesNeedProfile: 'Masuk sebagai pembeli dan simpan profil beli untuk melihat lot yang cocok.',
-    editProfile: 'Ubah profil beli',
+    noMatches: 'Belum ada lot yang cocok dengan profil belanja Anda. Ubah profil atau lihat semua lot.',
+    matchesNeedProfile: 'Masuk sebagai pembeli dan simpan profil belanja untuk melihat lot yang cocok.',
+    editProfile: 'Ubah profil belanja',
     signIn: 'Masuk',
     showAll: 'Tampilkan semua lot',
     noResults: (query: string) => `Tidak ada lot untuk “${query}”. Coba nama ikan lain.`,
@@ -56,18 +56,17 @@ export const BUYER = {
   lot: {
     startingPrice: 'Harga awal',
     highestBid: 'Bid tertinggi',
-    // Two parts around the ticking clock: "Sisa 3 jam 12 menit · bid berikutnya mulai Rp69.000/kg".
+    // Before the ticking clock: "Sisa 3 jam 12 menit".
     timeLeft: 'Sisa',
-    nextBid: 'bid berikutnya mulai',
     placeBid: 'Pasang bid',
-    signInToBid: 'Masuk untuk bid',
+    signInToBid: 'Masuk untuk memasang bid',
     won: 'Anda memenangkan lot ini',
     winningBid: (price: string) => `Bid pemenang Anda: ${price}`,
     sold: 'Terjual',
     soldBody: (price: string | null) => (price ? `Lot ini terjual seharga ${price}.` : 'Lot ini sudah terjual.'),
     ended: 'Lelang selesai',
     endedBody: (price: string | null) =>
-      price ? `Bid tertinggi ${price}. Nelayan sedang memilih pemenang.` : 'Tidak ada bid yang masuk.',
+      price ? `Bid tertinggi ${price}. Petugas pelelangan sedang menetapkan pemenang.` : 'Tidak ada bid yang masuk.',
     quantity: 'Jumlah',
     batch: 'Lot',
     batchOf: (index: number, size: number) => `${index} dari ${size}`,
@@ -79,15 +78,14 @@ export const BUYER = {
     cardMissingBody: 'Kartu ikan untuk lot ini tidak bisa dimuat. Lotnya sendiri tidak terpengaruh.',
     history: 'Riwayat bid',
     historyLive: 'Diperbarui setiap beberapa detik',
-    sendBid: 'Kirim bid',
     pricePerKg: 'Harga per kg',
     firstBidHelp: (price: string) => `Belum ada bid. Bid pertama minimal ${price}.`,
-    nextBidHelp: (min: string, step: string) => `Minimal ${min}, yaitu bid tertinggi ditambah ${step}.`,
+    nextBidHelp: (highest: string) => `Bid harus lebih tinggi dari ${highest}.`,
     errors: {
       required: 'Isi harga per kg.',
-      belowMin: (min: string) => `Harga terlalu rendah. Bid minimal ${min}.`,
+      notAbove: (highest: string) => `Harga terlalu rendah. Bid harus lebih tinggi dari ${highest}.`,
       firstMin: (min: string) => `Harga terlalu rendah. Bid pertama minimal ${min}.`,
-      outbid: (highest: string, min: string) => `Bid lain lebih tinggi, sekarang ${highest}. Pasang minimal ${min}.`,
+      outbid: (highest: string) => `Bid lain sekarang ${highest}. Bid Anda harus lebih tinggi dari itu.`,
       ended: 'Lelang sudah selesai. Pilih lot lain di Marketplace.',
       signedOut: 'Sesi Anda sudah berakhir. Masuk lagi sebagai pembeli untuk memasang bid.',
       notBuyer: 'Hanya akun pembeli yang bisa memasang bid.',
@@ -114,7 +112,7 @@ export const BUYER = {
     errors: {
       signedOut: 'Masuk sebagai pembeli untuk menulis ulasan.',
       notWinner: 'Hanya pembeli yang memenangkan lot ini yang bisa mengulasnya.',
-      notAllocated: 'Pemenang lot ini belum dipilih. Ulasan dibuka setelah itu.',
+      notAllocated: 'Pemenang lot ini belum ditetapkan. Ulasan dibuka setelah itu.',
       rating: 'Rating harus antara 1 dan 5 bintang.',
       offline: 'Ulasan belum terkirim. Periksa koneksi lalu coba lagi.',
       failed: 'Ulasan gagal dikirim. Coba lagi.',
@@ -122,7 +120,7 @@ export const BUYER = {
   },
 
   profile: {
-    title: 'Profil beli',
+    title: 'Profil belanja',
     intro:
       'Isi lokasi dan ikan yang Anda cari. Lot yang cocok ditandai “Cocok untuk Anda” di Marketplace. Alasannya ada di halaman setiap lot.',
     loadFailed:
@@ -173,7 +171,7 @@ export const BUYER = {
       saved: 'Tersimpan.',
       seeMatched: 'Lihat lot yang cocok',
       noneStrong: (n: number) => `${n} lot dalam jangkauan, belum ada yang cukup cocok.`,
-      wouldMatch: (n: number) => `${n} lot akan cocok`,
+      wouldMatch: (n: number) => `${n} lot cocok dengan isian ini`,
       counting: 'Menghitung lot',
       countUnavailable: 'Jumlah lot belum bisa dihitung',
       inRange: (n: number) => `${n} lot dalam jangkauan.`,
@@ -204,7 +202,7 @@ export const BUYER = {
       savory: 'gurih',
       firm: 'padat',
       soft: 'lembut',
-      mild: 'ringan',
+      mild: 'rasa ringan',
       sweet: 'manis',
       oily: 'berminyak',
       'white flesh': 'daging putih',
@@ -260,6 +258,6 @@ export const BUYER = {
     bodySignIn: 'Untuk memasang bid, masuk dengan akun pembeli.',
     viewLot: 'Lihat lot ini',
     allLots: 'Lihat semua lot',
-    signInToBid: 'Masuk untuk bid',
+    signInToBid: 'Masuk untuk memasang bid',
   },
 }

@@ -36,9 +36,9 @@ const { kilograms, rupiah, rupiahPerKg } = FORMATS.id
 
 type Reason = components['schemas']['MatchReasonResponse']
 
-/** Rupiah per kg a new bid must add to the highest one. The API only requires
- *  "more than the highest"; this is the step the form suggests and enforces. */
-export const BID_INCREMENT = 1000
+/** Rupiah per kg the form adds to the highest bid when it suggests a price. A
+ *  suggestion only: the rule is "more than the highest", with no minimum step. */
+const BID_INCREMENT = 1000
 /** How often a live lot re-reads its price and bids. */
 const POLL_MS = 5000
 
@@ -80,8 +80,8 @@ export function LotDetail({
   const starting = Number(lot.starting_price_per_kg)
   const highest = lot.current_highest_per_kg == null ? null : Number(lot.current_highest_per_kg)
   // The first bid may equal the starting price; every later one must beat the
-  // highest, by the suggested step.
-  const minBid = highest === null ? starting : highest + BID_INCREMENT
+  // highest, by any amount.
+  const suggestedBid = highest === null ? starting : highest + BID_INCREMENT
   // The clock closes bidding the moment the countdown reaches zero, before the
   // next poll brings the server's "closed". Null on the server render.
   const timeUp = now !== null && now >= new Date(lot.auction_ends_at).getTime()
@@ -109,7 +109,7 @@ export function LotDetail({
   }, [lot.status, refresh])
 
   const openBid = () => {
-    setAmount(String(minBid))
+    setAmount(String(suggestedBid))
     setError('')
     setSheetOpen(true)
   }
@@ -120,8 +120,8 @@ export function LotDetail({
       setError(T.errors.required)
       return
     }
-    if (value < minBid) {
-      setError(T.errors.belowMin(rupiahPerKg(minBid)))
+    if (highest === null ? value < starting : value <= highest) {
+      setError(highest === null ? T.errors.firstMin(rupiahPerKg(starting)) : T.errors.notAbove(rupiahPerKg(highest)))
       return
     }
     setBusy(true)
@@ -135,15 +135,14 @@ export function LotDetail({
     } catch (cause) {
       if (cause instanceof ApiError && cause.kind === 'outbid') {
         // Someone bid first (or the amount was under the starting price).
-        // Re-read, then offer the new minimum.
+        // Re-read, then suggest a price that would win now.
         const next = await refresh()
         const nextHighest = next?.current_highest_per_kg == null ? null : Number(next.current_highest_per_kg)
-        const nextMin = nextHighest === null ? starting : nextHighest + BID_INCREMENT
-        setAmount(String(nextMin))
+        setAmount(String(nextHighest === null ? starting : nextHighest + BID_INCREMENT))
         setError(
           nextHighest === null
             ? T.errors.firstMin(rupiahPerKg(starting))
-            : T.errors.outbid(rupiahPerKg(nextHighest), rupiahPerKg(nextMin))
+            : T.errors.outbid(rupiahPerKg(nextHighest))
         )
       } else if (cause instanceof ApiError && cause.status === 409) {
         void refresh()
@@ -171,8 +170,7 @@ export function LotDetail({
         <p className="text-label text-ink-muted">{highest === null ? T.startingPrice : T.highestBid}</p>
         <p className="text-num-lg tabular-nums text-ink">{rupiahPerKg(highest ?? starting)}</p>
         <p className="text-body-sm text-ink-muted">
-          {T.timeLeft} <Countdown endsAt={lot.auction_ends_at} lang="id" /> · {T.nextBid}{' '}
-          <span className="tabular-nums">{rupiahPerKg(minBid)}</span>
+          {T.timeLeft} <Countdown endsAt={lot.auction_ends_at} lang="id" />
         </p>
       </div>
       {viewer === 'buyer' ? (
@@ -181,8 +179,11 @@ export function LotDetail({
         </Button>
       ) : viewer === 'guest' ? (
         // Anyone can read a lot; bidding needs a buyer account.
-        <Link href={`/account?next=${encodeURIComponent(`/marketplace/${lot.id}`)}`}>
-          <Button type="button">{T.signInToBid}</Button>
+        // The long label gets its own row on a phone, clear of the price.
+        <Link href={`/account?next=${encodeURIComponent(`/marketplace/${lot.id}`)}`} className="w-full sm:w-auto">
+          <Button type="button" block>
+            {T.signInToBid}
+          </Button>
         </Link>
       ) : null}
     </>
@@ -207,7 +208,7 @@ export function LotDetail({
   )
 
   return (
-    <div lang="id" data-page="lot-detail" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pb-28 lg:pb-8">
+    <div lang="id" data-page="lot-detail" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pb-40 lg:pb-8">
       <SpeciesHeader label={label} verified lang="id" />
       {reasons.length > 0 && <MatchReasons reasons={reasons} lang="id" />}
       {(photoUrl ?? lotPhotoUrl(lot)) ? (
@@ -272,7 +273,7 @@ export function LotDetail({
           panel under the lot facts on a wide screen, where the bar was hidden
           and left no way to bid or to sign in to bid. */}
       <div
-        className="fixed inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
+        className="fixed inset-x-0 bottom-0 flex flex-wrap items-center sm:flex-nowrap justify-between gap-3 border-t border-line bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
         style={{ zIndex: Z.actionBar }}
       >
         {actions}
@@ -286,7 +287,7 @@ export function LotDetail({
         closeLabel={BUYER.common.close}
         footer={
           <Button block type="button" loading={busy} loadingLabel={BUYER.common.loading} onClick={submit}>
-            {T.sendBid}
+            {T.placeBid}
           </Button>
         }
       >
@@ -299,7 +300,7 @@ export function LotDetail({
           helper={
             highest === null
               ? T.firstBidHelp(rupiah(starting))
-              : T.nextBidHelp(rupiah(minBid), rupiah(BID_INCREMENT))
+              : T.nextBidHelp(rupiahPerKg(highest))
           }
           error={error || undefined}
         />

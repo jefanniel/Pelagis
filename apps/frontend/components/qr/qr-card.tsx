@@ -45,7 +45,7 @@ export function QrCard({ lot, card, lang = 'en' }: { lot: Lot; card: KnowledgeCa
   return (
     <article
       lang={lang}
-      className={`${PRINT_CARD_CLASS} grid aspect-[148/105] w-[min(88vw,40rem)] grid-cols-[46%_1fr] overflow-hidden rounded-[var(--radius-card)] bg-white text-[#0b1f33]`}
+      className={`${PRINT_CARD_CLASS} grid grid-rows-[minmax(0,1fr)] aspect-[148/105] w-[min(88vw,40rem)] grid-cols-[46%_1fr] overflow-hidden rounded-[var(--radius-card)] bg-white text-[#0b1f33]`}
     >
       {/* Left: the fish, with the code sitting in its bottom-left corner. */}
       <div className="relative">

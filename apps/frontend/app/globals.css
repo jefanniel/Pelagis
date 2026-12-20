@@ -491,6 +491,30 @@ html {
   }
 }
 
+/* The printed card keeps its A6 shape on a phone preview, about half the print
+   width, so its contents tighten to fit. Screen only: the print is untouched. */
+@media screen and (max-width: 639px) {
+  .qr-print-card h3 {
+    font-size: 1.25rem;
+  }
+  .qr-print-card dl {
+    gap: 0.25rem;
+  }
+  .qr-print-card dl > div {
+    padding-block: 0.125rem;
+  }
+  .qr-print-card dd {
+    font-size: 0.65rem;
+    -webkit-line-clamp: 1;
+  }
+  .qr-print-card [data-testid='qr-code-fish'] {
+    width: 48%;
+  }
+  .qr-print-card [data-testid='qr-code-fish'] span {
+    font-size: 0.5rem;
+  }
+}
+
 /* Reduced motion backstop. */
 @media (prefers-reduced-motion: reduce) {
   *,

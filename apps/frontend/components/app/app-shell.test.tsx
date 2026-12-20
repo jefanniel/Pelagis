@@ -20,7 +20,7 @@ const session = (role: string) => ({ id: 'x', role, name: 'Dewi', username: 'dew
 describe('AppShell language', () => {
   it('gives a buyer the Indonesian menu', () => {
     render(<AppShell session={session('buyer')}>x</AppShell>)
-    expect(labels('Menu utama')).toEqual(['Marketplace', 'Agen', 'Profil beli', 'Akun'])
+    expect(labels('Menu utama')).toEqual(['Marketplace', 'Agen', 'Profil belanja', 'Akun'])
     expect(screen.getByRole('button', { name: 'Keluar' })).toBeTruthy()
     expect(screen.getByText(/Pembeli/)).toBeTruthy()
   })
