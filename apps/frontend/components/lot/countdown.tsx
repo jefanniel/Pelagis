@@ -1,7 +1,8 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { countdown } from '@/lib/format'
+import { FORMATS } from '@/lib/format-lang'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 
 const WARN_MS = 5 * 60 * 1000
 
@@ -30,16 +31,17 @@ export interface CountdownProps {
   endsAt: string
   /** Fixes the clock. Supplied by tests; omitted in the app so it ticks live. */
   now?: number
+  lang?: Lang
 }
 
-export function Countdown({ endsAt, now }: CountdownProps) {
+export function Countdown({ endsAt, now, lang = 'en' }: CountdownProps) {
   const live = useNow()
   const clock = now ?? live
 
   const remaining = clock === null ? null : new Date(endsAt).getTime() - clock
   const warn = remaining !== null && remaining > 0 && remaining < WARN_MS
   // "0:00" read as a live auction with no time left; it has ended.
-  const text = remaining === null ? '' : remaining <= 0 ? 'Ended' : countdown(remaining)
+  const text = remaining === null ? '' : remaining <= 0 ? SHARED[lang].lot.ended : FORMATS[lang].countdown(remaining)
 
   return (
     <time

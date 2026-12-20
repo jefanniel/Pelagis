@@ -16,29 +16,33 @@ import {
   type PreferenceDraft,
   type PreferencePreview,
 } from '@/lib/api/preferences'
-import { kilograms, kilometres, rupiahPerKg } from '@/lib/format'
+import { BUYER } from '@/lib/buyer/strings'
+import { FORMATS } from '@/lib/format-lang'
 import { Z } from '@/lib/z'
+
+const T = BUYER.profile
+const { kilograms, kilometres, rupiahPerKg } = FORMATS.id
 
 /** PRD 5.2: the buyer segments the MVP prioritises, plus exporters. The API
  *  reads each against the buyer segments on a lot's knowledge card. */
 const BUSINESS_TYPES = [
-  { value: 'restaurant', label: 'Restaurant' },
-  { value: 'hotel', label: 'Hotel' },
-  { value: 'catering', label: 'Catering' },
-  { value: 'supermarket', label: 'Supermarket' },
-  { value: 'seafood_retailer', label: 'Seafood retailer' },
-  { value: 'processor', label: 'Processor' },
-  { value: 'distributor', label: 'Distributor' },
-  { value: 'exporter', label: 'Exporter' },
-]
+  'restaurant',
+  'hotel',
+  'catering',
+  'supermarket',
+  'seafood_retailer',
+  'processor',
+  'distributor',
+  'exporter',
+].map((value) => ({ value, label: T.businessTypes[value] }))
 
-// Worded as the English knowledge cards word them. The API folds inflection
+// The saved values, shown through T.chips. Worded as the English knowledge cards word them. The API folds inflection
 // ("fried", "frying", "Deep-fried") and ignores negated words ("not too oily"),
 // so these only need to name the idea.
 const USES = ['fried', 'grilled', 'fillet', 'smoked', 'steamed', 'boiled', 'fish balls', 'curry', 'canned']
 const CHARS = ['savory', 'firm', 'soft', 'mild', 'sweet', 'oily', 'white flesh']
 
-// Chips the Indonesian form saved. Shown as their English chip so a returning
+// Chips the Indonesian form saved. Read as their English value so a returning
 // buyer's profile opens as they left it.
 const LEGACY_CHIPS: Record<string, string> = {
   digoreng: 'fried',
@@ -68,7 +72,7 @@ interface Place {
 // Karangsong lot from everyone.
 const PLACES: Place[] = [
   { key: 'muara_angke', label: 'Jakarta, Muara Angke', latitude: -6.104, longitude: 106.792 },
-  { key: 'jakarta', label: 'Jakarta, city centre', latitude: -6.1754, longitude: 106.8272 },
+  { key: 'jakarta', label: T.places.jakarta, latitude: -6.1754, longitude: 106.8272 },
   { key: 'tangerang', label: 'Tangerang', latitude: -6.1783, longitude: 106.6319 },
   { key: 'bekasi', label: 'Bekasi', latitude: -6.2383, longitude: 106.9756 },
   { key: 'bogor', label: 'Bogor', latitude: -6.595, longitude: 106.8166 },
@@ -86,12 +90,6 @@ const CURRENT = 'current'
 type Location = { key: string; latitude: number; longitude: number }
 type GeoState = 'idle' | 'locating' | 'denied' | 'unavailable' | 'unsupported'
 type Counts = { matched: number; inRange: number }
-
-const GEO_MESSAGES: Record<Exclude<GeoState, 'idle' | 'locating'>, string> = {
-  denied: 'Location access is blocked in this browser. Choose the nearest city from the list instead.',
-  unavailable: 'Your location could not be found. Choose the nearest city from the list instead.',
-  unsupported: 'This browser cannot share a location. Choose the nearest city from the list instead.',
-}
 
 /** Kilometres between two points, for matching a saved location to a listed place. */
 function distanceKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
@@ -149,16 +147,12 @@ export function parseAmount(raw: string): number | null {
 
 function saveErrorMessage(cause: unknown): string {
   if (cause instanceof ApiError) {
-    if (cause.status === 401) return 'Your session has ended. Sign in again to save your profile.'
-    if (cause.status === 403) return 'Only your own buyer account can save this profile.'
-    if (cause.status === 422) return 'Some values were not accepted. Check the price, volume and location.'
-    if (cause.kind === 'offline' || cause.kind === 'timeout') return cause.userMessage
+    if (cause.status === 401) return T.errors.signedOut
+    if (cause.status === 403) return T.errors.notOwner
+    if (cause.status === 422) return T.errors.invalid
+    if (cause.kind === 'offline' || cause.kind === 'timeout') return T.errors.offline
   }
-  return 'Your profile could not be saved. Try again.'
-}
-
-function lots(count: number) {
-  return `${count} ${count === 1 ? 'lot' : 'lots'}`
+  return T.errors.failed
 }
 
 export function PreferenceForm({
@@ -191,11 +185,11 @@ export function PreferenceForm({
   const volume = parseAmount(minVolume)
   const priceError =
     price !== null && (Number.isNaN(price) || price <= 0)
-      ? 'Enter a price such as 68.000, or leave it empty for no limit.'
+      ? T.priceError
       : undefined
   const volumeError =
     volume !== null && Number.isNaN(volume)
-      ? 'Enter a weight such as 50, or leave it empty for no minimum.'
+      ? T.volumeError
       : undefined
 
   const draft: PreferenceDraft | null =
@@ -267,13 +261,13 @@ export function PreferenceForm({
 
   const locationOptions = useMemo(() => {
     const options = [
-      { value: '', label: 'Choose your location' },
+      { value: '', label: T.chooseLocation },
       ...PLACES.map((place) => ({ value: place.key, label: place.label })),
     ]
     if (location?.key === CURRENT) {
       options.push({
         value: CURRENT,
-        label: `My location (${location.latitude.toFixed(3)}, ${location.longitude.toFixed(3)})`,
+        label: T.myLocation(`${location.latitude.toFixed(3)}, ${location.longitude.toFixed(3)}`),
       })
     }
     return options
@@ -349,23 +343,18 @@ export function PreferenceForm({
   return (
     <form className="flex flex-col gap-8 pb-28 lg:pb-0" onSubmit={submit} noValidate>
       {loadFailed && (
-        <p role="alert" className="text-body-sm rounded-[var(--radius-card)] border border-state-error p-3 text-state-error">
-          Your saved profile could not be loaded, so saving is turned off to avoid replacing it.
-          Reload the page to try again.
-        </p>
+        <p role="alert" className="text-body-sm rounded-[var(--radius-card)] border border-state-error p-3 text-state-error">{T.loadFailed}</p>
       )}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-h3 text-ink">Where you are</legend>
-        <p className="text-body-sm -mt-1 text-ink-muted">
-          Only lots landed within delivery range of this location are matched.
-        </p>
+        <legend className="text-h3 text-ink">{T.locationTitle}</legend>
+        <p className="text-body-sm -mt-1 text-ink-muted">{T.locationIntro}</p>
         <Select
-          label="Location"
+          label={T.location}
           value={location?.key ?? ''}
           onChange={(event) => chooseLocation(event.target.value)}
           options={locationOptions}
-          error={attempted && !location ? 'Choose a location, or use your current one.' : undefined}
+          error={attempted && !location ? T.locationRequired : undefined}
         />
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -374,73 +363,71 @@ export function PreferenceForm({
             size="sm"
             icon={<Crosshair size={16} aria-hidden />}
             loading={geo === 'locating'}
+            loadingLabel={BUYER.common.loading}
             onClick={useMyLocation}
           >
-            Use my current location
+            {T.useMyLocation}
           </Button>
         </div>
         <div aria-live="polite" className="text-body-sm">
-          {geo !== 'idle' && geo !== 'locating' && <p className="text-state-error">{GEO_MESSAGES[geo]}</p>}
+          {geo !== 'idle' && geo !== 'locating' && <p className="text-state-error">{T.geo[geo]}</p>}
           {nearest && !outOfRange && (
-            <p className="text-ink-muted">
-              Nearest landing point: {nearest.name}, {kilometres(nearest.distance_km)} away.
-            </p>
+            <p className="text-ink-muted">{T.nearest(nearest.name, kilometres(nearest.distance_km))}</p>
           )}
           {nearest && outOfRange && (
             <p className="text-state-error">
-              No landing point is within {kilometres(current.radius_km)}. The nearest, {nearest.name}, is{' '}
-              {kilometres(nearest.distance_km)} away, so no lots can be matched from here.
+              {T.outOfRange(kilometres(current.radius_km), nearest.name, kilometres(nearest.distance_km))}
             </p>
           )}
         </div>
       </fieldset>
 
       <Select
-        label="Business type"
-        helper="Compared with the buyers each lot's knowledge card names."
+        label={T.businessType}
+        helper={T.businessHelp}
         value={businessType}
         onChange={(event) => edited(setBusinessType)(event.target.value)}
         options={businessOptions}
       />
 
       <ChipSet
-        legend="What you cook or sell"
-        hint="Compared with the processing methods and uses on each lot's knowledge card."
+        legend={T.uses}
+        hint={T.usesHelp}
         options={[...USES, ...uses.filter((use) => !USES.includes(use))]}
         selected={uses}
         onToggle={(value) => toggle(uses, setUses, value)}
       />
 
       <ChipSet
-        legend="Qualities you look for"
-        hint="Taste and texture, compared with the knowledge card. A card saying “not oily” does not count as oily."
+        legend={T.qualities}
+        hint={T.qualitiesHelp}
         options={[...CHARS, ...chars.filter((char) => !CHARS.includes(char))]}
         selected={chars}
         onToggle={(value) => toggle(chars, setChars, value)}
       />
 
       <fieldset>
-        <legend className="text-h3 text-ink">Price and volume limits</legend>
-        <p className="text-body-sm mt-1 text-ink-muted">Leave empty for no limit.</p>
+        <legend className="text-h3 text-ink">{T.limits}</legend>
+        <p className="text-body-sm mt-1 text-ink-muted">{T.limitsHelp}</p>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <Field
-            label="Maximum price per kg"
+            label={T.maxPrice}
             inputMode="decimal"
             prefix="Rp"
             placeholder="68.000"
             value={maxPrice}
             error={priceError}
-            helper={price ? `Read as ${rupiahPerKg(price)}` : 'No limit'}
+            helper={price ? T.readAs(rupiahPerKg(price)) : T.noLimit}
             onChange={(event) => edited(setMaxPrice)(event.target.value)}
           />
           <Field
-            label="Minimum volume"
+            label={T.minVolume}
             inputMode="decimal"
             suffix="kg"
             placeholder="50"
             value={minVolume}
             error={volumeError}
-            helper={volume ? `Read as ${kilograms(volume)}` : 'No minimum'}
+            helper={volume ? T.readAs(kilograms(volume)) : T.noMinimum}
             onChange={(event) => edited(setMinVolume)(event.target.value)}
           />
         </div>
@@ -461,8 +448,13 @@ export function PreferenceForm({
             counts={counts}
           />
         </div>
-        <Button type="submit" loading={busy} disabled={loadFailed || (!dirty && savedKey !== null)}>
-          {savedKey === null ? 'Save profile' : 'Save changes'}
+        <Button
+          type="submit"
+          loading={busy}
+          loadingLabel={BUYER.common.loading}
+          disabled={loadFailed || (!dirty && savedKey !== null)}
+        >
+          {savedKey === null ? T.save : T.saveChanges}
         </Button>
       </div>
 
@@ -492,8 +484,9 @@ function Summary({
   previewPending: boolean
   counts: Counts | null
 }) {
+  const S = T.summary
   if (!hasLocation) {
-    return <p className="text-body-sm text-ink-muted">Choose a location to see which lots match.</p>
+    return <p className="text-body-sm text-ink-muted">{S.needLocation}</p>
   }
 
   // Saved and unchanged: the real count from the recommendations endpoint.
@@ -501,17 +494,17 @@ function Summary({
     return (
       <>
         <p className="text-num-sm tabular-nums text-ink">
-          {counts ? `${lots(counts.matched)} match your profile` : 'Profile saved'}
+          {counts ? S.matching(counts.matched) : S.savedTitle}
         </p>
         <p className="text-body-sm text-ink-muted">
-          {justSaved ? 'Saved. ' : ''}
+          {justSaved ? `${S.saved} ` : ''}
           {counts && counts.matched > 0 ? (
             <Link href="/marketplace?matched=1" className="inline-flex items-center gap-1 text-ink underline underline-offset-2">
               <Star size={12} weight="fill" className="text-accent" aria-hidden />
-              See matched lots
+              {S.seeMatched}
             </Link>
           ) : counts ? (
-            `${lots(counts.inRange)} in range, none a strong match yet.`
+            S.noneStrong(counts.inRange)
           ) : null}
         </p>
       </>
@@ -522,11 +515,11 @@ function Summary({
   return (
     <>
       <p className="text-num-sm tabular-nums text-ink">
-        {preview ? `${lots(preview.matched)} would match` : previewPending ? 'Counting lots…' : 'Count unavailable'}
+        {preview ? S.wouldMatch(preview.matched) : previewPending ? S.counting : S.countUnavailable}
       </p>
       <p className="text-body-sm text-ink-muted">
-        {preview ? `${lots(preview.in_range)} in range. ` : ''}
-        {saved ? 'Changes not saved yet.' : 'Not saved yet.'}
+        {preview ? `${S.inRange(preview.in_range)} ` : ''}
+        {saved ? S.changesNotSaved : S.notSaved}
       </p>
     </>
   )
@@ -562,7 +555,7 @@ function ChipSet({
             }`}
             onClick={() => onToggle(option)}
           >
-            {option}
+            {T.chips[option] ?? option}
           </button>
         ))}
       </div>

@@ -7,6 +7,9 @@ import { SpeciesArt } from '@/components/fish/species-art'
 import { SpeciesHeader } from '@/components/fish/species-header'
 import { getDiscover, getLot, listReviews, lotPhotoUrl, type Review } from '@/lib/api/commerce'
 import { getMeAsServer } from '@/lib/api/server'
+import { BUYER } from '@/lib/buyer/strings'
+
+const T = BUYER.discover
 
 export const dynamic = 'force-dynamic'
 
@@ -56,35 +59,35 @@ export default async function DiscoverPage({
   }
 
   return (
-    <div data-page="discover" className="mx-auto flex max-w-[720px] flex-col gap-6 pb-8">
-      <SpeciesHeader label={label} scientificName={data.card.scientific_name} verified />
+    <div lang="id" data-page="discover" className="mx-auto flex max-w-[720px] flex-col gap-6 pb-8">
+      <SpeciesHeader label={label} scientificName={data.card.scientific_name} verified lang="id" />
       {photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- served by the API, another origin
-        <img src={photoUrl} alt="Catch photo" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+        <img src={photoUrl} alt={BUYER.common.catchPhoto} className="aspect-[4/3] w-full rounded-2xl object-cover" />
       ) : (
-        <SpeciesArt label={label} className="aspect-[4/3] w-full rounded-2xl" />
+        <SpeciesArt label={label} className="aspect-[4/3] w-full rounded-2xl" lang="id" />
       )}
-      <KnowledgeCardView card={data.card} label={label} />
-      <ReviewsRatings reviews={reviews} />
+      <KnowledgeCardView card={data.card} label={label} lang="id" />
+      <ReviewsRatings reviews={reviews} lang="id" />
       <section className="flex flex-col gap-3 rounded-2xl border border-line px-5 py-5">
-        <h2 className="text-h3 text-ink">Explore Pelagis</h2>
+        <h2 className="text-h3 text-ink">{T.title}</h2>
         <p className="text-body-sm text-ink-muted">
-          See this lot, or other fish being auctioned straight from the landing point.
-          {!signedIn && ' To place a bid, sign in with a buyer account.'}
+          {T.body}
+          {!signedIn && ` ${T.bodySignIn}`}
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href={`/marketplace/${encodeURIComponent(data.lot_id)}`}>
-            <Button type="button">View this lot</Button>
+            <Button type="button">{T.viewLot}</Button>
           </Link>
           <Link href="/marketplace">
             <Button type="button" variant="secondary">
-              See all lots
+              {T.allLots}
             </Button>
           </Link>
           {!signedIn && (
             <Link href={`/account?next=${encodeURIComponent(`/marketplace/${data.lot_id}`)}`}>
               <Button type="button" variant="secondary">
-                Sign in to bid
+                {T.signInToBid}
               </Button>
             </Link>
           )}

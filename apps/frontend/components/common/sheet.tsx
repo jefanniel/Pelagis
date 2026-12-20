@@ -22,6 +22,7 @@ export interface SheetProps {
    * for something with a fixed shape of its own such as a printable card.
    */
   variant?: 'sheet' | 'modal'
+  closeLabel?: string
 }
 
 export function Sheet({
@@ -32,6 +33,7 @@ export function Sheet({
   children,
   actions,
   variant = 'sheet',
+  closeLabel = 'Close',
 }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -118,7 +120,7 @@ export function Sheet({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={closeLabel}
               className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-bg-sunken hover:text-ink active:scale-[0.98]"
             >
               <X className="size-5" aria-hidden />

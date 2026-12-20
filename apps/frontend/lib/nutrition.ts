@@ -1,5 +1,6 @@
-import { oneDecimalPlace } from '@/lib/format'
+import { FORMATS } from '@/lib/format-lang'
 import type { SpeciesLabel } from '@/lib/species'
+import type { Lang } from '@/lib/strings/shared'
 
 /**
  * Protein per 100 g edible portion, raw, from published food-composition tables.
@@ -56,7 +57,7 @@ export function proteinFor(label: string): ProteinFact | null {
   return PROTEIN[label as SpeciesLabel] ?? null
 }
 
-/** "20 g" or "19.4 g": English decimal point, one decimal at most. */
-export function formatProtein(fact: ProteinFact): string {
-  return `${oneDecimalPlace(fact.gramsPer100g)} g`
+/** "20 g" or "19.4 g" ("19,4 g" in Indonesian): one decimal at most. */
+export function formatProtein(fact: ProteinFact, lang: Lang = 'en'): string {
+  return `${FORMATS[lang].oneDecimalPlace(fact.gramsPer100g)} g`
 }

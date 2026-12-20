@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { KnowledgeCardView } from '@/components/fish/knowledge-card'
+import { BidHistory } from '@/components/lot/bid-history'
+import { Countdown } from '@/components/lot/countdown'
+import type { Bid } from '@/lib/api/commerce'
+import type { KnowledgeCard } from '@/lib/api/fish'
+
+afterEach(cleanup)
+
+const text = (node: Element) => (node.textContent ?? '').replace(/\u00a0/g, ' ').replace(/\u2060/g, '')
+
+const bids = [
+  { id: 'a', lot_id: 'l', amount_per_kg: '68000.00', created_at: '2026-12-19T05:51:00Z', bidder: 'Bidder 1', is_you: false },
+  { id: 'b', lot_id: 'l', amount_per_kg: '69000.00', created_at: '2026-12-19T05:52:00Z', bidder: 'You', is_you: true },
+] as unknown as Bid[]
+
+const card = {
+  scientific_name: null, taxonomy_status: 'VERIFIED_TAXONOMY', taste: 'Savory and mild', texture: null,
+  processing_methods: [], similar_or_substitute_species: [], potential_buyer_segments: [], commercial_uses: [],
+  physical_characteristics: null, limitations: [], sources: [],
+} as unknown as KnowledgeCard
+
+describe('components shared by buyers and operators', () => {
+  it('bid history is English by default and Indonesian on request', () => {
+    const { container, rerender } = render(<BidHistory bids={bids} />)
+    expect(text(container)).toContain('Rp 69,000/kgHighestYou')
+    expect(text(container)).toContain('Bidder 1')
+    rerender(<BidHistory bids={bids} lang="id" />)
+    expect(text(container)).toContain('Rp69.000/kgTertinggiAnda')
+    expect(text(container)).toContain('Penawar 1')
+    expect(text(container)).toContain('19 Des, 12.51')
+  })
+
+  it('countdown follows the language', () => {
+    const now = Date.parse('2026-12-19T00:00:00Z')
+    const { container, rerender } = render(<Countdown endsAt="2026-12-19T03:12:00Z" now={now} />)
+    expect(text(container)).toBe('3h 12m')
+    rerender(<Countdown endsAt="2026-12-19T03:12:00Z" now={now} lang="id" />)
+    expect(text(container)).toBe('3 jam 12 menit')
+    rerender(<Countdown endsAt="2026-12-19T00:04:32Z" now={now} lang="id" />)
+    expect(text(container)).toBe('4 menit 32 detik')
+    rerender(<Countdown endsAt="2026-12-19T00:00:52Z" now={now} lang="id" />)
+    expect(text(container)).toBe('52 detik')
+  })
+
+  it('translates the card labels and leaves the generated content in English', () => {
+    render(<KnowledgeCardView card={card} label="nila" lang="id" />)
+    expect(screen.getByText('Rasa')).toBeTruthy()
+    expect(screen.getByText('Savory and mild').getAttribute('lang')).toBe('en')
+    expect(screen.getByText('19,4 g')).toBeTruthy()
+    cleanup()
+    render(<KnowledgeCardView card={card} label="nila" />)
+    expect(screen.getByText('Taste')).toBeTruthy()
+    expect(screen.getByText('19.4 g')).toBeTruthy()
+  })
+})

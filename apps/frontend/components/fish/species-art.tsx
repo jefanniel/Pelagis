@@ -1,5 +1,6 @@
 import Image from 'next/image'
-import { resolveSpecies, isSpeciesLabel } from '@/lib/species'
+import { resolveSpecies, isSpeciesLabel, speciesNameIn } from '@/lib/species'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 
 /**
  * The catch photograph for a lot.
@@ -22,6 +23,7 @@ export function SpeciesArt({
   sizes = '(max-width: 640px) 100vw, 33vw',
   priority = false,
   showName = true,
+  lang = 'en',
 }: {
   label: string
   className?: string
@@ -30,15 +32,18 @@ export function SpeciesArt({
   priority?: boolean
   /** Clear only where the name is already stated next to the image. */
   showName?: boolean
+  lang?: Lang
 }) {
   const species = resolveSpecies(label)
+  const name = speciesNameIn(lang, label)
+  const T = SHARED[lang].species
   const known = isSpeciesLabel(label)
 
   return (
     <div
       className={`overflow-hidden bg-abyss-900 ${className}`}
       role="img"
-      aria-label={known ? `Photo of ${species.commonName}` : `Illustration for ${species.commonName}`}
+      aria-label={known ? T.photoOf(name) : T.illustrationFor(name)}
     >
       {/* Containing block for the layers, kept off the root so the caller's
           position utility is free to win. */}
@@ -59,7 +64,7 @@ export function SpeciesArt({
           <>
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-abyss-950/90 to-transparent" />
             <p className="text-num-sm absolute bottom-3 left-3 text-abyss-50">
-              {species.commonName}
+              {name}
             </p>
           </>
         )}

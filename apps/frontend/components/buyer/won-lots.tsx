@@ -68,7 +68,8 @@ export function WonLots({ lots: initial }: { lots?: Lot[] }) {
           ))}
         </ul>
       )}
-      {qr && <QrSheet open onClose={() => setQr(null)} lot={qr} />}
+      {/* Indonesian on this English page too: the buyer prints it for customers. */}
+      {qr && <QrSheet open onClose={() => setQr(null)} lot={qr} lang="id" />}
     </section>
   )
 }

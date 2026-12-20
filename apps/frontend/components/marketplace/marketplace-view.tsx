@@ -11,6 +11,8 @@ import { FilterRail } from '@/components/marketplace/filter-rail'
 import { FilterSheet } from '@/components/marketplace/filter-sheet'
 import { listLots } from '@/lib/api/commerce'
 import { getRecommendations, matchedLotIds } from '@/lib/api/preferences'
+import { BUYER } from '@/lib/buyer/strings'
+import { marketName } from '@/lib/species'
 import {
   activeFilterCount,
   EMPTY_FILTERS,
@@ -22,6 +24,8 @@ import {
 import type { components } from '@/lib/api/schema'
 
 type Lot = components['schemas']['LotResponse']
+
+const T = BUYER.marketplace
 
 const POLL_MS = 15_000
 
@@ -225,21 +229,22 @@ export function MarketplaceView({
     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((lot, index) => (
         <Link key={lot.id} href={`/marketplace/${lot.id}`}>
-          <LotCard lot={lot} matched={matched.has(lot.id)} priority={index === 0} />
+          <LotCard lot={lot} matched={matched.has(lot.id)} priority={index === 0} lang="id" />
         </Link>
       ))}
     </div>
   )
 
   return (
-    <div className="pb-24 lg:pb-8">
+    <div lang="id" className="pb-24 lg:pb-8">
       {/* The heading spans both columns. Inside the grid column it would have
           pushed the cards down while the filter rail beside them started at
           the top of the page. */}
       <header>
-        <h1 className="text-h1 text-ink">All lots</h1>
+        <h1 className="text-h1 text-ink">{T.title}</h1>
         <p className="text-body-sm mt-1 max-w-[52ch] text-ink-muted">
-          Every auction lot that is still open.{buyerId ? ' Lots that fit your buying profile are marked “Matched for you”.' : ''}
+          {T.intro}
+          {buyerId ? ` ${T.introMatched}` : ''}
         </p>
       </header>
 
@@ -247,8 +252,9 @@ export function MarketplaceView({
         <FilterRail filters={filters} onChange={apply} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
-            <label className="relative min-w-0 flex-1">
-              <span className="sr-only">Search fish</span>
+            {/* Its own row on a phone: beside the buttons it shrank to the icon. */}
+            <label className="relative min-w-full flex-1 sm:min-w-0">
+              <span className="sr-only">{T.searchLabel}</span>
               <MagnifyingGlass
                 size={18}
                 className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
@@ -258,7 +264,7 @@ export function MarketplaceView({
                 type="search"
                 value={typed}
                 onChange={(event) => setTyped(event.target.value)}
-                placeholder="Search by fish name, taste, texture or use"
+                placeholder={T.searchPlaceholder}
                 className="text-body min-h-11 w-full rounded-full border border-line-input bg-transparent pr-4 pl-10 text-ink"
               />
             </label>
@@ -272,7 +278,7 @@ export function MarketplaceView({
                 }`}
               >
                 <Star size={14} weight="fill" className="text-accent" aria-hidden />
-                Matched for you
+                {T.matchedOnly}
               </button>
             )}
             {fresh > 0 && (
@@ -281,7 +287,7 @@ export function MarketplaceView({
                 onClick={poll.dismiss}
                 className="text-body-sm min-h-11 shrink-0 rounded-full border border-line px-3 text-ink"
               >
-                {fresh} new {fresh === 1 ? 'lot' : 'lots'}
+                {T.fresh(fresh)}
               </button>
             )}
             <div className="shrink-0 lg:hidden">
@@ -292,7 +298,7 @@ export function MarketplaceView({
                 icon={<Funnel size={16} />}
                 onClick={() => setSheetOpen(true)}
               >
-                Price{count ? ` ${count}` : ''}
+                {T.price(count)}
               </Button>
             </div>
           </div>
@@ -300,10 +306,10 @@ export function MarketplaceView({
           {inventoryEmpty && current.length === 0 ? (
             <EmptyState
               icon={Fish}
-              message="No open lots yet."
+              message={T.noLots}
               action={
                 <Button type="button" onClick={() => router.refresh()}>
-                  Reload
+                  {T.reload}
                 </Button>
               }
             />
@@ -312,16 +318,16 @@ export function MarketplaceView({
               icon={Star}
               message={
                 buyerId
-                  ? 'No open lots match your buying profile right now.'
-                  : 'Sign in as a buyer and save a buying profile to see lots matched for you.'
+                  ? T.noMatches
+                  : T.matchesNeedProfile
               }
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link href={buyerId ? '/preferences' : '/account?next=%2Fpreferences'}>
-                    <Button type="button">{buyerId ? 'Edit buying profile' : 'Sign in'}</Button>
+                    <Button type="button">{buyerId ? T.editProfile : T.signIn}</Button>
                   </Link>
                   <Button type="button" variant="secondary" onClick={() => apply({ ...filters, matchedOnly: false })}>
-                    Show all lots
+                    {T.showAll}
                   </Button>
                 </div>
               }
@@ -329,7 +335,7 @@ export function MarketplaceView({
           ) : visible.length === 0 ? (
             <EmptyState
               icon={searching ? MagnifyingGlass : Funnel}
-              message={searching ? `No lots for "${filters.query}".` : 'No lots in this price range.'}
+              message={searching ? T.noResults(filters.query) : T.noPriceResults}
               action={
                 <Button
                   type="button"
@@ -339,7 +345,7 @@ export function MarketplaceView({
                     apply(EMPTY_FILTERS)
                   }}
                 >
-                  Clear search and filters
+                  {T.clear}
                 </Button>
               }
             />
@@ -351,11 +357,11 @@ export function MarketplaceView({
             <section className="mt-10" aria-labelledby="similar-heading">
               <h2 id="similar-heading" className="text-h3 flex items-center gap-2 text-ink">
                 <Sparkle size={18} weight="fill" className="text-accent" aria-hidden />
-                Similar fish on sale
+                {T.similarTitle}
               </h2>
               <p className="text-body-sm mt-1 max-w-[60ch] text-ink-muted">
-                Besides {similarTo.join(', ')}, these fish are on sale too. The similarity comes from the
-                knowledge {similarTo.length > 1 ? 'cards of those fish' : 'card of that fish'}.
+                {/* The API names fish as their English cards do. */}
+                {T.similarIntro(similarTo.map(marketName).join(', '))}
               </p>
               {grid(similar)}
             </section>

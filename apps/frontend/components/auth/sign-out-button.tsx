@@ -6,6 +6,7 @@ import { SignOut } from '@phosphor-icons/react/dist/ssr'
 import { Button } from '@/components/common/button'
 import { disablePush } from '@/lib/agent/push'
 import { logout } from '@/lib/api/auth'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 
 /**
  * Signs out and lands on the sign-in screen.
@@ -17,12 +18,15 @@ import { logout } from '@/lib/api/auth'
 export function SignOutButton({
   compact = false,
   block = false,
+  lang = 'en',
 }: {
   /** Icon only, for the header bar. */
   compact?: boolean
   block?: boolean
+  lang?: Lang
 }) {
   const router = useRouter()
+  const T = SHARED[lang].shell
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -37,7 +41,7 @@ export function SignOutButton({
       // Every server-rendered page read the old session; drop them.
       router.refresh()
     } catch {
-      setError('Could not sign out. Check your connection and try again.')
+      setError(T.signOutFailed)
     } finally {
       setBusy(false)
     }
@@ -52,8 +56,8 @@ export function SignOutButton({
           type="button"
           onClick={() => void signOut()}
           disabled={busy}
-          aria-label="Sign out"
-          title={error || 'Sign out'}
+          aria-label={T.signOut}
+          title={error || T.signOut}
           className={[
             'flex min-h-11 min-w-11 items-center justify-center rounded-full',
             'hover:bg-bg-sunken disabled:opacity-45',
@@ -79,7 +83,7 @@ export function SignOutButton({
         icon={<SignOut size={16} aria-hidden />}
         onClick={() => void signOut()}
       >
-        Sign out
+        {T.signOut}
       </Button>
       {error && (
         <p className="text-body-sm text-state-error" role="alert">
