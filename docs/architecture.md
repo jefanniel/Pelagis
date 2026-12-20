@@ -124,7 +124,7 @@ The agent **only proposes**. Every bid is placed by the approval endpoint after 
 
 ## 5. Running locally
 
-The README's [Quick start](../README.md#quick-start) is the tested path. Short version:
+The README's [Getting started](../README.md#getting-started) is the tested path. Short version:
 
 ```bash
 python -m venv .venv
@@ -134,10 +134,10 @@ docker compose up -d db
 "$PY" -m alembic upgrade head
 "$PY" -m scripts.make_synthetic_taxonomy
 "$PY" -m scripts.seed_taxonomy
-"$PY" -m scripts.seed_demo_lots --reset
-"$PY" -m uvicorn apps.main_api.main:app --port 8000          # API
+"$PY" -m uvicorn apps.main_api.main:app --port 8000          # API; creates the landing points
+"$PY" -m scripts.demo_data init                               # in a second terminal, with PELAGIS_DEMO_DATA=1 in .env
 "$PY" -m uvicorn apps.cv_service.main:app --port 8001        # CV service (needs torch)
-cd apps/frontend && pnpm install && pnpm dev --port 3111      # frontend
+cd apps/frontend && pnpm install && pnpm dev --port 3000      # frontend
 ```
 
 Or start everything with `bash scripts/run_local.sh` (needs the CV stack and Docker).
