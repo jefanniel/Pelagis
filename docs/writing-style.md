@@ -33,7 +33,7 @@ The reader is a warung owner, a caterer or a small fish processor, reading on a 
 
 ### Terms
 
-Use these words and nothing else for the same idea. They match `apps/frontend/lib/agent/strings.ts`, `lib/buyer/strings.ts` and `lib/strings/shared.ts`.
+Use these words and nothing else for the same idea. They match `apps/frontend/lib/agent/strings.ts`, `lib/buyer/strings.ts`, `lib/account/strings.ts`, `lib/marketing/strings.ts` and `lib/strings/shared.ts`.
 
 | Idea | Indonesian |
 | --- | --- |
@@ -42,6 +42,7 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | approve | Setujui |
 | skip a proposal | Lewati |
 | approve all | Setujui semua |
+| agent | agen |
 | agent trace | Jejak Agen |
 | landed at | Didaratkan |
 | published at | Dipublikasikan |
@@ -61,6 +62,8 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | auction ended | Lelang selesai |
 | buyer (in the app) | pembeli |
 | sign in / sign out | Masuk / Keluar |
+| username / password | Username / Kata sandi |
+| operator app | Aplikasi petugas |
 
 If a new term is needed, add it to this table in the same change.
 

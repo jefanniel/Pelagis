@@ -94,6 +94,27 @@ const EN = {
     close: 'Close',
     roles: { operator: 'Operator', buyer: 'Buyer' } as Record<string, string>,
   },
+  account: {
+    title: 'Account',
+    name: 'Name',
+    role: 'Role',
+    username: 'Username',
+    roles: { operator: 'Landing-site operator', buyer: 'Business buyer' } as Record<string, string>,
+  },
+  prediction: {
+    high: 'High',
+    medium: 'Medium',
+    low: 'Needs checking',
+    choose: 'Choose the species',
+    notListed: 'Species not listed',
+    confirm: 'Confirm',
+    chooseAll: 'Choose from all species',
+  },
+  notFound: {
+    title: 'Page not found',
+    body: 'This page does not exist, or the lot is no longer available. Go back to your lots.',
+    action: 'Open my lots',
+  },
 }
 
 export type SharedStrings = typeof EN
@@ -181,6 +202,27 @@ const ID: SharedStrings = {
     toLight: 'Ganti ke tema terang',
     close: 'Tutup',
     roles: { operator: 'Operator', buyer: 'Pembeli' },
+  },
+  account: {
+    title: 'Akun',
+    name: 'Nama',
+    role: 'Peran',
+    username: 'Username',
+    roles: { operator: 'Petugas pelelangan', buyer: 'Pembeli untuk usaha' },
+  },
+  prediction: {
+    high: 'Tinggi',
+    medium: 'Sedang',
+    low: 'Perlu dicek',
+    choose: 'Pilih jenis ikan',
+    notListed: 'Jenis ikan tidak ada di daftar',
+    confirm: 'Pastikan jenis ikan',
+    chooseAll: 'Pilih dari semua jenis ikan',
+  },
+  notFound: {
+    title: 'Halaman tidak ditemukan',
+    body: 'Alamat ini salah, atau lotnya sudah tidak ada. Pilih lot lain di Marketplace.',
+    action: 'Buka Marketplace',
   },
 }
 

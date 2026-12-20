@@ -1,4 +1,5 @@
 import { Logo } from '@/components/common/logo'
+import { LANDING } from '@/lib/marketing/strings'
 
 export function HeroStatic() {
   return (
@@ -9,7 +10,7 @@ export function HeroStatic() {
       className="mx-auto flex min-h-[calc(100dvh-60px)] w-full max-w-[1200px] flex-col justify-end gap-4 px-4 pt-16 pb-8 lg:min-h-[calc(100dvh-68px)] lg:px-8"
     >
       <h1 className="hero-rise text-display-2 max-w-[16ch] lg:max-w-[22ch]">
-        Discover the value beneath the ocean
+        {LANDING.hero.title}
       </h1>
       {/* The same lockup the nav carries, one step larger: the headline names
           the promise, the lockup says whose it is, then the description. */}
@@ -21,15 +22,15 @@ export function HeroStatic() {
         className="hero-rise text-body max-w-[36ch]"
         style={{ '--rise-delay': '0.16s' } as React.CSSProperties}
       >
-        Pelagis identifies each catch, explains its commercial value, and matches it to buyers who can use it.
+        {LANDING.hero.body}
       </p>
       <div
         className="hero-rise flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4"
         style={{ '--rise-delay': '0.24s' } as React.CSSProperties}
       >
-        <ButtonLink href="#access">Request access</ButtonLink>
+        <ButtonLink href="/account">{LANDING.signInOrRegister}</ButtonLink>
         <ButtonLink href="#flow" secondary>
-          See the flow
+          {LANDING.hero.seeFlow}
         </ButtonLink>
       </div>
     </section>

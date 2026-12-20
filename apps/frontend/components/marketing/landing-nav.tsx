@@ -4,17 +4,20 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { List, X } from '@phosphor-icons/react/dist/ssr'
 import { Logo } from '@/components/common/logo'
+import { LANDING } from '@/lib/marketing/strings'
+
+const T = LANDING.nav
 
 const LINKS = [
-  { href: '#platform', label: 'Platform' },
-  { href: '#buyers', label: 'Buyers' },
-  { href: '#operators', label: 'Operators' },
-  { href: '#knowledge', label: 'Knowledge' },
+  { href: '#agent', label: T.agent },
+  { href: '#buyers', label: T.buyers },
+  { href: '#operators', label: T.operators },
+  { href: '#knowledge', label: T.cards },
 ]
 
 const PRODUCT = [
-  { href: '/marketplace', label: 'Marketplace' },
-  { href: '/operator', label: 'Operator app' },
+  { href: '/marketplace', label: T.marketplace },
+  { href: '/operator', label: T.operatorApp },
 ]
 
 export function LandingNav() {
@@ -35,13 +38,15 @@ export function LandingNav() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-40 bg-abyss-950/92 lg:backdrop-blur-xl">
+    // No blur while the menu button is in use: a backdrop filter would hold the
+    // fixed menu panel inside the header.
+    <header className="sticky top-0 z-40 bg-abyss-950/92 xl:backdrop-blur-xl">
       <div className="mx-auto flex h-[60px] w-full max-w-[1200px] items-center gap-3 px-4 lg:h-[68px] lg:px-8">
         <Link href="/" className="flex min-h-11 items-center text-[1.0625rem]">
           <Logo />
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="ml-auto hidden items-center gap-1 whitespace-nowrap xl:flex" aria-label={T.label}>
           {LINKS.map((link) => (
             <a key={link.href} className="flex min-h-11 items-center px-3" href={link.href}>
               {link.label}
@@ -58,15 +63,16 @@ export function LandingNav() {
         {/* The CTA never hides behind the menu: it is the one action the page asks for. */}
         <Link
           href="/account"
-          className="text-body-sm ml-auto inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 font-medium text-accent-ink lg:ml-6"
+          className="text-body-sm ml-auto inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 font-medium whitespace-nowrap text-accent-ink xl:ml-6"
         >
-          Request access
+          <span className="sm:hidden">{T.signIn}</span>
+          <span className="hidden sm:inline">{LANDING.signInOrRegister}</span>
         </Link>
 
         <button
           type="button"
-          className="grid size-11 place-items-center lg:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="grid size-11 place-items-center xl:hidden"
+          aria-label={open ? T.closeMenu : T.openMenu}
           aria-expanded={open}
           aria-controls="landing-menu"
           onClick={() => setOpen((value) => !value)}
@@ -76,13 +82,13 @@ export function LandingNav() {
       </div>
 
       {/* Without this the trigger was decorative and phones had no navigation
-          at all: the link row is hidden below lg. */}
+          at all: the link row is hidden below xl. */}
       {open && (
         <div
           id="landing-menu"
-          className="fixed inset-x-0 top-[60px] bottom-0 overflow-y-auto bg-abyss-950 px-4 pb-10 lg:hidden"
+          className="fixed inset-x-0 top-[60px] bottom-0 overflow-y-auto bg-abyss-950 px-4 pb-10 lg:top-[68px] xl:hidden"
         >
-          <nav aria-label="Primary, phone" className="flex flex-col">
+          <nav aria-label={T.labelPhone} className="flex flex-col">
             {LINKS.map((link) => (
               <a
                 key={link.href}

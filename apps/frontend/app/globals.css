@@ -323,13 +323,13 @@ html {
 }
 
 .marquee-track {
-  animation: marquee-track 48s linear infinite;
+  animation: marquee-track 54s linear infinite;
 }
 
 /* No auto-advance when motion is not wanted. The global backstop below would
    otherwise collapse the animation to its end state, which parks the track on
-   the duplicated half. Falling back to a real scroll container keeps all eight
-   steps reachable instead of stranding the reader on a frozen strip. */
+   the duplicated half. Falling back to a real scroll container keeps every
+   step reachable instead of stranding the reader on a frozen strip. */
 @media (prefers-reduced-motion: reduce) {
   .marquee {
     overflow-x: auto;
