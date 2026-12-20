@@ -75,6 +75,21 @@ export function LandingPage() {
       <main>
         <HeroDescent />
 
+        <section data-block="agent" id="agent" className={SECTION}>
+          <div className={SHELL}>
+            <h2 className="reveal text-h1 max-w-[24ch]">{LANDING.agent.title}</h2>
+            <ol className="reveal-stagger mt-10 grid gap-4 md:grid-cols-3">
+              {LANDING.agent.steps.map((step) => (
+                <li key={step.verb} className="rounded-2xl border border-abyss-800 p-5">
+                  <h3 className="text-h3">{step.verb}</h3>
+                  <p className="text-body mt-2 text-abyss-200">{step.line}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="reveal text-h3 mt-8">{LANDING.agent.limit}</p>
+          </div>
+        </section>
+
         <section
           data-block="gap"
           id="platform"

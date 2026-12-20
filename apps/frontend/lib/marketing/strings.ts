@@ -3,6 +3,17 @@
  * docs/writing-style.md: no promotional words, and only figures the app can
  * back up.
  */
+const HAND_OVER = {
+  verb: 'Titipkan',
+  line: 'Pembeli menulis kebutuhan dengan bahasa biasa, misalnya 50 kg tenggiri, maksimal 4,5 juta. Pelagis mengubahnya jadi mandat yang bisa diedit.',
+}
+const SEARCH = {
+  verb: 'Agen mencari',
+  line: 'Agen memantau lot, menghitung harga, dan mengusulkan bid beserta alasannya.',
+}
+const APPROVE = { verb: 'Setujui', line: 'Bid baru terpasang setelah pembeli menyetujuinya.' }
+const NEVER_BIDS = 'Agen tidak bisa memasang bid sendiri.'
+
 export const LANDING = {
   description: 'Pelagis mengenali jenis ikan hasil tangkapan dan mempertemukannya dengan pembeli lewat lelang, dibantu agen yang mengusulkan bid.',
 
@@ -29,8 +40,15 @@ export const LANDING = {
 
   hero: {
     title: 'Temukan nilai di balik hasil laut',
-    body: 'Pelagis mengenali jenis ikan, menjelaskan kegunaannya, dan mencarikan pembeli yang membutuhkannya, dengan agen yang mengusulkan bid untuk pembeli.',
+    body: 'Pelagis mengenali jenis ikan, menjelaskan kegunaannya, dan mencarikan pembeli yang membutuhkannya. Agen mengusulkan bid, pembeli yang memutuskan.',
     seeFlow: 'Lihat alurnya',
+  },
+
+  agent: {
+    title: 'Agen yang bekerja, pembeli yang memutuskan.',
+    steps: [HAND_OVER, SEARCH, APPROVE],
+    // Below the cards, so the last card does not repeat it.
+    limit: NEVER_BIDS,
   },
 
   gap: {
@@ -52,15 +70,9 @@ export const LANDING = {
       { verb: 'Pastikan', line: 'Petugas memastikan atau memperbaiki tebakan itu. Tanpa langkah ini, lot tidak terbit.' },
       { verb: 'Jelaskan', line: 'Kartu ikan disusun dari sumber yang tercantum di kartunya.' },
       { verb: 'Terbitkan', line: 'Jumlah, ukuran, harga awal, dan tempat pendaratan menjadi lot yang dilelang.' },
-      {
-        verb: 'Titipkan',
-        line: 'Pembeli menulis kebutuhan dengan bahasa biasa, misalnya 50 kg tenggiri, maksimal 4,5 juta. Pelagis mengubahnya jadi mandat yang bisa diedit.',
-      },
-      { verb: 'Agen mencari', line: 'Agen memantau lot, menghitung harga, dan mengusulkan bid beserta alasannya.' },
-      {
-        verb: 'Setujui',
-        line: 'Bid baru terpasang setelah pembeli menyetujuinya. Agen tidak bisa memasang bid sendiri.',
-      },
+      HAND_OVER,
+      SEARCH,
+      { ...APPROVE, line: `${APPROVE.line} ${NEVER_BIDS}` },
       { verb: 'QR Pelagis', line: 'Pemenang mencetak kartu berisi informasi ikan untuk pelanggannya.' },
     ],
   },
