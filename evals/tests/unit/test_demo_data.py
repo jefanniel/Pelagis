@@ -2,10 +2,12 @@
 only when PELAGIS_DEMO_DATA is on, and a demo deployment can be reset to its
 seed state on a schedule or from the demo panel."""
 
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -102,31 +104,70 @@ def test_init_seeds_lots_only_with_demo_data_on_and_an_empty_marketplace(monkeyp
     assert demo.init(SimpleNamespace(demo_data=True)) == "kept" and seeded == ["accounts"]
 
 
-def test_the_schedule_resets_every_interval_and_survives_a_failure(monkeypatch):
+class _Clock:
+    """Time that only moves when the schedule waits; stops it at `until`."""
+
+    def __init__(self, start: str, until: str):
+        self.now = datetime.fromisoformat(start)
+        self.until = datetime.fromisoformat(until)
+
+    def wait(self, seconds):
+        self.now += timedelta(seconds=seconds)
+        return self.now >= self.until
+
+
+def _run_schedule(monkeypatch, settings, clock, outcomes=None):
     import scripts.demo_data as demo
 
-    runs, waits = [], []
-    outcomes = iter([RuntimeError("database restarting"), {"lots": 12}])
+    runs, results = [], iter(outcomes or [])
 
-    def reset(settings):
-        outcome = next(outcomes)
-        runs.append(outcome)
+    def reset(_settings):
+        runs.append(clock.now.astimezone(timezone(timedelta(hours=7))).isoformat(timespec="minutes"))
+        outcome = next(results, {"lots": 12})
         if isinstance(outcome, Exception):
             raise outcome
         return outcome
 
     monkeypatch.setattr(demo, "reset", reset)
-    stop = SimpleNamespace(calls=0)
+    demo.schedule(settings, wait=clock.wait, now=lambda: clock.now)
+    return runs
 
-    def wait(seconds):
-        waits.append(seconds)
-        stop.calls += 1
-        return stop.calls > 2  # True ends the loop
 
-    demo.schedule(SimpleNamespace(demo_data=True, demo_reset_hours=6), wait=wait)
-    assert waits == [6 * 3600] * 3 and len(runs) == 2
+def test_the_schedule_resets_once_a_day_at_three_in_jakarta(monkeypatch):
+    # Starts at 14:00 WIB: a redeploy in the afternoon must not wipe the demo.
+    clock = _Clock("2026-12-20T07:00:00+00:00", until="2026-12-22T07:00:00+00:00")
+    assert _run_schedule(monkeypatch, _settings(demo_data=True), clock) == [
+        "2026-12-21T03:00+07:00", "2026-12-22T03:00+07:00"]
 
-    runs.clear()
-    waits.clear()
-    demo.schedule(SimpleNamespace(demo_data=False, demo_reset_hours=6), wait=lambda s: waits.append(s) or True)
-    assert waits == [] and runs == []  # off: returns at once, so the service exits
+
+def test_the_reset_time_and_zone_are_configurable(monkeypatch):
+    settings = _settings(demo_data=True, demo_reset_at="04:30", demo_reset_timezone="Asia/Makassar")
+    clock = _Clock("2026-12-20T07:00:00+00:00", until="2026-12-21T07:00:00+00:00")
+    assert _run_schedule(monkeypatch, settings, clock) == ["2026-12-21T03:30+07:00"]
+
+
+@pytest.mark.parametrize("bad", [{"demo_reset_at": "25:00"}, {"demo_reset_at": "3"},
+                                 {"demo_reset_timezone": "Asia/Nowhere"}])
+def test_a_wrong_reset_time_or_zone_is_refused_at_startup(bad):
+    with pytest.raises(ValidationError):
+        _settings(**bad)
+
+
+def test_a_failed_reset_is_tried_again_the_same_night(monkeypatch):
+    clock = _Clock("2026-12-20T19:00:00+00:00", until="2026-12-21T19:00:00+00:00")
+    runs = _run_schedule(monkeypatch, _settings(demo_data=True), clock, [RuntimeError("database restarting")])
+    assert runs == ["2026-12-21T03:00+07:00", "2026-12-21T03:10+07:00"]
+
+
+def test_a_wait_that_ends_early_does_not_reset_twice(monkeypatch):
+    clock = _Clock("2026-12-20T19:00:00+00:00", until="2026-12-21T19:00:00+00:00")
+    full, early = clock.wait, iter([True])
+    clock.wait = lambda s: full(s - 5 if next(early, False) else s)
+    assert _run_schedule(monkeypatch, _settings(demo_data=True), clock) == ["2026-12-21T03:00+07:00"]
+
+
+def test_with_demo_data_off_the_schedule_idles_and_never_resets(monkeypatch):
+    # It must not exit: the service restarts unless stopped, to survive a reboot.
+    waits = []
+    clock = SimpleNamespace(now=datetime.now(timezone.utc), wait=lambda s: waits.append(s) or True)
+    assert _run_schedule(monkeypatch, _settings(demo_data=False), clock) == [] and waits == [None]
