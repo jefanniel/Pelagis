@@ -20,10 +20,10 @@ export const ACCOUNT = {
   passwordHelp: (min: number) => `Minimal ${min} karakter.`,
   showPassword: 'Tampilkan kata sandi',
 
-  roleTitle: 'Saya adalah',
+  roleTitle: 'Daftar sebagai',
   roles: {
     operator: {
-      label: 'Nelayan atau petugas pelelangan',
+      label: 'Petugas pelelangan',
       blurb: 'Memotret hasil tangkapan, memastikan jenis ikannya, dan membuka lelang.',
     },
     buyer: {

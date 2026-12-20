@@ -98,7 +98,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section data-block="flow" className={SECTION}>
+        <section data-block="flow" id="flow" className={SECTION}>
           <p className={`reveal text-eyebrow text-ink-faint ${SHELL}`}>{LANDING.flow.eyebrow}</p>
           <h2 className={`reveal text-h1 mt-2 max-w-[20ch] ${SHELL}`}>{LANDING.flow.title}</h2>
           {/* Full bleed on purpose: the strip runs edge to edge past the shell. */}
@@ -113,6 +113,7 @@ export function LandingPage() {
             <div className="reveal lg:order-2 lg:col-span-5">
               <h2 className="text-h1">{LANDING.identify.title}</h2>
               <p className="text-body mt-3 max-w-[34ch] text-abyss-200">{LANDING.identify.body}</p>
+              <p className="text-body mt-3 max-w-[34ch] text-abyss-200">{LANDING.identify.agent}</p>
             </div>
             <div className="reveal mt-8 lg:order-1 lg:col-span-6 lg:mt-0">
               <IdentificationDemo result={DEMO_ID} />
@@ -124,6 +125,7 @@ export function LandingPage() {
           <div className={SHELL}>
             <p className="reveal text-eyebrow text-ink-faint">{LANDING.match.eyebrow}</p>
             <h2 className="reveal text-h1 mt-2">{LANDING.match.title}</h2>
+            <p className="reveal text-body mt-3 max-w-[48ch] text-abyss-200">{LANDING.match.body}</p>
             <div className="reveal-stagger mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
               <LotCard lot={DEMO_LOT} matched now={DEMO_NOW} lang="id" />
               <MatchReasons reasons={DEMO_REASONS} lang="id" />

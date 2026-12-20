@@ -4,7 +4,7 @@
  * back up.
  */
 export const LANDING = {
-  description: 'Pelagis mengenali jenis ikan hasil tangkapan dan mempertemukannya dengan pembeli lewat lelang.',
+  description: 'Pelagis mengenali jenis ikan hasil tangkapan dan mempertemukannya dengan pembeli lewat lelang, dibantu agen yang mengusulkan bid.',
 
   nav: {
     label: 'Menu utama',
@@ -13,6 +13,7 @@ export const LANDING = {
     closeMenu: 'Tutup menu',
     gap: 'Masalahnya',
     flow: 'Alurnya',
+    agent: 'Agen',
     buyers: 'Pembeli',
     operators: 'Petugas pelelangan',
     identification: 'Pengenalan ikan',
@@ -28,7 +29,7 @@ export const LANDING = {
 
   hero: {
     title: 'Temukan nilai di balik hasil laut',
-    body: 'Pelagis mengenali jenis ikan, menjelaskan kegunaannya, dan mencarikan pembeli yang membutuhkannya.',
+    body: 'Pelagis mengenali jenis ikan, menjelaskan kegunaannya, dan mencarikan pembeli yang membutuhkannya, dengan agen yang mengusulkan bid untuk pembeli.',
     seeFlow: 'Lihat alurnya',
   },
 
@@ -44,15 +45,22 @@ export const LANDING = {
   flow: {
     label: 'Cara kerja Pelagis',
     eyebrow: 'ALURNYA',
-    title: 'Delapan langkah dari kapal ke pembeli.',
+    title: 'Sembilan langkah dari kapal ke pembeli.',
     steps: [
       { verb: 'Tangkap', line: 'Kapal mendarat. Hasil tangkapan dikelompokkan menurut jenis dan ukuran.' },
       { verb: 'Kenali', line: 'Dari satu foto, model menebak jenis ikan dan menunjukkan tingkat keyakinannya.' },
       { verb: 'Pastikan', line: 'Petugas memastikan atau memperbaiki tebakan itu. Tanpa langkah ini, lot tidak terbit.' },
       { verb: 'Jelaskan', line: 'Kartu ikan disusun dari sumber yang tercantum di kartunya.' },
       { verb: 'Terbitkan', line: 'Jumlah, ukuran, harga awal, dan tempat pendaratan menjadi lot yang dilelang.' },
-      { verb: 'Cocokkan', line: 'Pembeli melihat lot yang cocok dengan kebutuhan, harga, dan jaraknya.' },
-      { verb: 'Pasang bid', line: 'Pembeli memasang bid per kilogram sampai lelang selesai.' },
+      {
+        verb: 'Titipkan',
+        line: 'Pembeli menulis kebutuhan dengan bahasa biasa, misalnya 50 kg tenggiri, maksimal 4,5 juta. Pelagis mengubahnya jadi mandat yang bisa diedit.',
+      },
+      { verb: 'Agen mencari', line: 'Agen memantau lot, menghitung harga, dan mengusulkan bid beserta alasannya.' },
+      {
+        verb: 'Setujui',
+        line: 'Bid baru terpasang setelah pembeli menyetujuinya. Agen tidak bisa memasang bid sendiri.',
+      },
       { verb: 'QR Pelagis', line: 'Pemenang mencetak kartu berisi informasi ikan untuk pelanggannya.' },
     ],
   },
@@ -60,12 +68,14 @@ export const LANDING = {
   identify: {
     title: 'Model mengusulkan. Orang yang memutuskan.',
     body: 'Lot baru terbit setelah petugas memastikan jenis ikannya di tempat pendaratan.',
+    agent: 'Agen mengusulkan bid. Pembeli yang menyetujui.',
     confirmed: (name: string) => `Dipastikan sebagai ${name}.`,
   },
 
   match: {
     eyebrow: 'KENAPA COCOK',
     title: 'Kebutuhan Anda, lot yang tersedia, lalu alasannya.',
+    body: 'Pembeli menawar harga per kg untuk satu lot utuh sampai lelang selesai.',
   },
 
   knowledge: {
