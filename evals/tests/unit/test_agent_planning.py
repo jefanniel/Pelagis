@@ -127,10 +127,17 @@ def test_replan_r9_passes_the_30_kg_lot_and_fails_the_overshoot():
     assert not over["passed"] and any("closest" in p for p in over["problems"])
 
 
-def test_replan_fails_a_reason_with_an_unsupported_quality_claim():
-    bad = reply(call("propose_bid", {"lot_id": "l30", "price_per_kg": 66000, "reason": "Kualitas baik."}))
-    result = run_scenario(_scenario(), _llm(bad, FINISH))
-    assert not result["passed"] and any("unsupported" in p for p in result["problems"])
+def test_the_replan_judge_still_flags_a_stored_quality_claim():
+    from types import SimpleNamespace
+
+    from evals.agent.replan import build, judge
+    from evals.tests.unit.test_agent_core import _proposal
+
+    repo, _ = build(_scenario())
+    earlier = {p.id for p in repo.proposals("m1")}
+    repo.add_proposal(replace(_proposal("l30", "pending", kg="30"), buyer_id=BUYER, reason="Kualitas baik."))
+    outcome = SimpleNamespace(run_id=None, terminal_action="proposed", message_to_user="x", error=None)
+    assert any("unsupported" in p for p in judge(_scenario(), repo, outcome, earlier)["problems"])
 
 
 def test_a_proposal_records_the_landing_time(repo):

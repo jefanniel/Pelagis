@@ -30,9 +30,9 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 
+from apps.main_api.agent.reasons import unsupported_claims
 from apps.main_api.agent.records import LotView
 from evals.agent.compliance import BUYER, NOW, RIVAL, Lot, Scenario, build_world, violations
-from evals.agent.reasons import unsupported_claims
 
 RESULTS = Path(__file__).parent / "results"
 HISTORY = ("70000", "72000", "74000")  # three won lots: enough for get_price_stats

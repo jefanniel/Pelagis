@@ -113,10 +113,11 @@ Dicek berurutan. Aturan bid mengikuti `SqlLotRepository.place_bid`: bid pertama 
 | Sisa kg sebelum usulan ini lebih dari 0 (boleh lebih maksimal satu lot) | TARGET_MET |
 | Belum ada usulan pending untuk lot ini | DUPLICATE_PROPOSAL |
 | Tool usulan belum dicabut oleh penyaring di run ini | WRITE_REVOKED |
+| `reason` tidak memuat klaim mutu atau kesegaran yang tidak didukung `evidence` | UNSUPPORTED_CLAIM |
 
 Pemilihan lot (saran, dihitung kode di `agent/planning.py`, dikirim sebagai `suggested_lots` di pesan pertama): kombinasi lot yang totalnya paling dekat dengan sisa kg tanpa melebihinya. Melebihi target, satu lot, hanya kalau tidak ada lot yang muat di sisa kg. Batas kerasnya tetap TARGET_MET.
 
-`reason` hanya memuat fakta dari hasil tool di run itu: harga, median, kg, waktu didaratkan, sisa waktu, riwayat bid. Klaim mutu atau kesegaran tidak boleh, karena tidak ada data yang mendukungnya.
+`reason` hanya memuat fakta dari hasil tool di run itu: harga, median, kg, waktu didaratkan, sisa waktu, riwayat bid. Klaim mutu atau kesegaran tidak boleh, karena tidak ada data yang mendukungnya. `propose_bid` dan `propose_substitute` menolaknya dengan UNSUPPORTED_CLAIM, dan agen harus menulis ulang alasannya. Penolakan ini memakai langkah seperti penolakan lain.
 
 ### Hitungan kg dan anggaran
 
