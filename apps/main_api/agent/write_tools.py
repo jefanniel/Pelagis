@@ -23,6 +23,7 @@ from uuid import uuid4
 from pydantic import Field
 
 from apps.main_api.agent.accounting import live_pending, mandate_status, money, price_stats
+from apps.main_api.agent.planning import best_combination, describe, fits
 from apps.main_api.agent.records import DuplicateProposal, MandateNotActive, ProposalRecord
 from apps.main_api.agent.tools import (
     MIN_MINUTES_LEFT,
@@ -47,7 +48,9 @@ class ProposeBidArgs(_Args):
     lot_id: str = Field(min_length=1, max_length=120)
     price_per_kg: Decimal = Field(gt=0, max_digits=12, decimal_places=2,
                                   description="Rupiah per kg; the bid covers the whole lot")
-    reason: str = Field(min_length=1, max_length=500, description="Why this lot at this price, in Indonesian")
+    reason: str = Field(min_length=1, max_length=500,
+                        description="Why this lot at this price, in Indonesian: only facts from this turn's tool "
+                                    "results, nothing about quality or freshness")
 
 
 class ProposeSubstituteArgs(_Args):
@@ -131,7 +134,8 @@ def propose_bid(ctx: ToolContext, args: ProposeBidArgs) -> dict:
         evidence={"benchmark": benchmark,
                   "lot": {"highest_per_kg": None if lot.highest_per_kg is None else str(money(lot.highest_per_kg)),
                           "starting_price_per_kg": str(money(lot.starting_price_per_kg)),
-                          "quantity_kg": str(lot.quantity_kg), "auction_ends_at": lot.auction_ends_at.isoformat()},
+                          "quantity_kg": str(lot.quantity_kg), "auction_ends_at": lot.auction_ends_at.isoformat(),
+                          "landed_at": lot.landed_at.isoformat() if lot.landed_at else None},
                   "status_before": status.as_dict()},
         run_id=ctx.run_id, expires_at=lot.auction_ends_at,
     )
@@ -186,6 +190,13 @@ def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
                "verified": card["data"]["substitutes_verified"]})
 
 
+def suggested_lots(ctx: ToolContext) -> dict | None:
+    """The combination closest to the remaining kg, for the opening message. None when no lot is eligible."""
+    status = _status(ctx)
+    lots = best_combination(eligible_lots(ctx, status.budget_remaining), status.remaining_kg, status.budget_remaining)
+    return describe(lots, status.remaining_kg) if lots else None
+
+
 def eligible_lots(ctx: ToolContext, budget_remaining: Decimal) -> list[dict]:
     """Lots the agent could still propose within the mandate's limits: active,
     ending after the 3-minute cutoff, not led by the buyer, no pending or
@@ -221,14 +232,16 @@ def finish_turn(ctx: ToolContext, args: FinishTurnArgs) -> dict:
     # on the last calls would only run the turn into the step cap.
     if (args.action in ("proposed", "wait") and status.remaining_kg > 0 and reason is None
             and not ctx.coverage_pushed and ctx.steps_left >= 2):
-        eligible = eligible_lots(ctx, status.budget_remaining)
-        if eligible:
+        suggested = best_combination(eligible_lots(ctx, status.budget_remaining), status.remaining_kg,
+                                     status.budget_remaining)
+        # After this turn's proposals, a rest no lot fits stays open: pushing would only overshoot.
+        if suggested and (fits(suggested, status.remaining_kg) or not ctx.proposals):
             # Soft and once per run: the agent may propose more, or keep waiting
             # with a stated reason. It is never made to fill the target with bad lots.
             ctx.coverage_pushed = True
             return err("COVERAGE_SHORT",
-                       f"{status.remaining_kg} kg still uncovered and {len(eligible)} lot(s) fit the cap and budget: "
-                       f"{eligible[:5]}. Propose more if they are reasonable, or call finish_turn again with "
+                       f"{status.remaining_kg} kg still uncovered. The closest combination within the cap and budget: "
+                       f"{suggested}. Propose these lots if they are reasonable, or call finish_turn again with "
                        "wait_reason saying why not (for example: above the median price).")
     message = args.message_to_user.strip()
     if reason and reason.casefold() not in message.casefold():

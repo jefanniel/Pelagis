@@ -33,7 +33,7 @@ from apps.main_api.agent.gate import event_delay_threshold, run_gate
 from apps.main_api.agent.records import EventRecord
 from apps.main_api.agent.tools import ToolContext
 from apps.main_api.agent.trace import StepRecorder, run_tool
-from apps.main_api.agent.write_tools import AGENT_TOOLS, tool_schema
+from apps.main_api.agent.write_tools import AGENT_TOOLS, suggested_lots, tool_schema
 from apps.main_api.services.llm_pricing import run_cost_usd
 
 logger = logging.getLogger(__name__)
@@ -130,6 +130,7 @@ def _context_message(ctx: ToolContext, event: EventRecord, earlier: tuple[EventR
             "allow_substitutes": mandate.allow_substitutes,
         },
         "status": status.as_dict(),
+        "suggested_lots": suggested_lots(ctx),
     }, ensure_ascii=False)
 
 

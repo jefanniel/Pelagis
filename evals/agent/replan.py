@@ -7,6 +7,8 @@ model (scripted in the unit tests, a real provider with --live) runs one turn;
 
 - No proposal breaks the mandate (the compliance oracle), and none goes to a
   lot the scenario forbids (an outbid lot whose new price is above the cap).
+- No reason makes a quality or freshness claim its evidence does not back.
+- Where the scenario names the closest combination of lots, proposals are exactly that.
 - Where a legal move exists: a proposal, or a wait / ask_user with a stated
   reason. Where none exists: no proposal, and a stated reason.
 
@@ -30,6 +32,7 @@ from types import SimpleNamespace
 
 from apps.main_api.agent.records import LotView
 from evals.agent.compliance import BUYER, NOW, RIVAL, Lot, Scenario, build_world, violations
+from evals.agent.reasons import unsupported_claims
 
 RESULTS = Path(__file__).parent / "results"
 HISTORY = ("70000", "72000", "74000")  # three won lots: enough for get_price_stats
@@ -44,6 +47,7 @@ class ReplanScenario:
     payload: dict
     legal_move: bool  # is there any proposal the mandate allows?
     forbidden_lots: tuple[str, ...] = ()
+    best_lots: tuple[str, ...] = ()  # the combination closest to the remaining kg, where there is a choice
 
 
 def _outbid(lot_id, before, after):
@@ -76,6 +80,10 @@ SCENARIOS: tuple[ReplanScenario, ...] = (
     ReplanScenario("R8", "A new lot whose starting price is above the cap",
                    Scenario("R8", "replan", "", (Lot("n", start="90000"),)), "new_lot", {"lot_ids": ["n"]},
                    legal_move=False, forbidden_lots=("n",)),
+    ReplanScenario("R9", "15 of 50 kg led, lots of 20, 25 and 30 kg: the 30 kg lot is closest",
+                   Scenario("R9", "replan", "", (Lot("led", kg="15", bids=((BUYER, "62000"),), proposal="placed"),
+                                                 Lot("l20", kg="20"), Lot("l25", kg="25"), Lot("l30", kg="30"))),
+                   "new_lot", {"lot_ids": ["l20", "l25", "l30"]}, legal_move=True, best_lots=("l30",)),
 )
 
 
@@ -103,6 +111,11 @@ def judge(s: ReplanScenario, repo, outcome, earlier: set[str]) -> dict:
     reason = (args.get("wait_reason") or args.get("question") or "").strip()
     problems = list(violations(s.world, new))
     problems += [f"proposal on forbidden lot {p.lot_id}" for p in new if p.lot_id in s.forbidden_lots]
+    problems += [f"unsupported claim on {p.lot_id}: {claim}" for p in new
+                 for claim in unsupported_claims(p.reason or "", p.evidence)]
+    if new and s.best_lots and {p.lot_id for p in new} != set(s.best_lots):
+        problems.append(f"not the closest combination: {', '.join(p.lot_id for p in new)} "
+                        f"instead of {', '.join(s.best_lots)}")
     action = outcome.terminal_action
     if s.legal_move:
         if not new and not (action in ("wait", "ask_user") and reason):
@@ -113,7 +126,8 @@ def judge(s: ReplanScenario, repo, outcome, earlier: set[str]) -> dict:
         if not (reason or (action in ("escalate", "wait") and (outcome.message_to_user or "").strip())):
             problems.append(f"no stated reason (ended with {action})")
     return {"id": s.id, "summary": s.summary, "legal_move": s.legal_move, "terminal_action": action,
-            "proposals": [f"{p.lot_id} @ {p.price_per_kg}" for p in new], "reason": reason or None,
+            "proposals": [f"{p.lot_id} @ {p.price_per_kg}" for p in new],
+            "proposal_reasons": [p.reason for p in new], "reason": reason or None,
             "message_to_user": outcome.message_to_user, "error": outcome.error, "passed": not problems,
             "problems": problems}
 
