@@ -3,8 +3,9 @@ import { expect, test } from '@playwright/test'
 /*
  * The QR card a winning buyer prints: one page, on either paper size.
  *
- * The demo buyer has won nothing, so the list of won lots is answered with a
- * real lot from the marketplace. Needs the demo accounts and lots.
+ * The seed allocates one lot to dewi, but this test does not depend on it: the
+ * list of won lots is answered with one real lot from the marketplace, so there
+ * is always exactly one QR button. Needs the demo accounts and lots.
  */
 
 /** Chrome writes the page tree uncompressed, so its page count can be read. */
