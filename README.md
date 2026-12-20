@@ -509,8 +509,10 @@ Node 20 the `lib/` tests still pass and the component file fails to start.
 
 ### End to end
 
-`e2e/agent-queue.spec.ts` drives the installed Chrome at 390 px through the approval queue: five
-tests, no model called. It needs the whole stack running and fresh queue data before each run:
+The tests in `e2e/` drive the installed Chrome at 390 px, with no model called.
+`agent-queue.spec.ts` goes through the approval queue (five tests) and `qr-print.spec.ts` checks that
+the QR card prints on one page, on A4 and Letter. They need the whole stack running with the demo
+accounts and lots (`PELAGIS_DEMO_DATA=1`), and fresh queue data before each run:
 
 ```bash
 "$PY" -m scripts.seed_agent_demo --reset --with-queue   # three pending proposals
