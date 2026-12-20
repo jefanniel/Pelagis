@@ -445,41 +445,45 @@ html {
   }
 }
 
-/* Printing the Pelagis card.
-   The card lives inside a modal <dialog>, so the whole app is in the print
-   tree. Hiding by visibility rather than display keeps the card's own layout
-   intact while everything around it stops painting, and the dialog has to be
-   unpinned from the top layer or the print lands one page of backdrop. */
+/* Printing the Pelagis card, on one page.
+   The card lives inside a modal <dialog> in the middle of the app. Everything
+   that is not the card leaves the layout, and the elements around it give up
+   their boxes: hidden content that still takes up space prints as blank pages.
+   Scoped to an open card, so printing any other page is left alone. */
 @media print {
-  body * {
-    visibility: hidden;
+  body:has(dialog[open] .qr-print-card) {
+    min-height: 0;
   }
 
-  .qr-print-card,
-  .qr-print-card * {
-    visibility: visible;
+  body:has(dialog[open] .qr-print-card)
+    :not(:has(.qr-print-card), .qr-print-card, .qr-print-card *) {
+    display: none !important;
   }
 
-  dialog[open] {
-    position: static;
+  body:has(dialog[open] .qr-print-card) :has(.qr-print-card):not(dialog) {
+    display: contents !important;
+  }
+
+  dialog[open]:has(.qr-print-card) {
+    position: absolute;
+    inset: 0 auto auto 0;
     display: block;
-    max-width: none;
-    background: transparent;
+    width: auto;
+    height: auto;
+    overflow: visible;
   }
 
-  dialog[open]::backdrop {
+  dialog[open]:has(.qr-print-card)::backdrop {
     display: none;
   }
 
-  .qr-print-card {
-    position: fixed;
-    top: 0;
-    left: 0;
+  dialog[open] .qr-print-card {
     /* A6 landscape. The ratio is the point of the card, so height follows
        width rather than stretching to the sheet. */
     width: 148mm;
     height: auto;
     box-shadow: none;
+    break-inside: avoid;
     /* Without this the photograph and the scrim drop out and the card prints
        as bare text. */
     print-color-adjust: exact;
