@@ -242,6 +242,7 @@ export const ID = {
       BUDGET_EXCEEDED: 'melewati anggaran',
       TARGET_MET: 'target sudah tercakup',
       DUPLICATE_PROPOSAL: 'sudah ada usulan untuk lot ini',
+      UNSUPPORTED_CLAIM: 'alasan memuat klaim tanpa data pendukung',
       ALREADY_LEADING: 'Anda sudah memimpin lot ini',
       LOT_NOT_ACTIVE: 'lot tidak aktif',
       LOT_NOT_FOUND: 'lot tidak ditemukan',

@@ -2,7 +2,7 @@
 
 import pytest
 
-from evals.agent.reasons import unsupported_claims
+from apps.main_api.agent.reasons import unsupported_claims
 
 pytestmark = pytest.mark.unit
 
@@ -43,6 +43,9 @@ PAST_REASONS = (
     "Lot premium dengan harga awal rendah.",
     "Lot terbaik untuk target Anda.",
     "Fresh dari laut.",
+    "Belum ada bid lain dan kualitas baik.",  # the "belum ada" is about bids, not the claim
+    "Kualitas baik belum ada bid lain.",
+    "Kualitas tidak diketahui tetapi ikannya bagus.",
 ])
 @pytest.mark.parametrize("evidence", [NO_LANDING, LANDED, {}, None])
 def test_a_quality_or_freshness_judgement_is_flagged(reason, evidence):
@@ -59,6 +62,9 @@ def test_a_landing_claim_needs_a_landing_time_in_the_evidence():
 @pytest.mark.parametrize("reason", [
     "Harga terbaik saat ini Rp66.000 per kg, 12 bid dalam 2 jam.",
     "Harganya bagus: Rp8.000 di bawah median.",
+    "Harga awal Rp60.000 per kg, lebih baik dari median Rp72.000.",
+    "Lot 30 kg ini memenuhi sisa target dengan baik.",
+    "Belum ada data kesegaran, harga awal Rp60.000 per kg.",
     "Lelang selesai dalam 40 menit, belum ada bid lain.",
     "Harga di bawah median. Waktu pendaratan tidak tercatat.",
     "Kesegaran belum diketahui, harga awal Rp60.000 per kg.",

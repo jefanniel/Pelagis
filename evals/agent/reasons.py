@@ -1,52 +1,22 @@
-"""Proposal reasons: no quality or freshness claim the proposal's evidence does not back.
+"""Stored proposal reasons that make a quality or freshness claim their evidence does not back.
 
-No field the agent reads records quality, and a landing time is a time, not a
-grade, so "kualitas baik" or "ikan segar" is always an invention. Saying when
-the fish was landed is a fact, and needs `landed_at` in the evidence. Price
-words ("harga terbaik") and an honest unknown ("kesegaran belum diketahui") pass.
+The propose tools already refuse these (agent/reasons.py), so this finds
+proposals stored before that gate, or a gate that stopped working.
 
     python -m evals.agent.reasons          # every stored proposal in PELAGIS_DATABASE_URL
     python -m evals.agent.reasons --since 2026-12-20
 
-It matches words, so it misses a claim phrased in words it does not list: a
-clean report is not proof that every reason is factual.
+The check matches words: a clean report is not proof that every reason is factual.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
-import re
 import sys
 from datetime import datetime, timezone
 
-_CLAIMS = {
-    "quality": re.compile(
-        r"\b(?:ber)?(?:kualitas|mutu)(?:nya)?\b|\bbermutu\b|\bpremium\b|\bprima\b|\bunggul(?:an)?\b|\bhigienis\b"
-        r"|\blayak (?:konsumsi|olah)\b|\bquality\b"),
-    "freshness": re.compile(r"\b(?:ke)?segar(?:an)?(?:nya)?\b|\bfresh(?:ness)?\b"),
-    "landing time": re.compile(r"\b(?:di|men)darat(?:kan)?\b|\bpendaratan\b|\bbaru (?:ditangkap|tiba)\b|\bhasil tangkapan (?:baru|hari ini)\b"),
-}
-# "Bagus" and "baik" may praise the price, which is a fact the card shows.
-_PRAISE = re.compile(r"\b(?:ter)?(?:bagus|baik)\b")
-_PRICE_BEFORE = re.compile(r"\b(?:harga|penawaran|tawaran|bid)(?:nya)?\b[^.,;:]{0,25}$")
-_UNKNOWN = re.compile(r"\b(?:tidak|belum|tanpa)\b[^.,;]{0,15}\b(?:diketahui|tercatat|tersedia|ada|data|informasi|keterangan|dicatat)\b")
-
-
-def unsupported_claims(reason: str, evidence: dict | None) -> list[str]:
-    """The claims in `reason` that the evidence does not back, as "kind: words"."""
-    landed = bool(((evidence or {}).get("lot") or {}).get("landed_at"))
-    found = []
-    for clause in re.split(r"[.,;](?!\d)", reason.casefold()):
-        if _UNKNOWN.search(clause):
-            continue
-        for kind, pattern in _CLAIMS.items():
-            if (match := pattern.search(clause)) and not (kind == "landing time" and landed):
-                found.append(f"{kind}: {match[0]}")
-        praise = _PRAISE.search(clause)
-        if praise and not _PRICE_BEFORE.search(clause[:praise.start()]) and not _CLAIMS["quality"].search(clause):
-            found.append(f"quality: {praise[0]}")
-    return found
+from apps.main_api.agent.reasons import unsupported_claims
 
 
 def load(url: str, since: datetime | None) -> list[tuple[str, str, dict | None]]:

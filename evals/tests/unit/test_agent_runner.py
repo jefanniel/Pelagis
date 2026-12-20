@@ -5,6 +5,7 @@ proposal outside the mandate must come back as an error code, and the turn
 must end in exactly one terminal action.
 """
 
+import json
 from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
@@ -409,6 +410,46 @@ def test_no_proposal_once_the_buyer_paused_or_cancelled_mid_run(repo, status):
                        {"species_id": "species_kembung", "reason": "Kembung disebut di kartu tenggiri."})
     assert _code(result) == "MANDATE_NOT_ACTIVE"
     assert repo.proposals("m1") == []
+
+
+# --- reasons: only claims the evidence backs -------------------------------------------
+
+def test_an_unbacked_quality_claim_is_rejected_and_a_factual_rewrite_passes(repo):
+    bid = {"lot_id": "b", "price_per_kg": 61000}
+    outcome, llm, _ = _run(repo, [
+        reply(call("propose_bid", {**bid, "reason": "Kualitas baik dan di bawah batas harga."})),
+        reply(call("propose_bid", {**bid, "reason": "Lot 30 kg, harga awal Rp60.000 per kg."})),
+        reply(call("finish_turn", {"action": "proposed", "message_to_user": "Ada 1 usulan.", "wait_reason": "Cukup."})),
+    ])
+    error = json.loads(llm.seen[1][-1].content)["error"]
+    assert error["code"] == "UNSUPPORTED_CLAIM" and "kualitas" in error["message"] and "facts" in error["message"]
+    attempts = [s for s in _steps(repo, outcome.run_id) if s.tool_name == "propose_bid"]
+    assert [(s.status, s.rejection_code) for s in attempts] == [("rejected", "UNSUPPORTED_CLAIM"), ("ok", None)]
+    [proposal] = repo.proposals("m1")
+    assert proposal.reason.startswith("Lot 30 kg, harga awal") and outcome.terminal_action == "proposed"
+
+
+def test_rejected_reasons_use_up_the_turn_like_any_rejected_call(repo):
+    claim = {"lot_id": "b", "price_per_kg": 61000, "reason": "Kualitas baik."}
+    outcome, llm, _ = _run(repo, [reply(call("propose_bid", claim, call_id=f"c{i}")) for i in range(8)])
+    assert len(llm.seen) == SETTINGS.agent_max_steps and outcome.terminal_action == "forced_escalate"
+    assert repo.proposals("m1") == [] and repo.count_counted_runs("m1") == 1
+
+
+def test_a_landing_time_may_be_stated_only_when_the_lot_has_one(repo):
+    ctx, args = _ctx(repo), {"lot_id": "b", "price_per_kg": 61000, "reason": "Didaratkan 4 jam lalu, 30 kg."}
+    assert _code(call_tool(ctx, AGENT_TOOLS, "propose_bid", args)) == "UNSUPPORTED_CLAIM"
+    repo.lots["b"] = replace(repo.lots["b"], landed_at=NOW - timedelta(hours=4))
+    assert call_tool(ctx, AGENT_TOOLS, "propose_bid", args)["ok"]
+
+
+def test_a_substitute_reason_is_held_to_the_same_rule(repo):
+    repo.mandates["m1"] = _mandate(allow_substitutes=True)
+    ctx, species = _ctx(repo), {"species_id": "species_kembung"}
+    refused = call_tool(ctx, AGENT_TOOLS, "propose_substitute", {**species, "reason": "Kembung lebih segar."})
+    assert _code(refused) == "UNSUPPORTED_CLAIM" and repo.proposals("m1") == []
+    assert call_tool(ctx, AGENT_TOOLS, "propose_substitute",
+                     {**species, "reason": "Kembung disebut di kartu tenggiri."})["ok"]
 
 
 # --- which failed runs count toward max_turns -----------------------------------------
