@@ -31,9 +31,9 @@ function fail(error: unknown): ActionResult<never> {
       kind: error.kind,
       userMessage:
         error.status === 401
-          ? 'Your session has expired. Sign in again as a fisher to continue.'
+          ? 'Your session has expired. Sign in again as an operator to continue.'
           : error.status === 403
-            ? 'This step needs a fisher (operator) account.'
+            ? 'This step needs an operator account.'
             : error.userMessage,
       retryable: error.retryable,
       status: error.status,

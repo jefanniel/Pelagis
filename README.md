@@ -241,7 +241,7 @@ curl -b rian.txt -H 'Content-Type: application/json' -d '{
 | `dewi` | `demo` | Buyer | Mandates and the agent, marketplace, bidding, buying profile, reviews |
 | `rian` | `demo` | Operator | Identify a catch, publish a lot, close and allocate an auction |
 
-Choose one under **Use a demo account** on `/account`. They exist only with `PELAGIS_DEMO_DATA=1`.
+Choose one under **Pakai akun demo** on `/account`. They exist only with `PELAGIS_DEMO_DATA=1`.
 Anyone can use them, so keep real details out. All demo lots, prices and reviews are synthetic.
 
 On the public demo everything returns to this starting state daily at 03:00 WIB. **Reset demo** in the

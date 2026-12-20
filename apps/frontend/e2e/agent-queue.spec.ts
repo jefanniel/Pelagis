@@ -22,8 +22,8 @@ test.describe.serial('approval queue', () => {
     })
     await page.goto(`/account?next=${MANDATE}`)
     await page.getByLabel('Username').fill('dewi')
-    await page.getByRole('textbox', { name: 'Password' }).fill('demo')
-    await page.getByRole('button', { name: 'Sign in', exact: true }).last().click()
+    await page.getByRole('textbox', { name: 'Kata sandi' }).fill('demo')
+    await page.getByRole('button', { name: 'Masuk', exact: true }).last().click()
     // The login URL carries the path in ?next=, so match the pathname, not a glob.
     await page.waitForURL((url) => url.pathname === MANDATE)
   })
