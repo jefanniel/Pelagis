@@ -2,10 +2,11 @@
 
 import { useLayoutEffect } from 'react'
 import { Moon, Sun } from '@phosphor-icons/react/dist/ssr'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 import { applyTheme, readTheme, resolvedTheme } from '@/lib/theme'
 
 // No state: `data-theme` decides, both icons render and CSS picks.
-export function ThemeToggle() {
+export function ThemeToggle({ lang = 'en' }: { lang?: Lang }) {
   useLayoutEffect(() => {
     const stored = readTheme()
     if (stored !== 'system') applyTheme(stored)
@@ -19,8 +20,8 @@ export function ThemeToggle() {
     >
       <Moon className="size-5 dark:hidden" aria-hidden />
       <Sun className="hidden size-5 dark:block" aria-hidden />
-      <span className="sr-only dark:hidden">Switch to dark theme</span>
-      <span className="sr-only hidden dark:block">Switch to light theme</span>
+      <span className="sr-only dark:hidden">{SHARED[lang].shell.toDark}</span>
+      <span className="sr-only hidden dark:block">{SHARED[lang].shell.toLight}</span>
     </button>
   )
 }

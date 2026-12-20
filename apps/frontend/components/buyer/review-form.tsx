@@ -6,6 +6,9 @@ import { Button } from '@/components/common/button'
 import { Field } from '@/components/common/field'
 import { ApiError } from '@/lib/api/errors'
 import { submitReview, type Review } from '@/lib/api/commerce'
+import { BUYER } from '@/lib/buyer/strings'
+
+const T = BUYER.review
 
 const RATINGS = [1, 2, 3, 4, 5] as const
 const MAX_USE = 120
@@ -14,10 +17,10 @@ const MAX_COMMENT = 2000
 // ApiError's shared copy answers bidding and identification, so the statuses
 // this endpoint owns get their own lines instead of a generic failure.
 const BY_STATUS: Record<number, string> = {
-  401: 'Sign in as a buyer to write a review.',
-  403: 'Only the buyer this lot was allocated to can review it.',
-  409: 'This lot has not been allocated yet. Reviews open once it is.',
-  422: 'The rating must be between 1 and 5 stars.',
+  401: T.errors.signedOut,
+  403: T.errors.notWinner,
+  409: T.errors.notAllocated,
+  422: T.errors.rating,
 }
 
 export function ReviewForm({
@@ -41,7 +44,7 @@ export function ReviewForm({
     event.preventDefault()
     const trimmedUse = actualUse.trim()
     if (!trimmedUse) {
-      setUseError('Say what you used this fish for.')
+      setUseError(T.useRequired)
       return
     }
     const trimmedComment = comment.trim()
@@ -63,9 +66,10 @@ export function ReviewForm({
       onSubmitted?.(review)
     } catch (cause) {
       if (cause instanceof ApiError) {
-        setError(BY_STATUS[cause.status] ?? cause.userMessage)
+        const unreachable = cause.kind === 'offline' || cause.kind === 'timeout'
+        setError(BY_STATUS[cause.status] ?? (unreachable ? T.errors.offline : T.errors.failed))
       } else {
-        setError('Could not send the review. Try again.')
+        setError(T.errors.failed)
       }
     } finally {
       setBusy(false)
@@ -73,18 +77,15 @@ export function ReviewForm({
   }
 
   return (
-    <form className="flex flex-col gap-4 rounded-2xl bg-bg-sunken px-5 py-5" onSubmit={submit}>
+    <form lang="id" className="flex flex-col gap-4 rounded-2xl bg-bg-sunken px-5 py-5" onSubmit={submit}>
       <div>
-        <h2 className="text-h3 text-ink">Write a review</h2>
-        <p className="text-body-sm mt-1 text-ink-muted">
-          Your experience using this fish. Other buyers can read it; it is not shown as verified
-          knowledge.
-        </p>
+        <h2 className="text-h3 text-ink">{T.title}</h2>
+        <p className="text-body-sm mt-1 text-ink-muted">{T.intro}</p>
       </div>
 
       <Field
-        label="What did you use it for?"
-        placeholder="Fried whole"
+        label={T.use}
+        placeholder={T.usePlaceholder}
         maxLength={MAX_USE}
         value={actualUse}
         onChange={(event) => {
@@ -97,12 +98,12 @@ export function ReviewForm({
       <fieldset>
         {/* Stored in the existing processing_suitability field (1 to 5); the
             form now asks for it as an overall star rating. */}
-        <legend className="text-label text-ink">Rating</legend>
+        <legend className="text-label text-ink">{T.rating}</legend>
         <div className="mt-2 flex flex-wrap gap-1">
           {RATINGS.map((value) => (
             <label
               key={value}
-              aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`}
+              aria-label={T.stars(value)}
               className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full has-[:focus-visible]:outline-2"
             >
               <input
@@ -125,7 +126,7 @@ export function ReviewForm({
             </label>
           ))}
         </div>
-        <p className="text-body-sm mt-2 text-ink-muted">1 star: not satisfied. 5 stars: very satisfied.</p>
+        <p className="text-body-sm mt-2 text-ink-muted">{T.ratingHelp}</p>
       </fieldset>
 
       <label className="flex min-h-11 items-center gap-3 text-body-sm text-ink">
@@ -138,14 +139,14 @@ export function ReviewForm({
             setSaved(false)
           }}
         />
-        Works as a substitute for another species
+        {T.substitute}
       </label>
 
       <Field
         multiline
         rows={4}
-        label="Notes (optional)"
-        placeholder="A short note for other buyers"
+        label={T.notes}
+        placeholder={T.notesPlaceholder}
         maxLength={MAX_COMMENT}
         value={comment}
         onChange={(event) => {
@@ -155,11 +156,11 @@ export function ReviewForm({
       />
 
       <div className="flex flex-col gap-2">
-        <Button block type="submit" loading={busy}>
-          Send review
+        <Button block type="submit" loading={busy} loadingLabel={BUYER.common.loading}>
+          {T.send}
         </Button>
         <p className="text-body-sm min-h-5 text-ink-muted" aria-live="polite">
-          {error ? <span className="text-state-error">{error}</span> : saved ? 'Review sent.' : ' '}
+          {error ? <span className="text-state-error">{error}</span> : saved ? T.sent : ' '}
         </p>
       </div>
     </form>

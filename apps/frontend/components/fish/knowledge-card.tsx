@@ -15,12 +15,15 @@ import { SourceList } from '@/components/fish/source-list'
 import type { KnowledgeCard } from '@/lib/api/fish'
 import { normaliseDashes } from '@/lib/format'
 import { formatProtein, proteinFor } from '@/lib/nutrition'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 
 // The verified surface. ReviewsRatings stays a sibling, never a child.
 export interface KnowledgeCardViewProps {
   card: KnowledgeCard
   /** Normalized CV label, so MIXED_TAXONOMY on tuna can name the genus. */
   label: string
+  /** Headings and labels. The card itself is generated in English either way. */
+  lang?: Lang
 }
 
 // Cards built wholly from the reference notes carry this limitation (in English,
@@ -46,20 +49,14 @@ export function cardProvenance(card: KnowledgeCard): Provenance {
   return 'unavailable'
 }
 
-const HEADER: Record<Provenance, string> = {
-  verified: 'Verified knowledge',
-  sample: 'Sample card',
-  reference: 'Pelagis reference notes',
-  unavailable: 'Knowledge not yet available',
-}
-
 /**
  * The fish at a glance, one labelled row per fact, as in the Fish Knowledge
  * Card the team uses for buyers. Every row but protein comes from the
  * generated, source-cited card; protein comes from a food-composition table and
  * names that table under its value.
  */
-export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
+export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardViewProps) {
+  const T = SHARED[lang].card
   const protein = proteinFor(label)
   const provenance = cardProvenance(card)
   const HeaderIcon = provenance === 'verified' ? ShieldCheck : Info
@@ -73,7 +70,7 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
         ].join(' ')}
       >
         <HeaderIcon className="size-4" weight={provenance === 'verified' ? 'fill' : 'regular'} aria-hidden />
-        {HEADER[provenance]}
+        {T[provenance]}
       </header>
 
       <div className="flex flex-col gap-5">
@@ -83,19 +80,19 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
           </p>
         )}
 
-        <TaxonomyQualifier status={card.taxonomy_status} label={label} />
+        <TaxonomyQualifier status={card.taxonomy_status} label={label} lang={lang} />
 
         <dl className="flex flex-col gap-2">
-          <FactRow icon={ForkKnife} label="Taste" value={card.taste} />
-          <FactRow icon={Waves} label="Texture" value={card.texture} />
-          <FactRow icon={CookingPot} label="Suitable for" value={joined(card.processing_methods)} />
-          <FactRow icon={ArrowsClockwise} label="Substitutes" value={joined(card.similar_or_substitute_species)} />
-          <FactRow icon={ShoppingCart} label="Potential buyers" value={joined(card.potential_buyer_segments)} />
+          <FactRow icon={ForkKnife} label={T.taste} value={card.taste} empty={T.noEvidence} />
+          <FactRow icon={Waves} label={T.texture} value={card.texture} empty={T.noEvidence} />
+          <FactRow icon={CookingPot} label={T.suitableFor} value={joined(card.processing_methods)} empty={T.noEvidence} />
+          <FactRow icon={ArrowsClockwise} label={T.substitutes} value={joined(card.similar_or_substitute_species)} empty={T.noEvidence} />
+          <FactRow icon={ShoppingCart} label={T.buyers} value={joined(card.potential_buyer_segments)} empty={T.noEvidence} />
           <FactRow
             icon={Barbell}
-            label="Protein per 100 g"
-            value={protein ? formatProtein(protein) : null}
-            empty="No sourced data yet"
+            label={T.protein}
+            value={protein ? formatProtein(protein, lang) : null}
+            empty={T.noProtein}
             note={
               protein && (
                 <>
@@ -103,7 +100,7 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
                     {protein.source}
                   </a>
                   , {protein.item}
-                  {protein.match === 'genus' && ' (another species in the same genus)'}
+                  {protein.match === 'genus' && T.sameGenus}
                 </>
               )
             }
@@ -111,16 +108,16 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
         </dl>
 
         {card.physical_characteristics && (
-          <Field heading="Physical traits" body={card.physical_characteristics} />
+          <Field heading={T.physicalTraits} body={card.physical_characteristics} />
         )}
-        <ChipList heading="Commercial uses" items={card.commercial_uses} />
+        <ChipList heading={T.commercialUses} items={card.commercial_uses} />
 
         {card.limitations.length > 0 && (
           <section aria-labelledby="knowledge-limitations">
             <h3 id="knowledge-limitations" className="text-label mb-2 text-ink">
-              Limitations
+              {T.limitations}
             </h3>
-            <ul className="text-body-sm flex flex-col gap-2 text-ink-muted">
+            <ul lang="en" className="text-body-sm flex flex-col gap-2 text-ink-muted">
               {card.limitations.map((item) => (
                 <li key={item}>{display(item)}</li>
               ))}
@@ -131,9 +128,9 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
         {card.sources.length > 0 && (
           <section aria-labelledby="knowledge-sources">
             <h3 id="knowledge-sources" className="text-label mb-2 text-ink">
-              Sources
+              {T.sources}
             </h3>
-            <SourceList sources={card.sources} />
+            <SourceList sources={card.sources} lang={lang} />
           </section>
         )}
       </div>
@@ -145,13 +142,13 @@ function FactRow({
   icon: Icon,
   label,
   value,
-  empty = 'No verified evidence yet',
+  empty,
   note,
 }: {
   icon: ComponentType<IconProps>
   label: string
   value: string | null
-  empty?: string
+  empty: string
   note?: React.ReactNode
 }) {
   return (
@@ -162,7 +159,7 @@ function FactRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4">
         <dt className="text-label shrink-0 text-ink sm:w-36">{label}</dt>
         <dd className="min-w-0 flex-1">
-          <p className={value ? 'text-body text-ink' : 'text-body-sm text-ink-muted'}>
+          <p lang={value ? 'en' : undefined} className={value ? 'text-body text-ink' : 'text-body-sm text-ink-muted'}>
             {value ? display(value) : empty}
           </p>
           {note && <p className="text-body-sm mt-0.5 text-ink-muted">{note}</p>}
@@ -176,7 +173,7 @@ function Field({ heading, body }: { heading: string; body: string }) {
   return (
     <section>
       <h3 className="text-label mb-1 text-ink">{heading}</h3>
-      <p className="text-body max-w-[65ch] text-ink-muted">{display(body)}</p>
+      <p lang="en" className="text-body max-w-[65ch] text-ink-muted">{display(body)}</p>
     </section>
   )
 }
@@ -186,7 +183,7 @@ function ChipList({ heading, items }: { heading: string; items: string[] }) {
   return (
     <section>
       <h3 className="text-label mb-2 text-ink">{heading}</h3>
-      <ul className="text-body-sm flex flex-col gap-1 text-ink-muted">
+      <ul lang="en" className="text-body-sm flex flex-col gap-1 text-ink-muted">
         {items.map((item) => (
           <li key={item}>{display(item)}</li>
         ))}

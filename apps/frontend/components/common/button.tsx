@@ -23,6 +23,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
   size?: Size
   loading?: boolean
+  /** Read out while loading; pass it on pages that are not in English. */
+  loadingLabel?: string
   /** Stretches to the container. Default for primary actions on phones. */
   block?: boolean
   icon?: ReactNode
@@ -32,6 +34,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   loading = false,
+  loadingLabel = 'Loading',
   block = false,
   icon,
   className = '',
@@ -73,7 +76,7 @@ export function Button({
       {loading && (
         <span className="absolute inset-0 grid place-items-center">
           <CircleNotch className="size-4 animate-spin" aria-hidden />
-          <span className="sr-only">Loading</span>
+          <span className="sr-only">{loadingLabel}</span>
         </span>
       )}
     </button>

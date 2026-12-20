@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { Fish, Gavel, SquaresFour, User, Sliders } from '@phosphor-icons/react/dist/ssr'
 import { AgentBadge } from '@/components/agent/agent-badge'
 import { ID } from '@/lib/agent/strings'
+import { BUYER } from '@/lib/buyer/strings'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 import { SignOutButton } from '@/components/auth/sign-out-button'
 import { Logo } from '@/components/common/logo'
 import { ThemeToggle } from '@/components/common/theme-toggle'
@@ -23,25 +25,19 @@ const OPERATOR_TABS = [
   { href: '/account', label: 'Account', icon: User },
 ]
 
-// The gavel: the agent's whole job is bids on auctions. Its pages are Indonesian
-// (plan decision 10), so its label comes from the agent dictionary.
+// The gavel: the agent's whole job is bids on auctions.
 const BUYER_TABS = [
-  { href: '/marketplace', label: 'Marketplace', icon: SquaresFour },
+  { href: '/marketplace', label: BUYER.nav.marketplace, icon: SquaresFour },
   { href: '/agent', label: ID.nav.agent, icon: Gavel },
-  { href: '/preferences', label: 'Preferences', icon: Sliders },
-  { href: '/account', label: 'Account', icon: User },
+  { href: '/preferences', label: BUYER.nav.preferences, icon: Sliders },
+  { href: '/account', label: BUYER.nav.account, icon: User },
 ]
 
 /** Signed out: the marketplace is public, everything else needs an account. */
 const GUEST_TABS = [
-  { href: '/marketplace', label: 'Marketplace', icon: SquaresFour },
-  { href: '/account', label: 'Sign in', icon: User },
+  { href: '/marketplace', label: BUYER.nav.marketplace, icon: SquaresFour },
+  { href: '/account', label: SHARED.id.shell.signIn, icon: User },
 ]
-
-const ROLE_LABEL: Record<string, string> = {
-  operator: 'Operator',
-  buyer: 'Buyer',
-}
 
 /** The agent tab covers its sub-pages; the others match their own path only. */
 function isActive(pathname: string, href: string): boolean {
@@ -76,9 +72,14 @@ export function AppShell({
       : BUYER_TABS
     : GUEST_TABS
 
+  // Operators work in English; buyers and visitors read Indonesian.
+  const lang: Lang = session?.role === 'operator' ? 'en' : 'id'
+  const T = SHARED[lang].shell
+
   return (
     <>
       <header
+        lang={lang}
         className="sticky top-0 border-b border-line bg-surface pt-[env(safe-area-inset-top)]"
         style={{ zIndex: Z.nav }}
       >
@@ -90,7 +91,7 @@ export function AppShell({
 
           {/* The tab bar below is phone-only, so without this the app has no
               navigation at all above 1024px. */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label={T.nav}>
             {tabs.map((tab) => {
               const active = isActive(pathname, tab.href)
               return (
@@ -119,20 +120,20 @@ export function AppShell({
                 >
                   <span className="max-w-[40vw] truncate text-ink">{session.name}</span>
                   <span className="hidden whitespace-nowrap sm:inline">
-                    &nbsp;· {ROLE_LABEL[session.role] ?? session.role}
+                    &nbsp;· {T.roles[session.role] ?? session.role}
                   </span>
                 </Link>
-                <SignOutButton compact />
+                <SignOutButton compact lang={lang} />
               </>
             ) : (
               <Link
                 href="/account"
                 className="text-body-sm flex min-h-11 items-center px-2 text-ink-muted hover:text-ink"
               >
-                Sign in
+                {T.signIn}
               </Link>
             )}
-            <ThemeToggle />
+            <ThemeToggle lang={lang} />
           </div>
         </div>
       </header>
@@ -140,9 +141,10 @@ export function AppShell({
       <main className={FLUSH_ROUTES.includes(pathname) ? FLUSH : PAGE}>{children}</main>
 
       <nav
+        lang={lang}
         className="fixed inset-x-0 bottom-0 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
         style={{ zIndex: Z.nav }}
-        aria-label="Primary, phone"
+        aria-label={T.navPhone}
       >
         {tabs.map((tab) => {
           const Icon = tab.icon
