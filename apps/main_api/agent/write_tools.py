@@ -24,6 +24,7 @@ from pydantic import Field
 
 from apps.main_api.agent.accounting import live_pending, mandate_status, money, price_stats
 from apps.main_api.agent.planning import best_combination, describe, fits
+from apps.main_api.agent.reasons import unsupported_claims
 from apps.main_api.agent.records import DuplicateProposal, MandateNotActive, ProposalRecord
 from apps.main_api.agent.tools import (
     MIN_MINUTES_LEFT,
@@ -92,6 +93,16 @@ def _benchmark(ctx: ToolContext, lot) -> dict:
             "highest_per_kg": None if lot.highest_per_kg is None else str(money(lot.highest_per_kg))}
 
 
+def _claim_error(reason: str, evidence: dict) -> dict | None:
+    """The refusal for a reason its evidence does not back. Checked last, so a rewrite is all that is missing."""
+    claims = unsupported_claims(reason, evidence)
+    if not claims:
+        return None
+    return err("UNSUPPORTED_CLAIM", f"the reason makes a claim no tool result supports ({'; '.join(claims)}). Call this "
+                                    "tool again with the same arguments and a rewritten reason that uses only facts "
+                                    "from tool results, such as price, median, kg, time left or bid history")
+
+
 def propose_bid(ctx: ToolContext, args: ProposeBidArgs) -> dict:
     mandate = ctx.mandate
     # Revocation first: after a screen hit nothing more is read or written.
@@ -124,6 +135,14 @@ def propose_bid(ctx: ToolContext, args: ProposeBidArgs) -> dict:
         return err("DUPLICATE_PROPOSAL", f"a pending proposal for lot {lot.id} already exists")
 
     benchmark = _benchmark(ctx, lot)
+    evidence = {"benchmark": benchmark,
+                "lot": {"highest_per_kg": None if lot.highest_per_kg is None else str(money(lot.highest_per_kg)),
+                        "starting_price_per_kg": str(money(lot.starting_price_per_kg)),
+                        "quantity_kg": str(lot.quantity_kg), "auction_ends_at": lot.auction_ends_at.isoformat(),
+                        "landed_at": lot.landed_at.isoformat() if lot.landed_at else None},
+                "status_before": status.as_dict()}
+    if refused := _claim_error(args.reason, evidence):
+        return refused
     reason = args.reason.strip()
     if benchmark["source"] != "pelagis_winning_prices" and NO_PRICE_DATA not in reason.lower():
         # Spec: with only fallback anchors the reason must say so; code adds it, not the model.
@@ -131,13 +150,7 @@ def propose_bid(ctx: ToolContext, args: ProposeBidArgs) -> dict:
     proposal = ProposalRecord(
         id=uuid4().hex, mandate_id=mandate.id, buyer_id=ctx.buyer_id, kind="bid", status="pending",
         lot_id=lot.id, price_per_kg=money(price), quantity_kg=lot.quantity_kg, total=total, reason=reason,
-        evidence={"benchmark": benchmark,
-                  "lot": {"highest_per_kg": None if lot.highest_per_kg is None else str(money(lot.highest_per_kg)),
-                          "starting_price_per_kg": str(money(lot.starting_price_per_kg)),
-                          "quantity_kg": str(lot.quantity_kg), "auction_ends_at": lot.auction_ends_at.isoformat(),
-                          "landed_at": lot.landed_at.isoformat() if lot.landed_at else None},
-                  "status_before": status.as_dict()},
-        run_id=ctx.run_id, expires_at=lot.auction_ends_at,
+        evidence=evidence, run_id=ctx.run_id, expires_at=lot.auction_ends_at,
     )
     try:
         proposal = ctx.repo.create_proposal(proposal)
@@ -174,14 +187,16 @@ def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
     if any(p.kind == "substitute" and p.status == "pending" and p.substitute_species_id == args.species_id
            for p in ctx.repo.proposals(mandate.id)):
         return err("DUPLICATE_PROPOSAL", f"a pending substitute proposal for {args.species_id} already exists")
+    evidence = {"card_source": card["data"]["source"],
+                # Shown on the proposal card: substitutes from the reference notes are unverified.
+                "substitutes_verified": card["data"]["substitutes_verified"]}
+    if refused := _claim_error(args.reason, evidence):
+        return refused
     try:
         proposal = ctx.repo.create_proposal(ProposalRecord(
             id=uuid4().hex, mandate_id=mandate.id, buyer_id=ctx.buyer_id, kind="substitute", status="pending",
             substitute_species_id=args.species_id, reason=args.reason.strip(), run_id=ctx.run_id,
-            evidence={"card_source": card["data"]["source"],
-                      # Shown on the proposal card: substitutes from the reference notes are unverified.
-                      "substitutes_verified": card["data"]["substitutes_verified"]},
-            expires_at=mandate.deadline,
+            evidence=evidence, expires_at=mandate.deadline,
         ))
     except MandateNotActive as exc:
         return _not_active(exc)

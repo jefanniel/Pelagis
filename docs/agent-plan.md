@@ -388,6 +388,7 @@ Not started: injection resistance, re-plan, cost and latency (need a model).
 ### Reasons and overshoot (2026-12-20)
 
 - Reasons state only facts from the turn's tool results (system prompt). `evals/agent/reasons.py` flags quality and freshness claims the evidence does not back; the re-plan judge uses it, and `python -m evals.agent.reasons` checks a database. It matches words, so it can miss a claim phrased differently. Evidence now stores `landed_at`. Of 11 model-written reasons still on record from earlier test runs, 1 fails ("kualitas baik").
+- The check is also a gate: `propose_bid` and `propose_substitute` return `UNSUPPORTED_CLAIM` as their last check and ask for a rewrite (`agent/reasons.py`). The refusal uses a step like any other. `evals/agent/reasons.py` remains for proposals already stored.
 - `agent/planning.py` suggests the lot combination closest to the remaining kg, over the target only when no single lot fits. The first message and `COVERAGE_SHORT` carry it; there is no pushback when this turn already proposed lots and none fits the rest. `TARGET_MET` is unchanged.
 - Re-plan scenario R9: 15 of 50 kg led, lots of 20, 25 and 30 kg; only the 30 kg lot passes.
 - Live on gemini-3.5-flash-lite with the final prompt: R9 5/5, R2 5/5 proposed the open lot, R1 and R3 to R8 1/1 each. A first version of the suggestion gave lot ids without prices, and the model then called an open Rp60.000 lot "above the cap" (R2, 5/5 waits); the same mistake happened on the earlier prompt in 3/5.
