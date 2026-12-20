@@ -68,8 +68,9 @@ local memory beyond the API process above.
    | `PELAGIS_AGENT_ENABLED`, `PELAGIS_AGENT_WORKER_ENABLED` | `1` to run the agent |
    | `PELAGIS_VAPID_PUBLIC_KEY`, `PELAGIS_VAPID_PRIVATE_KEY`, `PELAGIS_VAPID_SUBJECT` | from `scripts/generate_vapid_keys.py`, for push |
    | `PELAGIS_AGENT_DEMO_MODE` | `1` only for a demo deployment |
-   | `PELAGIS_DEMO_DATA` | `1` only for a demo deployment: the public demo logins and lots, reset on a schedule (see "Demo deployment") |
-   | `PELAGIS_DEMO_RESET_HOURS` | hours between demo resets, `6` if unset |
+   | `PELAGIS_DEMO_DATA` | `1` only for a demo deployment: the public demo logins and lots, reset once a day (see "Demo deployment") |
+   | `PELAGIS_DEMO_RESET_AT` | time of the daily demo reset, 24-hour `HH:MM`, `03:00` if unset |
+   | `PELAGIS_DEMO_RESET_TIMEZONE` | the zone that time is in, `Asia/Jakarta` if unset |
 
    The compose file sets the database URL, CORS origin, secure cookies, the CV
    device and the image directory itself; values for those in `.env` are overridden.
@@ -146,12 +147,18 @@ logins, no demo lots, no reset.
 
 - **Seeding.** `init` creates the two demo accounts, and the demo lots if the
   marketplace is empty (`python -m scripts.demo_data init`).
-- **Scheduled reset.** The `demo-reset` service puts the deployment back to its
-  seed state every `PELAGIS_DEMO_RESET_HOURS` (6 by default), starting when it
-  starts. A reset deletes every mandate, proposal, bid, review, buyer profile
+- **Daily reset.** The `demo-reset` service puts the deployment back to its
+  seed state once a day at `PELAGIS_DEMO_RESET_AT` in
+  `PELAGIS_DEMO_RESET_TIMEZONE` (03:00 Asia/Jakarta by default). Starting or
+  redeploying the stack does not reset it. A failed reset is tried again twice,
+  ten minutes apart; `$COMPOSE logs demo-reset` shows the result and the next
+  reset time. A reset deletes every mandate, proposal, bid, review, buyer profile
   and account that visitors made, then seeds the demo accounts and lots again.
   The taxonomy, knowledge cards, uploaded photos and the demo accounts' own push
-  subscriptions stay. With demo data off the service exits at once.
+  subscriptions stay. With demo data off the service idles.
+- **Lots close during the day.** Demo lots are seeded with 3 to 44 hours left, so
+  by evening some have closed. Press "Reset demo" before a judging session to
+  open them all again.
 - **On demand.** "Reset demo" in the demo panel (on a mandate's page) does the
   same through `POST /api/v1/demo/reset`. Any signed-in user can press it,
   at most once a minute.

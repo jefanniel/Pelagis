@@ -106,5 +106,6 @@ seeding, so reseed before every recording session, not the day before.
 
 To put everything back, not only the agent seed, press "Reset demo" in the demo panel or run
 `python -m scripts.demo_data reset`. It clears every mandate, proposal, bid and visitor account and
-seeds the demo lots again. On the public deployment this also runs every `PELAGIS_DEMO_RESET_HOURS`,
-so check the time of the last reset before a live session.
+seeds the demo lots again. On the public deployment this also runs once a day at `PELAGIS_DEMO_RESET_AT`
+(03:00 WIB by default). Press "Reset demo" shortly before a live session so the early-closing lots
+are open again.

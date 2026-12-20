@@ -189,6 +189,16 @@ def test_gate_completes_only_when_the_target_is_won(repo):
     assert repo.get_mandate("m1").status == "completed"
 
 
+def test_remaining_kilos_stop_at_zero_when_lots_cover_more_than_the_target(repo):
+    repo.add_lot(_lot("big", kg="60"))
+    repo.add_bid("big", BUYER, "50000")
+    repo.add_proposal(_proposal("big", "placed", kg="60"))
+    assert _status(repo).remaining_kg == Decimal("0")
+    gate = _gate(repo)
+    assert gate.failed_check == "remaining_kg"
+    assert "-" not in gate.result["checks"][-1]["detail"]  # shown as is in Jejak Agen
+
+
 def test_gate_stops_when_budget_or_turns_run_out(repo):
     repo.mandates["m1"] = replace(repo.get_mandate("m1"), budget_total=Decimal("1400000"))
     repo.add_lot(_lot("a", kg="20"))

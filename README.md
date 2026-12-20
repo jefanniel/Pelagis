@@ -97,7 +97,7 @@ Open **http://localhost:3111**.
 Go to `/account` and pick an account from the dropdown. Both use the password `demo`, which the form
 fills for you. The API creates these two accounts only with `PELAGIS_DEMO_DATA=1` in `.env`; a
 deployment without it has no shared logins. The public demo deployment resets to this seed state
-every few hours, and "Reset demo" in the demo panel does it on demand (`docs/deploy.md`).
+once a day at 03:00 WIB, and "Reset demo" in the demo panel does it on demand (`docs/deploy.md`).
 
 | Account | Role | What it can do |
 | --- | --- | --- |

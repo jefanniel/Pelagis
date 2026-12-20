@@ -97,7 +97,8 @@ def mandate_status(
         kg_pending=kilos(kg_pending),
         committed=committed,
         budget_remaining=money(mandate.budget_total - committed),
-        remaining_kg=kilos(mandate.target_kg - kg_won - kg_leading - kg_pending),
+        # Whole lots can cover more than the target; nothing is left then, not a negative.
+        remaining_kg=kilos(max(Decimal("0"), mandate.target_kg - kg_won - kg_leading - kg_pending)),
         deadline=mandate.deadline,
         turns_left=max(0, mandate.max_turns - counted_runs),
     )

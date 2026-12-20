@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react'
+import { Fragment, useCallback } from 'react'
 import { Footprints, ShieldWarning } from '@phosphor-icons/react/dist/ssr'
 import { EmptyState } from '@/components/common/empty-state'
 import { clockTime, count, usd, when } from '@/lib/agent/format'
@@ -36,14 +36,18 @@ function outcomeText(run: Run): { text: string; tone: string } {
   }
 }
 
+/** One line of JSON with a space at every boundary, so it wraps between items and not inside an id. */
+function inlineJson(value: unknown): string {
+  return JSON.stringify(value, null, 1).replace(/\n\s*/g, ' ')
+}
+
 /** `lot_id=demo_lot_1 · price_per_kg=70000`: the arguments that say what the call was about. */
-function argsSummary(args: Record<string, unknown> | null | undefined): string {
-  if (!args) return ''
+function argsSummary(args: Record<string, unknown> | null | undefined): [key: string, value: string][] {
+  if (!args) return []
   return Object.entries(args)
     .filter(([key]) => key !== 'reason' && key !== 'message_to_user' && key !== 'wait_reason')
     .slice(0, 3)
-    .map(([key, value]) => `${key}=${typeof value === 'object' ? JSON.stringify(value) : String(value)}`)
-    .join(' · ')
+    .map(([key, value]) => [key, typeof value === 'object' ? inlineJson(value) : String(value)])
 }
 
 function codeText(code: string | null): string {
@@ -56,7 +60,12 @@ function Json({ label, value }: { label: string; value: unknown }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="text-label text-ink-muted">{label}</p>
-      <pre className="text-num-sm max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-[var(--radius-input)] bg-bg-sunken p-3 text-ink">
+      {/* Wraps at spaces; a longer token scrolls sideways instead of breaking. */}
+      <pre
+        tabIndex={0}
+        aria-label={label}
+        className="text-num-sm max-h-72 overflow-auto whitespace-pre-wrap rounded-[var(--radius-input)] bg-bg-sunken p-3 text-ink"
+      >
         {JSON.stringify(value, null, 2)}
       </pre>
     </div>
@@ -137,7 +146,17 @@ function StepRow({ step }: { step: Step }) {
         <p className="text-body-sm text-ink">
           {T.tools[name] ?? name} <span className="text-num-sm text-ink-muted">{name}</span>
         </p>
-        {summary && <p className="text-num-sm break-all text-ink-muted">{summary}</p>}
+        {summary.length > 0 && (
+          <p className="text-num-sm break-words text-ink-muted">
+            {summary.map(([key, value], i) => (
+              <Fragment key={key}>
+                {i > 0 && ' · '}
+                {key}=<wbr />
+                {value}
+              </Fragment>
+            ))}
+          </p>
+        )}
         {step.status !== 'ok' && (
           <p className="text-body-sm text-state-error">
             {step.status === 'rejected' ? T.stepRejected : T.stepError}: {codeText(step.rejection_code)}
