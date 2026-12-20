@@ -95,9 +95,10 @@ flag revoked). It is weaker on video than the live trace.
 
 `python -m scripts.seed_agent_demo --reset --with-queue` also creates an approved mandate with three
 pending proposals. They are made through the agent's own `propose_bid` checks but without a model or
-an event. Use it to practise moment 3 and the approval controls with the agent switched off. The
-browser test `pnpm e2e` (in `apps/frontend`) runs exactly that flow and needs this seed fresh before
-each run.
+an event. Use it to practise moment 3 and the approval controls with the agent switched off. They add
+up to 75 kg for a 50 kg target, so approving all three places the first two (45 kg) and refuses the
+30 kg lot, which would go too far over. The browser test `pnpm e2e` (in `apps/frontend`) uses the same
+queue and needs this seed fresh before each run.
 
 ## Reset between takes
 

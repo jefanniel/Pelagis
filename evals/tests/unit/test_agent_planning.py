@@ -29,7 +29,9 @@ TWENTY, TWENTY_FIVE, THIRTY = ("l20", "20", "60000"), ("l25", "25", "60000"), ("
     ("35", (TWENTY, TWENTY_FIVE, THIRTY), ["l30"]),          # 5 short beats 10 over
     ("50", (TWENTY, TWENTY_FIVE, THIRTY), ["l20", "l30"]),   # exact
     ("45", (TWENTY, TWENTY_FIVE, THIRTY), ["l20", "l25"]),
-    ("5", (TWENTY, TWENTY_FIVE, THIRTY), ["l20"]),           # nothing fits: the smallest single lot over
+    ("5", (TWENTY, TWENTY_FIVE, THIRTY), []),                # 15 over is further off than 5 short
+    ("10", (TWENTY, TWENTY_FIVE, THIRTY), ["l20"]),          # nothing fits, and 10 over is as close as 10 short
+    ("18", (TWENTY, TWENTY_FIVE, THIRTY), ["l20"]),
     ("35", (("l36", "36", "60000"), ("l10", "10", "60000")), ["l10"]),  # a lot fits, so never over
     ("20", (("dear", "20", "70000"), ("cheap", "20", "60000")), ["cheap"]),
     ("20", (("first", "20", "60000"), ("later", "20", "60000")), ["first"]),

@@ -2,7 +2,8 @@
 
 A lot is sold whole, so the target is rarely hit exactly. The rule: the
 combination closest to the remaining kg without exceeding it, and one lot over
-only when no single lot fits. Ties go to the cheaper combination, then to the
+only when no single lot fits and going over lands as close to the target as
+stopping short. Approval refuses anything further over (agent/approval.py). Ties go to the cheaper combination, then to the
 lots ending sooner. This is a suggestion the model reads; the hard limit, one
 lot over the target, stays in propose_bid (TARGET_MET).
 """
@@ -11,7 +12,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from apps.main_api.agent.accounting import kilos
+from apps.main_api.agent.accounting import kilos, may_cover
 
 # Distinct kg totals kept per lot. Only dozens of odd-sized lots reach it, and
 # then the fullest totals are the ones worth keeping.
@@ -26,7 +27,7 @@ def best_combination(lots: list[dict], remaining_kg: Decimal, budget: Decimal) -
     sized = [(i, kg, kg * price) for i, kg, price in sized if kg * price <= budget]
     fitting = [row for row in sized if row[1] <= remaining_kg]
     if not fitting:
-        over = min(sized, key=lambda row: (row[1], row[2], row[0]), default=None)
+        over = min((row for row in sized if may_cover(row[1], remaining_kg)), key=lambda row: (row[1], row[2], row[0]), default=None)
         return [] if over is None else [lots[over[0]]]
 
     best: dict[Decimal, tuple[Decimal, tuple[int, ...]]] = {Decimal("0"): (Decimal("0"), ())}

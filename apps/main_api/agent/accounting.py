@@ -51,6 +51,14 @@ class MandateStatus:
         }
 
 
+def may_cover(kg: Decimal, remaining_kg: Decimal) -> bool:
+    """May one more whole lot of `kg` be taken with `remaining_kg` left to buy?
+
+    Yes when it fits, or when going over lands at least as close to the target
+    as stopping short would."""
+    return remaining_kg > 0 and kg - remaining_kg <= remaining_kg
+
+
 def is_won(lot: TouchedLot, buyer_id: str) -> bool:
     return lot.status == "allocated" and lot.allocated_buyer_id == buyer_id
 
