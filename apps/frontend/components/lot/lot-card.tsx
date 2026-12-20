@@ -1,7 +1,8 @@
 import { Star } from '@phosphor-icons/react/dist/ssr'
 import { Countdown } from '@/components/lot/countdown'
-import { kilograms, rupiahPerKg } from '@/lib/format'
-import { resolveSpecies } from '@/lib/species'
+import { FORMATS } from '@/lib/format-lang'
+import { speciesNameIn } from '@/lib/species'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 import { SpeciesArt } from '@/components/fish/species-art'
 import { lotPhotoUrl } from '@/lib/api/commerce'
 import type { components } from '@/lib/api/schema'
@@ -16,11 +17,14 @@ export interface LotCardProps {
   priority?: boolean
   /** The lot fits the signed-in buyer's preferences. */
   matched?: boolean
+  lang?: Lang
 }
 
-export function LotCard({ lot, photoUrl, matched = false, priority = false }: LotCardProps) {
+export function LotCard({ lot, photoUrl, matched = false, priority = false, lang = 'en' }: LotCardProps) {
   const label = lot.species_id.replace('species_', '')
-  const names = resolveSpecies(label)
+  const name = speciesNameIn(lang, label)
+  const T = SHARED[lang].lot
+  const { kilograms, rupiahPerKg } = FORMATS[lang]
   const live = lot.status === 'active'
   // The operator's own catch photo when the lot has one, so every lot shows
   // its fish rather than one picture per species.
@@ -33,37 +37,37 @@ export function LotCard({ lot, photoUrl, matched = false, priority = false }: Lo
           // A plain img: the photo is served by the API on another origin, which
           // next/image would refuse without listing that host in next.config.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt={names.commonName} loading={priority ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover" />
+          <img src={photo} alt={name} loading={priority ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover" />
         ) : (
-          <SpeciesArt label={label} className="absolute inset-0" priority={priority} />
+          <SpeciesArt label={label} className="absolute inset-0" lang={lang} priority={priority} />
         )}
         {matched && (
           <p className="text-body-sm absolute top-3 left-3 flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-1 text-ink backdrop-blur-sm">
             <Star size={14} weight="fill" className="text-accent" aria-hidden />
-            Matched for you
+            {T.matched}
           </p>
         )}
       </div>
       <div className="flex flex-col gap-1 px-1">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-h3 text-ink">{names.commonName}</h2>
+          <h2 className="text-h3 text-ink">{name}</h2>
           {live ? (
             <p className="text-body-sm flex items-center gap-1.5 text-ink">
               <span className="size-1.5 rounded-full bg-accent" aria-hidden />
-              Live
+              {T.live}
             </p>
           ) : (
-            <p className="text-body-sm text-ink-muted">Ended</p>
+            <p className="text-body-sm text-ink-muted">{T.ended}</p>
           )}
         </div>
         <p className="text-num-sm tabular-nums text-ink-muted">
           {kilograms(Number(lot.quantity_kg))}
-          {lot.batch_size > 1 && ` · Lot ${lot.batch_index} of ${lot.batch_size}`}
+          {lot.batch_size > 1 && ` · ${T.batch(lot.batch_index, lot.batch_size)}`}
         </p>
         <p className="text-num-sm tabular-nums text-ink">
           {rupiahPerKg(Number(lot.current_highest_per_kg ?? lot.starting_price_per_kg))}
         </p>
-        {live && <Countdown endsAt={lot.auction_ends_at} />}
+        {live && <Countdown endsAt={lot.auction_ends_at} lang={lang} />}
       </div>
     </article>
   )

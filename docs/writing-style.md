@@ -33,7 +33,7 @@ The reader is a warung owner, a caterer or a small fish processor, reading on a 
 
 ### Terms
 
-Use these words and nothing else for the same idea. They match `apps/frontend/lib/agent/strings.ts`.
+Use these words and nothing else for the same idea. They match `apps/frontend/lib/agent/strings.ts`, `lib/buyer/strings.ts` and `lib/strings/shared.ts`.
 
 | Idea | Indonesian |
 | --- | --- |
@@ -49,6 +49,18 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | target covered | Target tercakup |
 | market price | harga pasaran |
 | failed recheck | Tidak jadi dipasang |
+| matched for you | Cocok untuk Anda |
+| buying profile | profil belanja |
+| knowledge card | kartu ikan |
+| substitute species | ikan pengganti |
+| landing point | tempat pendaratan |
+| starting price | Harga awal |
+| highest bid | Bid tertinggi |
+| bidder (another buyer in the bid history) | Penawar |
+| operator (as a buyer sees them) | petugas pelelangan |
+| auction ended | Lelang selesai |
+| buyer (in the app) | pembeli |
+| sign in / sign out | Masuk / Keluar |
 
 If a new term is needed, add it to this table in the same change.
 

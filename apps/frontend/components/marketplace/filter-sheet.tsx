@@ -3,6 +3,7 @@
 import { Button } from '@/components/common/button'
 import { Sheet } from '@/components/common/sheet'
 import { FilterGroups } from '@/components/marketplace/filter-groups'
+import { BUYER } from '@/lib/buyer/strings'
 import type { MarketplaceFilters } from '@/lib/marketplace-filters'
 
 export function FilterSheet({
@@ -22,10 +23,11 @@ export function FilterSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Filter"
+      title={BUYER.marketplace.filterTitle}
+      closeLabel={BUYER.common.close}
       footer={
         <Button block type="button" onClick={onClose}>
-          Show {resultCount} {resultCount === 1 ? 'lot' : 'lots'}
+          {BUYER.marketplace.showLots(resultCount)}
         </Button>
       }
     >
