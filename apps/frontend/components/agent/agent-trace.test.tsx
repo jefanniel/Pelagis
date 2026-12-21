@@ -36,3 +36,27 @@ describe('tool arguments', () => {
     expect(block.className).not.toMatch(/break-(words|all)/)
   })
 })
+
+describe('lots by name', () => {
+  const lots = { demo_agent_lot_live_1: { species_id: 'species_tenggiri', quantity_kg: '20.000', landing_point: 'PPI Muara Angke' } }
+
+  it('names the lot in the trigger and the arguments, and keeps the raw id in the detail', async () => {
+    api.listRuns.mockResolvedValue([{
+      ...run,
+      lots,
+      event: { type: 'outbid', payload: { lot_id: 'demo_agent_lot_live_1' }, at: null },
+      steps: [{ ...step, tool_name: 'get_lot', args: { lot_id: 'demo_agent_lot_live_1' } }],
+    }])
+    const { container } = render(<AgentTrace mandateId="m1" />)
+    expect(await screen.findByText('Bid Anda disalip: lot 20 kg tenggiri, PPI Muara Angke')).toBeTruthy()
+    // kg() joins number and unit with a no-break space.
+    expect(screen.getByText(/^lot=/).textContent?.replace(/\s/g, ' ')).toBe('lot=20 kg tenggiri, PPI Muara Angke')
+    expect(container.querySelector('pre')!.textContent).toContain('demo_agent_lot_live_1')
+  })
+
+  it('falls back to the id for a lot the API could not name', async () => {
+    api.listRuns.mockResolvedValue([{ ...run, lots: {}, steps: [{ ...step, tool_name: 'get_lot', args: { lot_id: 'x9' } }] }])
+    render(<AgentTrace mandateId="m1" />)
+    expect((await screen.findByText(/^lot_id=/)).textContent).toBe('lot_id=x9')
+  })
+})

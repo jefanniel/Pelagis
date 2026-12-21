@@ -3,14 +3,22 @@
 import { Fragment, useCallback } from 'react'
 import { Footprints, ShieldWarning } from '@phosphor-icons/react/dist/ssr'
 import { EmptyState } from '@/components/common/empty-state'
-import { clockTime, count, usd, when } from '@/lib/agent/format'
+import { clockTime, count, lotName, usd, when } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import { usePoll } from '@/lib/agent/use-poll'
-import { listRuns, type Run, type Step } from '@/lib/api/agent'
+import { listRuns, type LotName, type Run, type Step } from '@/lib/api/agent'
 import { CardsLoading, LoadFailed } from './load-states'
 
 const T = ID.trace
 const POLL_MS = 10_000
+
+type Lots = Record<string, LotName>
+
+/** The lot by species, kg and landing point; its id when the API could not name it. */
+function lotText(id: string, lots: Lots | undefined): string {
+  const lot = lots?.[id]
+  return lot ? lotName(lot) : id
+}
 
 function triggerText(run: Run): string {
   const event = run.event
@@ -18,7 +26,7 @@ function triggerText(run: Run): string {
   const label = T.events[event.type] ?? event.type
   const payload = event.payload ?? {}
   if (event.type === 'new_lot' && Array.isArray(payload.lot_ids)) return `${label}: ${T.lotsCount(payload.lot_ids.length)}`
-  if (typeof payload.lot_id === 'string') return `${label}: ${T.onLot(payload.lot_id)}`
+  if (typeof payload.lot_id === 'string') return `${label}: ${T.onLot(lotText(payload.lot_id, run.lots))}`
   return label
 }
 
@@ -41,13 +49,19 @@ function inlineJson(value: unknown): string {
   return JSON.stringify(value, null, 1).replace(/\n\s*/g, ' ')
 }
 
-/** `lot_id=demo_lot_1 · price_per_kg=70000`: the arguments that say what the call was about. */
-function argsSummary(args: Record<string, unknown> | null | undefined): [key: string, value: string][] {
+/**
+ * `lot=20 kg tenggiri, PPI Muara Angke · price_per_kg=70000`: the arguments that say
+ * what the call was about. A lot the API named is shown by name; the detail keeps the id.
+ */
+function argsSummary(args: Record<string, unknown> | null | undefined, lots: Lots | undefined): [key: string, value: string][] {
   if (!args) return []
   return Object.entries(args)
     .filter(([key]) => key !== 'reason' && key !== 'message_to_user' && key !== 'wait_reason')
     .slice(0, 3)
-    .map(([key, value]) => [key, typeof value === 'object' ? inlineJson(value) : String(value)])
+    .map(([key, value]): [string, string] => {
+      if (key === 'lot_id' && typeof value === 'string' && lots?.[value]) return ['lot', lotText(value, lots)]
+      return [key, typeof value === 'object' ? inlineJson(value) : String(value)]
+    })
 }
 
 function codeText(code: string | null): string {
@@ -110,7 +124,7 @@ function ScreenerStep({ step }: { step: Step }) {
   )
 }
 
-function StepRow({ step }: { step: Step }) {
+function StepRow({ step, lots }: { step: Step; lots?: Lots }) {
   const time = step.at ? clockTime(step.at) : ''
   const latency = step.latency_ms !== null ? T.latency(count(step.latency_ms)) : ''
 
@@ -138,7 +152,7 @@ function StepRow({ step }: { step: Step }) {
     )
   } else {
     const name = step.tool_name ?? ''
-    const summary = argsSummary(step.args)
+    const summary = argsSummary(step.args, lots)
     const args = (step.args ?? {}) as Record<string, unknown>
     const waitReason = name === 'finish_turn' && step.status === 'ok' ? (args.wait_reason as string | undefined) : undefined
     body = (
@@ -234,7 +248,7 @@ function RunCard({ run }: { run: Run }) {
           <p className="text-label text-ink-muted">{T.steps(run.steps.length)}</p>
           <ol className="flex flex-col gap-4">
             {run.steps.map((step) => (
-              <StepRow key={step.index} step={step} />
+              <StepRow key={step.index} step={step} lots={run.lots} />
             ))}
           </ol>
         </>

@@ -73,6 +73,25 @@ def _step(step) -> dict:
     return body
 
 
+def _lot_ids(event, steps) -> list[str]:
+    """The lots a run is about: its event's and those its tool calls named."""
+    payload = event.payload if event else {}
+    ids = [*(payload.get("lot_ids") or []), payload.get("lot_id")]
+    ids += [(step.args or {}).get("lot_id") for step in steps]
+    return [i for i in dict.fromkeys(ids) if isinstance(i, str) and i]
+
+
+def _lot_names(repo, ids, cache: dict) -> dict:
+    """Species, kg and landing point per lot, so Jejak Agen can say "20 kg tenggiri, PPI Muara Angke"."""
+    for lot_id in ids:
+        if lot_id not in cache:
+            lot = repo.get_lot(lot_id)
+            cache[lot_id] = None if lot is None else {
+                "species_id": lot.species_id, "quantity_kg": str(lot.quantity_kg),
+                "landing_point": lot.landing_point_name}
+    return {i: cache[i] for i in ids if cache[i] is not None}
+
+
 @router.get("/mandates/{mandate_id}/runs")
 def list_runs(mandate_id: str, request: Request) -> list[dict]:
     """Jejak Agen: every run of the mandate, newest first, each with its gate result and steps."""
@@ -80,6 +99,7 @@ def list_runs(mandate_id: str, request: Request) -> list[dict]:
     runs = sorted(repo.runs(mandate.id), key=lambda run: run.started_at, reverse=True)
     steps = repo.steps([run.id for run in runs])
     events = {e.id: e for e in repo.events(mandate.id)}
+    names: dict = {}
     return [
         {
             "id": run.id,
@@ -101,6 +121,7 @@ def list_runs(mandate_id: str, request: Request) -> list[dict]:
             "finished_at": _iso(run.finished_at),
             "screener_flagged": any(step.kind == "screener" for step in steps[run.id]),
             "steps": [_step(step) for step in steps[run.id]],
+            "lots": _lot_names(repo, _lot_ids(events.get(run.event_id), steps[run.id]), names),
         }
         for run in runs
     ]
