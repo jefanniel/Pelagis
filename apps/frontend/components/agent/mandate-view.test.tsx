@@ -28,6 +28,12 @@ describe('kilos still uncovered', () => {
     expect(container.textContent).not.toMatch(/Belum tercakup|-\d/)
   })
 
+  it('counts proposals still waiting for approval, without a negative rest', () => {
+    const { container } = render(<ProgressBar m={mandate('0.000', '0.000', '60.000', '0.000')} />)
+    expect(screen.getByText('Target tercakup, lebih 10 kg')).toBeTruthy()
+    expect(container.textContent).not.toMatch(/Belum tercakup|-\d/)
+  })
+
   it('shows 0 kg when the target is covered exactly', () => {
     render(<ProgressBar m={mandate('50.000', '0.000', '0.000', '0.000')} />)
     expect(row()).toBe('Belum tercakup0 kg')
