@@ -17,7 +17,7 @@ const bids = [
 ] as unknown as Bid[]
 
 const card = {
-  scientific_name: null, taxonomy_status: 'VERIFIED_TAXONOMY', taste: 'Savory and mild', texture: null,
+  scientific_name: null, taxonomy_status: 'VERIFIED_TAXONOMY', taste: 'Gurih dan ringan', texture: null,
   processing_methods: [], similar_or_substitute_species: [], potential_buyer_segments: [], commercial_uses: [],
   physical_characteristics: null, limitations: [], sources: [],
 } as unknown as KnowledgeCard
@@ -45,14 +45,15 @@ describe('components shared by buyers and operators', () => {
     expect(text(container)).toBe('52 detik')
   })
 
-  it('translates the card labels and leaves the generated content in English', () => {
+  it('translates the card labels and marks the Indonesian card text only on an English page', () => {
     render(<KnowledgeCardView card={card} label="nila" lang="id" />)
     expect(screen.getByText('Rasa')).toBeTruthy()
-    expect(screen.getByText('Savory and mild').getAttribute('lang')).toBe('en')
+    expect(screen.getByText('Gurih dan ringan').getAttribute('lang')).toBeNull()
     expect(screen.getByText('19,4 g')).toBeTruthy()
     cleanup()
     render(<KnowledgeCardView card={card} label="nila" />)
     expect(screen.getByText('Taste')).toBeTruthy()
-    expect(screen.getByText('19.4 g')).toBeTruthy()
+    expect(screen.getByText('Gurih dan ringan').getAttribute('lang')).toBe('id')
+    expect(screen.getByText('19.4 g').getAttribute('lang')).toBeNull()
   })
 })
