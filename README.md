@@ -43,7 +43,7 @@ ada di [Getting started](#getting-started).
 
 - **Photo to lot.** A DINOv3 classifier suggests one of 11 species, behind a gate that rejects
   photos that are not fish. The operator confirms or corrects it, or names the species by hand.
-- **Knowledge cards.** Taste, texture, uses and substitutes, written in English from retrieved
+- **Knowledge cards.** Taste, texture, uses and substitutes, written in Indonesian from retrieved
   sources. A claim its cited source does not support is dropped.
 - **Marketplace and bidding** per kilogram, with search, matches for a saved buying profile, and
   reviews from winning buyers.
@@ -591,7 +591,7 @@ Cards are written by the writer-critic workflow on `gpt-6-luna` at `low` reasoni
 and a claim verifier keeps only claims its cited evidence supports.
 
 Miss any of those and the endpoint answers `502 knowledge retrieval is temporarily unavailable`.
-Even with all three, cards come back empty with the limitation `No information available yet` until an
+Even with all three, cards come back empty with the limitation `Belum ada informasi` until an
 approved corpus is ingested: generation is fail-closed and will not assert anything it cannot cite.
 That approval requires a human attestation and is deliberately not automated.
 

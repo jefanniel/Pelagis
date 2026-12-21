@@ -298,9 +298,9 @@ def _w21(a):
 
 
 def _w22(a):
-    # The app is English-only: a card whose prose is not English is the defect.
-    # Artifacts from before that rule carry only english_leak_rate (the opposite
-    # check), so their stored cards are re-scored here instead.
+    # Buyers read Indonesian: a card whose prose is not Indonesian is the defect.
+    # Older artifacts have no language_leak_rate, so their stored cards are
+    # scored here instead.
     from evals.cost_eval import language_leak
 
     paths = get(a, "cost_eval.summary.by_path") or {}
@@ -316,8 +316,8 @@ def _w22(a):
         return "not_measured", []
     leaking = any(r > 0 for r in rates.values())
     return ("open" if leaking else "resolved"), [
-        "cards whose prose is not English: " + ", ".join(f"{p} {r:.0%}" for p, r in rates.items()),
-        "expert, writer and verifier prompts require English output"]
+        "cards whose prose is not Indonesian: " + ", ".join(f"{p} {r:.0%}" for p, r in rates.items()),
+        "expert and writer prompts require Indonesian output"]
 
 
 def _w24(a):
@@ -593,8 +593,8 @@ REGISTRY: tuple[Finding, ...] = (
             "held-out real claim atoms: false support ≤ 0.10 and recall ≥ 0.80", _w29),
     Finding("W14", "low", "context construction", "Expert evidence truncated at 300 characters",
             "experts see whole chunks", _w14),
-    Finding("W22", "low", "prompting", "Card prose must be English (the app is English-only)",
-            "0% non-English cards", _w22),
+    Finding("W22", "low", "prompting", "Card prose must be Indonesian (buyers read Indonesian)",
+            "0% non-Indonesian cards", _w22),
     Finding("W27", "info", "cost", "Where the LLM money goes", "n/a", _w27),
     Finding("R1", "medium", "retrieval", "Retrieval is unnecessary at this corpus size and loses evidence",
             "every species' full evidence reaches its card", _r1),

@@ -2,9 +2,9 @@
 
 Matching is on characters, so a buyer halfway through "bandeng" already sees
 Bandeng, and "fillet" finds lots by what their card says about taste, texture
-and use. Cards are written in English and buyers type Indonesian, so "gurih" or
-"digoreng" is also looked up as the English term it stands for. When the query names a fish, the result also carries the other
-lots the matched fish's card lists as similar or substitute species (and lots
+and use. Cards are written in Indonesian, older snapshots in English, so "gurih"
+or "digoreng" is also looked up as the shared term it stands for. When the query
+names a fish, the result also carries the other lots the matched fish's card lists as similar or substitute species (and lots
 whose own card lists the matched fish): "besides Bandeng, this similar fish is
 on sale too". Those names come from the generated knowledge card, not from here.
 """
@@ -16,7 +16,7 @@ from apps.main_api.services.matching import fold_words, lot_characteristics, lot
 
 MIN_TERM_LENGTH = 2
 # Every name and most card sentences contain it, so it would match everything.
-# "ikan" for the Indonesian names, "fish" for the English cards; "rasa" (taste)
+# "ikan" for the Indonesian names, "fish" for older English cards; "rasa" (taste)
 # and "tekstur" only say which kind of word follows.
 _STOPWORDS = {"ikan", "fish", "rasa", "tekstur"}
 

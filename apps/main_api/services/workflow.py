@@ -40,10 +40,10 @@ from apps.main_api.services.retrieval import VerifiedRetriever
 
 logger = logging.getLogger(__name__)
 
-WORKFLOW_VERSION = "writer-critic-2-en"
+WORKFLOW_VERSION = "writer-critic-2-id"
 MAX_REVISIONS = 1
 
-WRITER_PROMPT = """Write claims for a fish knowledge card in plain English, ONLY from the evidence below.
+WRITER_PROMPT = """Write claims for a fish knowledge card in everyday Indonesian (bahasa Indonesia sehari-hari), ONLY from the evidence below. The evidence is in English; the claims are not.
 
 Rules:
 - One claim = one fact or one list item. Every claim cites the chunk_id that carries its fact.
@@ -53,7 +53,7 @@ Rules:
   similar_or_substitute_species <- substitutes.
 - Keep the scope of the evidence: if the evidence is about a processed product, a specific population, a projection, or one species of a multi-species label, the claim must say so too.
 - Do not infer anything that is not written. An empty field is better than a guess.
-- Name fish by their English common name when the evidence gives one.
+- Keep scientific names exactly as they are. Name fish by their Indonesian market name; keep the English common name only for a fish the evidence gives no Indonesian name for.
 Answer only JSON: {"claims": [{"field": "<field>", "chunk_ids": ["<chunk_id>"], "text": "<claim>"}]}
 """
 
@@ -77,7 +77,7 @@ def _parse_claims(reply) -> list[claim_verifier.Claim]:
     for item in data.get("claims", []):
         if not isinstance(item, dict):
             continue
-        # "teks" is the key of the Indonesian-era prompt; still read so replayed replies parse.
+        # "teks" is the key of an earlier prompt; still read so replayed replies parse.
         fld, text = item.get("field"), str(item.get("text") or item.get("teks") or "").strip()
         if fld not in claim_verifier.FIELD_EVIDENCE or not text:
             continue

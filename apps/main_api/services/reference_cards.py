@@ -8,34 +8,33 @@ these notes, and it says so in its limitations, because a filled-in field has
 no citation behind it.
 """
 
-# English, like the cards the generator writes, and worded so that every chip
+# Indonesian, like the cards the generator writes, and worded so that every chip
 # on the buyer preference form matches at least one card
-# (evals/tests/unit/test_matching.py checks this). Dish names with no English
-# equivalent keep the local name with a gloss. Similar species keep the
-# taxonomy name first: search links similar fish by that name.
+# (evals/tests/unit/test_matching.py checks this). Similar species keep the
+# taxonomy name alone: search and the agent look similar fish up by that name.
 REFERENCE: dict[str, tuple] = {
-    "tenggiri": ("Elongated body with faint vertical bars along its sides.", "Savory and not too oily.", "Firm with fine fibers and white flesh.",
-                 ["Fillet", "Smoked", "Fish balls"], ["Restaurants", "Fish ball processing", "Catering"], ["Kembung (Indian mackerel)"], ["Fish ball processors", "Seafood restaurants"]),
-    "tuna": ("Large cigar-shaped body with a prominent dorsal fin.", "Rich and full-flavoured.", "Firm and dense.",
-             ["Fresh loins", "Frozen", "Canned"], ["Export", "Japanese restaurants", "Canneries"], ["Tenggiri (Spanish mackerel)"], ["Exporters", "Premium restaurants"]),
-    "kembung": ("Small fish with a greenish back and silvery sides.", "Savory with a strong sea flavour.", "Soft and slightly oily.",
-                ["Pindang (salt-boiled)", "Smoked", "Fried"], ["Wet markets", "Pindang processing", "Food stalls"], ["Gembolo"], ["Pindang processors", "Market traders"]),
-    "bandeng": ("Silvery body with a deeply forked tail fin.", "Sweet and mild.", "Fine-textured with many small bones.",
-                ["Presto (pressure-cooked)", "Otak-otak (fish cake)", "Smoked"], ["Presto processing", "Catering", "Souvenir food"], ["Nila (Nile tilapia)"], ["Presto processors", "Souvenir food producers"]),
-    "gelama_bunga": ("Small silvery fish with a fairly large head.", "Mild and slightly sweet.", "Soft and falls apart easily.",
-                     ["Fried", "Pindang (salt-boiled)", "Surimi"], ["Wet markets", "Surimi processing"], ["Gulamah (croaker)"], ["Surimi processors", "Market traders"]),
-    "gembolo": ("Small silvery fish; the name covers several species depending on the region.", "Mild and savory.", "Soft.",
-                ["Fried", "Pindang (salt-boiled)", "Fish crackers"], ["Wet markets", "Food stalls", "Cracker processing"], ["Kembung (Indian mackerel)"], ["Market traders", "Cracker processors"]),
-    "gulamah": ("Silvery body with a slightly downturned mouth.", "Neutral and mild.", "Soft and moist.",
-                ["Surimi", "Fish balls", "Pindang (salt-boiled)"], ["Surimi processing", "Fish ball makers"], ["Kuniran (goatfish)"], ["Surimi processors"]),
-    "kuniran": ("Small reddish fish with a long yellow stripe.", "Mild and slightly sweet.", "Soft.",
-                ["Deep-fried", "Fish crackers", "Surimi"], ["Cracker processing", "Wet markets"], ["Gulamah (croaker)"], ["Cracker processors", "Market traders"]),
-    "mujair": ("Flat body with a long spiny dorsal fin.", "Mild with a slightly earthy taste.", "Firm and fibrous.",
-               ["Fried", "Grilled", "Steamed in banana leaf (pepes)"], ["Wet markets", "Food stalls", "Catering"], ["Nila (Nile tilapia)"], ["Market traders", "Caterers"]),
-    "senangin": ("Four long filaments below the head.", "Delicate and clean.", "Firm, and lifts easily off the bone.",
-                 ["Fillet", "Curry (gulai)", "Grilled"], ["Restaurants", "Hotels"], ["Tenggiri (Spanish mackerel)"], ["Restaurants", "Hotels"]),
-    "nila": ("Deep, flat body with dark vertical bars.", "Mild and clean.", "Firm and fibrous with white flesh.",
-             ["Fillet", "Grilled", "Fried"], ["Restaurants", "Catering", "Wet markets"], ["Mujair (Mozambique tilapia)"], ["Restaurants", "Caterers"]),
+    "tenggiri": ("Badan memanjang dengan garis tegak samar di sisinya.", "Gurih dan tidak terlalu berminyak.", "Padat, berserat halus, dagingnya putih.",
+                 ["Fillet", "Ikan asap", "Bakso ikan"], ["Restoran", "Pengolahan bakso ikan", "Katering"], ["Kembung"], ["Pengolah bakso ikan", "Restoran seafood"]),
+    "tuna": ("Badan besar seperti cerutu dengan sirip punggung menonjol.", "Gurih dan kuat.", "Padat.",
+             ["Loin segar", "Beku", "Kaleng"], ["Ekspor", "Restoran Jepang", "Pabrik pengalengan"], ["Tenggiri"], ["Eksportir", "Restoran premium"]),
+    "kembung": ("Ikan kecil dengan punggung kehijauan dan sisi keperakan.", "Gurih dengan rasa laut yang kuat.", "Lembut dan sedikit berminyak.",
+                ["Pindang", "Ikan asap", "Goreng"], ["Pasar tradisional", "Pengolahan pindang", "Warung makan"], ["Gembolo"], ["Pengolah pindang", "Pedagang pasar"]),
+    "bandeng": ("Badan keperakan dengan ekor bercabang dalam.", "Manis dan ringan.", "Halus dengan banyak duri kecil.",
+                ["Presto", "Otak-otak", "Ikan asap"], ["Pengolahan presto", "Katering", "Oleh-oleh"], ["Nila"], ["Pengolah presto", "Produsen oleh-oleh"]),
+    "gelama_bunga": ("Ikan kecil keperakan dengan kepala agak besar.", "Ringan dan sedikit manis.", "Lembut dan mudah hancur.",
+                     ["Goreng", "Pindang", "Surimi"], ["Pasar tradisional", "Pengolahan surimi"], ["Gulamah"], ["Pengolah surimi", "Pedagang pasar"]),
+    "gembolo": ("Ikan kecil keperakan. Nama ini dipakai untuk beberapa spesies, tergantung daerahnya.", "Ringan dan gurih.", "Lembut.",
+                ["Goreng", "Pindang", "Kerupuk ikan"], ["Pasar tradisional", "Warung makan", "Pengolahan kerupuk"], ["Kembung"], ["Pedagang pasar", "Pengolah kerupuk"]),
+    "gulamah": ("Badan keperakan dengan mulut agak ke bawah.", "Netral dan ringan.", "Lembut dan lembap.",
+                ["Surimi", "Bakso ikan", "Pindang"], ["Pengolahan surimi", "Pembuat bakso ikan"], ["Kuniran"], ["Pengolah surimi"]),
+    "kuniran": ("Ikan kecil kemerahan dengan garis kuning memanjang.", "Ringan dan sedikit manis.", "Lembut.",
+                ["Goreng kering", "Kerupuk ikan", "Surimi"], ["Pengolahan kerupuk", "Pasar tradisional"], ["Gulamah"], ["Pengolah kerupuk", "Pedagang pasar"]),
+    "mujair": ("Badan pipih dengan sirip punggung panjang berduri.", "Ringan dengan sedikit rasa tanah.", "Padat dan berserat.",
+               ["Goreng", "Bakar", "Pepes"], ["Pasar tradisional", "Warung makan", "Katering"], ["Nila"], ["Pedagang pasar", "Usaha katering"]),
+    "senangin": ("Ada empat sungut panjang di bawah kepala.", "Ringan dan bersih.", "Padat dan mudah lepas dari tulang.",
+                 ["Fillet", "Gulai", "Bakar"], ["Restoran", "Hotel"], ["Tenggiri"], ["Restoran", "Hotel"]),
+    "nila": ("Badan lebar dan pipih dengan garis tegak gelap.", "Ringan dan bersih.", "Padat, berserat, dagingnya putih.",
+             ["Fillet", "Bakar", "Goreng"], ["Restoran", "Katering", "Pasar tradisional"], ["Mujair"], ["Restoran", "Usaha katering"]),
 }
 
 
@@ -51,14 +50,24 @@ _FIELDS = {
 }
 
 _FIELD_NAMES = {
-    "physical_characteristics": "physical characteristics",
-    "taste": "taste",
-    "texture": "texture",
-    "processing_methods": "processing methods",
-    "commercial_uses": "commercial uses",
-    "similar_or_substitute_species": "similar species",
-    "potential_buyer_segments": "buyer segments",
+    "physical_characteristics": "ciri fisik",
+    "taste": "rasa",
+    "texture": "tekstur",
+    "processing_methods": "cara pengolahan",
+    "commercial_uses": "kegunaan untuk usaha",
+    "similar_or_substitute_species": "ikan pengganti",
+    "potential_buyer_segments": "calon pembeli",
 }
+
+
+# Cards published before the switch to Indonesian carry the English wording.
+_SUBSTITUTE_NOTES = (("catatan rujukan", "ikan pengganti"), ("reference notes", "similar species"))
+
+
+def substitutes_from_reference(card: dict) -> bool:
+    """Whether a limitation says the card's substitutes came from the notes."""
+    notes = " ".join(card.get("limitations") or [])
+    return any(source in notes and field in notes for source, field in _SUBSTITUTE_NOTES)
 
 
 def fill_from_reference(card: dict | None, species_id: str) -> dict | None:
@@ -81,8 +90,8 @@ def fill_from_reference(card: dict | None, species_id: str) -> dict | None:
             names.append(_FIELD_NAMES[field])
     if not names:
         return card
-    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-    note = f"The {listed} come from Pelagis's reference notes for this species, not from a cited source."
+    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " dan " + names[-1]
+    note = f"Keterangan {listed} diambil dari catatan rujukan Pelagis untuk ikan ini, bukan dari sumber yang dikutip."
     filled["limitations"] = [*(filled.get("limitations") or []), note]
     return filled
 
@@ -90,8 +99,8 @@ def fill_from_reference(card: dict | None, species_id: str) -> dict | None:
 # The label on every card built wholly from the reference notes: the demo seed's
 # cards and a lot published while card generation is unavailable.
 SAMPLE_CARD_LIMITATION = (
-    "This card is sample data from Pelagis's reference notes, not the result of a "
-    "verified source search. It cites no sources."
+    "Kartu ini data contoh dari catatan rujukan Pelagis, bukan hasil pencarian sumber "
+    "terverifikasi. Tidak ada sumber yang dikutip."
 )
 
 

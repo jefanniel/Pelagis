@@ -65,7 +65,7 @@ def test_blank_query_returns_everything():
     assert ids(result.matches) == ids(LOTS) and result.similar == []
 
 
-# The cards buyers search are in English; the buyers type Indonesian.
+# Older snapshots are in English; the buyers type Indonesian.
 CARDS = [
     _lot("tenggiri", taste="Savory and not too oily.", uses=["Fillet", "Smoked", "Fish balls"]),
     _lot("kembung", taste="Savory. Soft and slightly oily.", uses=["Deep-fried", "Canned"]),

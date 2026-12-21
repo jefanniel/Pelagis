@@ -30,7 +30,7 @@ def test_empty_evidence_never_builds_the_llm_client():
         raise AssertionError("LLM client constructed for empty evidence")
 
     card = KnowledgeGenerator(factory).generate(NILA, [])
-    assert card.sources == [] and card.limitations[0] == "No information available yet"
+    assert card.sources == [] and card.limitations[0] == "Belum ada informasi"
 
 
 def test_relational_identity_overrides_generated_text():

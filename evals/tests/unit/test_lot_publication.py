@@ -66,7 +66,7 @@ def test_empty_fields_of_the_graded_card_come_from_the_reference_notes():
     assert card["taste"] == GRADED["taste"]
     assert card["texture"] == REFERENCE["nila"][2]
     assert card["processing_methods"] == REFERENCE["nila"][3]
-    assert any("reference notes" in item and "taste" not in item for item in card["limitations"])
+    assert any("catatan rujukan" in item and "rasa" not in item for item in card["limitations"])
 
 
 def test_graded_card_for_another_species_is_not_published():
@@ -185,7 +185,7 @@ def test_publishing_without_a_key_uses_the_labelled_reference_card():
     [lot] = _publish_without_key(species_repo=_Species())
     card = lot.knowledge_snapshot
     assert lot.status == "active"
-    assert card["limitations"] == [SAMPLE_CARD_LIMITATION] and "sample data" in SAMPLE_CARD_LIMITATION
+    assert card["limitations"] == [SAMPLE_CARD_LIMITATION] and "data contoh" in SAMPLE_CARD_LIMITATION
     assert card["sources"] == []
     assert card["taste"] == REFERENCE["nila"][1] and card["common_name"] == "Nila"
     assert card["scientific_name"] == "Oreochromis niloticus"

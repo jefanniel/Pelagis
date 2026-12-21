@@ -86,7 +86,7 @@ def test_revision_happens_at_most_once():
 
 
 def test_writer_prompt_requires_english_and_keeping_scope():
-    assert "English" in workflow.WRITER_PROMPT and "scope" in workflow.WRITER_PROMPT
+    assert "in everyday Indonesian" in workflow.WRITER_PROMPT and "scope" in workflow.WRITER_PROMPT
 
 
 def test_prose_fields_are_split_into_sentences():

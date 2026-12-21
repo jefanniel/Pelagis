@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from apps.main_api.agent.accounting import mandate_status, money, price_stats
 from apps.main_api.agent.records import LotView, MandateRecord
 from apps.main_api.agent.screener import WITHHELD, ScreenResult, screen, untrusted
-from apps.main_api.services.reference_cards import REFERENCE, fill_from_reference
+from apps.main_api.services.reference_cards import REFERENCE, fill_from_reference, substitutes_from_reference
 
 # A lot must have more than this left to be proposable (spec section 7), so
 # search hides lots that are already too close to their end.
@@ -230,7 +230,7 @@ def get_price_stats(ctx: ToolContext, args: PriceStatsArgs) -> dict:
 
 def _resolve_substitutes(names: list[str], species) -> list[str]:
     """Species ids for card substitute names. Cards keep the taxonomy name first,
-    e.g. "Kembung (Indian mackerel)" (services/reference_cards.py)."""
+    e.g. "Kembung" or "Kembung (Indian mackerel)" (services/reference_cards.py)."""
     by_name = {}
     for sp in species:
         by_name[sp.normalized_label.casefold()] = sp.id
@@ -255,9 +255,7 @@ def get_knowledge_card(ctx: ToolContext, args: SpeciesArgs) -> dict:
         # Verified only when the card cites sources and the field was not filled
         # from the uncited notes (fill_from_reference names such fields in
         # limitations). Seeded fixture cards cite nothing.
-        notes = " ".join(card.get("limitations") or [])
-        filled_from_notes = "reference notes" in notes and "similar species" in notes
-        substitutes_verified = bool(snapshot.get("sources")) and not filled_from_notes
+        substitutes_verified = bool(snapshot.get("sources")) and not substitutes_from_reference(card)
     elif args.species_id.removeprefix("species_") in REFERENCE:
         card = fill_from_reference({"limitations": []}, args.species_id)
         source, substitutes_verified = "reference_notes", False
