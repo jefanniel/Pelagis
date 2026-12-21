@@ -93,6 +93,12 @@ export function speciesName(speciesId: string): string {
   return resolveSpecies(label).localName.toLowerCase()
 }
 
+/** "20 kg tenggiri, PPI Muara Angke": a lot as the buyer recognises it. */
+export function lotName(lot: { species_id: string; quantity_kg: string | number; landing_point: string | null }): string {
+  const name = `${kg(lot.quantity_kg)} ${speciesName(lot.species_id)}`
+  return lot.landing_point ? `${name}, ${lot.landing_point}` : name
+}
+
 /** `species_tenggiri` -> `Tenggiri`, for the start of a line or a title. */
 export function speciesTitle(speciesId: string): string {
   const name = speciesName(speciesId)

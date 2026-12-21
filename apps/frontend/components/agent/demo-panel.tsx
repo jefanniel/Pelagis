@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 import { Button } from '@/components/common/button'
 import { Sheet } from '@/components/common/sheet'
-import { rp } from '@/lib/agent/format'
+import { lotName, rp } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import { failureText, usePoll } from '@/lib/agent/use-poll'
 import { demoOutbid, demoReset, listProposals, type Proposal } from '@/lib/api/agent'
@@ -47,12 +47,12 @@ export function DemoPanel({
     if (!seen || (seen.status === 'placed' && p.status === 'pending')) byLot.set(p.lot.id, p)
   }
 
-  async function bot(lotId: string) {
+  async function bot(lotId: string, name: string) {
     setBusyLot(lotId)
     setNote(null)
     try {
       const result = await demoOutbid(lotId)
-      setNote(T.done(lotId, rp(result.amount_per_kg)))
+      setNote(T.done(name, rp(result.amount_per_kg)))
       void reload()
       onChange()
     } catch (cause) {
@@ -92,14 +92,15 @@ export function DemoPanel({
         <ul className="flex flex-col gap-3">
           {[...byLot.values()].map((p) => {
             const lotId = p.lot!.id
+            const name = lotName({ ...p.lot!, quantity_kg: p.quantity_kg ?? 0 })
             const pending = p.status === 'pending'
             return (
               <li key={lotId} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="text-num-sm break-all text-ink">{lotId}</p>
+                  <p className="text-body-sm text-ink">{name}</p>
                   <p className="text-body-sm text-ink-muted">{pending ? T.beatPendingHelp : T.outbidPlacedHelp}</p>
                 </div>
-                <Button variant="secondary" size="sm" loading={busyLot === lotId} onClick={() => bot(lotId)}>
+                <Button variant="secondary" size="sm" loading={busyLot === lotId} onClick={() => bot(lotId, name)}>
                   {pending ? T.beatPending : T.outbidPlaced}
                 </Button>
               </li>

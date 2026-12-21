@@ -273,14 +273,14 @@ export const ID = {
   },
 
   demo: {
-    title: 'Panel demo',
+    title: 'Simulasi pembeli lain',
     intro: 'Hanya muncul di mode demo. Bot pembeli memasang bid Rp1.000/kg di atas bid tertinggi dan di atas usulan yang menunggu.',
     empty: 'Belum ada lot dengan usulan. Tunggu agen mengirim usulan dulu.',
     beatPending: 'Bot mendahului usulan ini',
     beatPendingHelp: 'Menyetujui usulannya akan gagal cek ulang.',
     outbidPlaced: 'Bot menyalip bid Anda',
     outbidPlacedHelp: 'Agen bangun dan menyusun ulang rencana.',
-    done: (lot: string, perKg: string) => `Bot memasang ${perKg}/kg di ${lot}.`,
+    done: (lot: string, perKg: string) => `Bot memasang ${perKg}/kg di lot ${lot}.`,
     failed: 'Bid bot ditolak.',
     reset: 'Reset demo',
     resetHelp: 'Mengembalikan akun dan lot demo ke keadaan awal. Mandat, usulan, dan bid yang dibuat pengunjung terhapus.',

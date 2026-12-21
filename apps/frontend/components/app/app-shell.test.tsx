@@ -21,6 +21,7 @@ describe('AppShell language', () => {
   it('gives a buyer the Indonesian menu', () => {
     render(<AppShell session={session('buyer')}>x</AppShell>)
     expect(labels('Menu utama')).toEqual(['Marketplace', 'Agen', 'Profil belanja', 'Akun'])
+    expect(labels('Menu utama, ponsel')).toEqual(['Marketplace', 'Agen', 'Profil belanja', 'Akun'])
     expect(screen.getByRole('button', { name: 'Keluar' })).toBeTruthy()
     expect(screen.getByText(/Pembeli/)).toBeTruthy()
   })
