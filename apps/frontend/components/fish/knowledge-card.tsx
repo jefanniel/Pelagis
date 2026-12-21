@@ -10,6 +10,7 @@ import {
   Waves,
 } from '@phosphor-icons/react/dist/ssr'
 import type { IconProps } from '@phosphor-icons/react'
+import { isUnresolved } from '@/lib/species'
 import { TaxonomyQualifier } from '@/components/fish/taxonomy-qualifier'
 import { SourceList } from '@/components/fish/source-list'
 import type { KnowledgeCard } from '@/lib/api/fish'
@@ -60,6 +61,7 @@ export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardVie
   // Card text is Indonesian, so only an English page has to mark it.
   const textLang = lang === 'en' ? 'id' : undefined
   const protein = proteinFor(label)
+  const unresolved = isUnresolved(label)
   const provenance = cardProvenance(card)
   const HeaderIcon = provenance === 'verified' ? ShieldCheck : Info
 
@@ -76,10 +78,14 @@ export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardVie
       </header>
 
       <div className="flex flex-col gap-5">
-        {card.scientific_name && (
-          <p className="text-body max-w-[65ch] text-ink-muted italic">
-            {display(card.scientific_name)}
-          </p>
+        {unresolved ? (
+          <p className="text-body text-ink-muted">{SHARED[lang].species.unresolved}</p>
+        ) : (
+          card.scientific_name && (
+            <p className="text-body max-w-[65ch] text-ink-muted italic">
+              {display(card.scientific_name)}
+            </p>
+          )
         )}
 
         <TaxonomyQualifier status={card.taxonomy_status} label={label} lang={lang} />

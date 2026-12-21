@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from apps.main_api.contracts import RetrievedChunk, SpeciesRecord
 from apps.main_api.errors import InvalidGeneratedKnowledge, OpenCodeUnavailable
+from apps.main_api.services.unresolved import UNRESOLVED, UNRESOLVED_STATUS, is_unresolved
 
 SYSTEM_PROMPT = (
     Path(__file__).resolve().parents[1] / "prompts" / "knowledge_card_system.txt"
@@ -209,6 +210,8 @@ def _relational_identity(species: SpeciesRecord) -> tuple[str, str | None, str, 
     """Relational taxonomy always wins over the LLM: common name, scientific
     name, and status come from the species record, with per-label guardrails
     applied and their limitations appended."""
+    if is_unresolved(species.normalized_label):
+        return species.common_name_id, None, UNRESOLVED_STATUS, [UNRESOLVED[species.normalized_label]]
     scientific_name = species.scientific_name
     limitations: list[str] = []
     if species.normalized_label in TAXONOMY_GUARDRAILS:

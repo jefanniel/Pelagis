@@ -5,7 +5,7 @@ import { Logo } from '@/components/common/logo'
 import { SpeciesArt } from '@/components/fish/species-art'
 import { normaliseDashes } from '@/lib/format'
 import { formatProtein, proteinFor } from '@/lib/nutrition'
-import { resolveSpecies, speciesNameIn } from '@/lib/species'
+import { isUnresolved, resolveSpecies, speciesNameIn } from '@/lib/species'
 import { SHARED, type Lang } from '@/lib/strings/shared'
 import { discoverUrl } from '@/lib/qr'
 import type { KnowledgeCard } from '@/lib/api/fish'
@@ -39,6 +39,7 @@ export function QrCard({ lot, card, lang = 'en' }: { lot: Lot; card: KnowledgeCa
   const T = SHARED[lang].qr
   const protein = proteinFor(label)
   const url = discoverUrl(lot.public_slug)
+  const unresolved = isUnresolved(label)
   const scientific = card?.scientific_name ?? species.scientificName
   const fixedPhoto = QR_PHOTOS[label]
 
@@ -79,7 +80,11 @@ export function QrCard({ lot, card, lang = 'en' }: { lot: Lot; card: KnowledgeCa
         </div>
         <div>
           <h3 className="text-[clamp(1.5rem,5vw,2.25rem)] leading-none font-semibold">{name}</h3>
-          {scientific && <p className="mt-1 text-[0.8rem] italic opacity-75">{scientific}</p>}
+          {unresolved ? (
+            <p className="mt-1 text-[0.8rem] opacity-75">{SHARED[lang].species.unresolved}</p>
+          ) : (
+            scientific && <p className="mt-1 text-[0.8rem] italic opacity-75">{scientific}</p>
+          )}
         </div>
         {/* Centred in the space under the name, as in the reference card,
             rather than pinned to the bottom with a gap above. */}

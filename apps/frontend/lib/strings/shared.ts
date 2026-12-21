@@ -31,6 +31,7 @@ const EN = {
   },
   species: {
     verified: 'Verified',
+    unresolved: 'Scientific species not confirmed yet',
     photoOf: (name: string) => `Photo of ${name}`,
     illustrationFor: (name: string) => `Illustration for ${name}`,
   },
@@ -141,6 +142,7 @@ const ID: SharedStrings = {
   },
   species: {
     verified: 'Terverifikasi',
+    unresolved: 'Spesies ilmiah belum dipastikan',
     photoOf: (name) => `Foto ${name}`,
     illustrationFor: (name) => `Ilustrasi untuk ${name}`,
   },

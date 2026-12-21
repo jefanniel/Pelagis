@@ -59,14 +59,15 @@ const PHOTOS: Record<SpeciesLabel, string> = {
   tuna: '/tuna.jpeg',
 }
 
-// Follows the taxonomy seed: gembolo has no scientific name, tuna is genus-level.
+// Follows the taxonomy seed: gembolo and gelama_bunga have no scientific name
+// (the second until its species is confirmed), tuna is genus-level.
 // English names are the FishBase common names of the scientific name (tenggiri
 // shortened from "Narrow-barred Spanish mackerel", as the trade says). Gembolo
 // keeps its local name: it names different fish in different regions, so no
 // single English name is true of it.
 const NAMES: Record<SpeciesLabel, Omit<SpeciesNames, 'photo'>> = {
   bandeng: { commonName: 'Milkfish', localName: 'Bandeng', scientificName: 'Chanos chanos' },
-  gelama_bunga: { commonName: 'Yellow drum', localName: 'Gelama Bunga', scientificName: 'Nibea albiflora' },
+  gelama_bunga: { commonName: 'Gelama Bunga', localName: 'Gelama Bunga', scientificName: null },
   gembolo: { commonName: 'Gembolo', localName: 'Gembolo', scientificName: null },
   gulamah: { commonName: 'Leaftail croaker', localName: 'Gulamah', scientificName: 'Johnius trachycephalus' },
   kembung: { commonName: 'Island mackerel', localName: 'Kembung', scientificName: 'Rastrelliger faughni' },
@@ -87,6 +88,11 @@ export function resolveSpecies(label: string): SpeciesNames {
   // Open water, not a fish: showing some other species' photograph next to an
   // unrecognised label would misinform a buyer about what is in the lot.
   return { commonName: label, localName: label, scientificName: null, photo: '/sea.jpg' }
+}
+
+/** A label the model knows but whose species nobody has confirmed. */
+export function isUnresolved(label: string): boolean {
+  return isSpeciesLabel(label) && SPECIES[label].scientificName === null
 }
 
 /** The name a fish goes by on a page in that language: market name in Indonesian. */

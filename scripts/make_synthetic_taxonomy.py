@@ -42,7 +42,8 @@ ROWS = [
     ("tuna", "Thunnus spp.", "GENUS", "medium",
      "Common name covers several species, so taxonomy is locked at genus until expert verification."),
     ("bandeng", "Chanos chanos", "SPECIES", "high", UNVERIFIED),
-    ("gelama_bunga", "Nibea albiflora", "SPECIES", "medium", UNVERIFIED),
+    ("gelama_bunga", "", "UNRESOLVED", "low",
+     "Which species Indonesian markets sell under this name is not confirmed, so no scientific name is asserted."),
     ("gembolo", "", "VERNACULAR_AMBIGUOUS", "low",
      "Vernacular name maps to several species by region (Rastrelliger spp., Selaroides leptolepis, "
      "Caranx spp.), so no scientific name is asserted."),

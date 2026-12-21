@@ -641,6 +641,11 @@ facts scoped to the *Rastrelliger* mackerels). The verifier still drops a claim 
 carry, so a card field can stay empty even though its cell has a chunk (for example gembolo's taste).
 `python -m evals.corpus_gaps` lists any cell without evidence.
 
+**Gelama bunga has an empty card on purpose.** The corpus passages describe *Nibea albiflora*, and no source
+confirms that Indonesian markets sell that species under this name. Until someone does, the card shows
+"Spesies ilmiah belum dipastikan" and none of those passages is used. The CV label is unchanged. The switch is
+`apps/main_api/services/unresolved.py`.
+
 ## Evaluate
 
 Two evaluation suites feed one dashboard. Neither needs a database. The `evals/` suite reads the knowledge

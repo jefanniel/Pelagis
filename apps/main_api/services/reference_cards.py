@@ -8,10 +8,13 @@ these notes, and it says so in its limitations, because a filled-in field has
 no citation behind it.
 """
 
+from apps.main_api.services.unresolved import UNRESOLVED, UNRESOLVED_STATUS, is_unresolved
+
 # Indonesian, like the cards the generator writes, and worded so that every chip
 # on the buyer preference form matches at least one card
 # (evals/tests/unit/test_matching.py checks this). Similar species keep the
 # taxonomy name alone: search and the agent look similar fish up by that name.
+# gelama_bunga has no notes while its species is unresolved (unresolved.py).
 REFERENCE: dict[str, tuple] = {
     "tenggiri": ("Badan memanjang dengan garis tegak samar di sisinya.", "Gurih dan tidak terlalu berminyak.", "Padat, berserat halus, dagingnya putih.",
                  ["Fillet", "Ikan asap", "Bakso ikan"], ["Restoran", "Pengolahan bakso ikan", "Katering"], ["Kembung"], ["Pengolah bakso ikan", "Restoran seafood"]),
@@ -21,8 +24,6 @@ REFERENCE: dict[str, tuple] = {
                 ["Pindang", "Ikan asap", "Goreng"], ["Pasar tradisional", "Pengolahan pindang", "Warung makan"], ["Gembolo"], ["Pengolah pindang", "Pedagang pasar"]),
     "bandeng": ("Badan keperakan dengan ekor bercabang dalam.", "Manis dan ringan.", "Halus dengan banyak duri kecil.",
                 ["Presto", "Otak-otak", "Ikan asap"], ["Pengolahan presto", "Katering", "Oleh-oleh"], ["Nila"], ["Pengolah presto", "Produsen oleh-oleh"]),
-    "gelama_bunga": ("Ikan kecil keperakan dengan kepala agak besar.", "Ringan dan sedikit manis.", "Lembut dan mudah hancur.",
-                     ["Goreng", "Pindang", "Surimi"], ["Pasar tradisional", "Pengolahan surimi"], ["Gulamah"], ["Pengolah surimi", "Pedagang pasar"]),
     "gembolo": ("Ikan kecil keperakan. Nama ini dipakai untuk beberapa spesies, tergantung daerahnya.", "Ringan dan gurih.", "Lembut.",
                 ["Goreng", "Pindang", "Kerupuk ikan"], ["Pasar tradisional", "Warung makan", "Pengolahan kerupuk"], ["Kembung"], ["Pedagang pasar", "Pengolah kerupuk"]),
     "gulamah": ("Badan keperakan dengan mulut agak ke bawah.", "Netral dan ringan.", "Lembut dan lembap.",
@@ -104,6 +105,25 @@ SAMPLE_CARD_LIMITATION = (
 )
 
 
+def unresolved_card(label: str, common_name: str | None = None) -> dict:
+    """The card of a label whose species is not confirmed: its name and why the
+    rest is empty."""
+    return {
+        "common_name": common_name or label.replace("_", " ").title(),
+        "scientific_name": None,
+        "taxonomy_status": UNRESOLVED_STATUS,
+        "physical_characteristics": None,
+        "taste": None,
+        "texture": None,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [UNRESOLVED[label]],
+        "sources": [],
+    }
+
+
 def reference_card(species_id: str, *, common_name: str | None = None, scientific_name: str | None = None,
                    taxonomy_status: str | None = None) -> dict | None:
     """A whole card from the reference notes, labelled as sample data, with no
@@ -114,6 +134,8 @@ def reference_card(species_id: str, *, common_name: str | None = None, scientifi
     the card (the lot page, the agent's get_knowledge_card) can tell it is
     unverified."""
     label = species_id.removeprefix("species_")
+    if is_unresolved(label):
+        return unresolved_card(label, common_name)
     entry = REFERENCE.get(label)
     if entry is None:
         return None
