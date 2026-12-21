@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { KnowledgeCardView } from '@/components/fish/knowledge-card'
+import { SpeciesHeader } from '@/components/fish/species-header'
 import { BidHistory } from '@/components/lot/bid-history'
 import { Countdown } from '@/components/lot/countdown'
 import type { Bid } from '@/lib/api/commerce'
@@ -43,6 +44,20 @@ describe('components shared by buyers and operators', () => {
     expect(text(container)).toBe('4 menit 32 detik')
     rerender(<Countdown endsAt="2026-12-19T00:00:52Z" now={now} lang="id" />)
     expect(text(container)).toBe('52 detik')
+  })
+
+  it('says the species of gelama bunga is not confirmed, even over a stored scientific name', () => {
+    const stored = { ...card, scientific_name: 'Nibea albiflora' }
+    const { container } = render(
+      <>
+        <SpeciesHeader label="gelama_bunga" scientificName="Nibea albiflora" verified lang="id" />
+        <KnowledgeCardView card={stored} label="gelama_bunga" lang="id" />
+      </>,
+    )
+    expect(screen.getByRole('heading', { name: 'Gelama Bunga' })).toBeTruthy()
+    expect(screen.getAllByText('Spesies ilmiah belum dipastikan')).toHaveLength(2)
+    expect(container.textContent).not.toMatch(/albiflora|Yellow drum|Terverifikasi/)
+    expect(screen.getByText('Protein per 100 g').parentElement?.textContent).not.toMatch(/19/)
   })
 
   it('translates the card labels and marks the Indonesian card text only on an English page', () => {
