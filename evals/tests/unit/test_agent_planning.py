@@ -148,3 +148,23 @@ def test_a_proposal_records_the_landing_time(repo):
     _run(repo, [propose("l30"), propose("l20"), FINISH])
     evidence = {p.lot_id: p.evidence["lot"] for p in repo.proposals("m1")}
     assert evidence["l30"]["landed_at"] == landed.isoformat() and evidence["l20"]["landed_at"] is None
+
+
+# --- R10: lots of 20, 25 and 15 kg, target 50 ----------------------------------------------
+
+def _r10():
+    return next(s for s in SCENARIOS if s.id == "R10")
+
+
+def test_45_of_50_kg_finishes_cleanly_when_the_last_lot_would_overshoot():
+
+    result = run_scenario(_r10(), _llm(propose("l20"), propose("l25"), FINISH))
+    assert result["passed"], result
+    assert sorted(result["proposals"]) == ["l20 @ 66000.00", "l25 @ 66000.00"]
+    assert result["terminal_action"] == "proposed"
+    assert "COVERAGE_SHORT" not in json.dumps(result, default=str)
+
+
+def test_r10_fails_the_60_kg_overshoot():
+    over = run_scenario(_r10(), _llm(propose("l20"), propose("l25"), propose("l15"), FINISH))
+    assert not over["passed"]

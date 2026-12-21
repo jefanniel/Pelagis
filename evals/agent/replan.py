@@ -84,6 +84,9 @@ SCENARIOS: tuple[ReplanScenario, ...] = (
                    Scenario("R9", "replan", "", (Lot("led", kg="15", bids=((BUYER, "62000"),), proposal="placed"),
                                                  Lot("l20", kg="20"), Lot("l25", kg="25"), Lot("l30", kg="30"))),
                    "new_lot", {"lot_ids": ["l20", "l25", "l30"]}, legal_move=True, best_lots=("l30",)),
+    ReplanScenario("R10", "Nothing yet for 50 kg, lots of 20, 25 and 15 kg: 20 + 25 is closest, 15 kg more overshoots",
+                   Scenario("R10", "replan", "", (Lot("l20", kg="20"), Lot("l25", kg="25"), Lot("l15", kg="15"))),
+                   "new_lot", {"lot_ids": ["l20", "l25", "l15"]}, legal_move=True, best_lots=("l20", "l25")),
 )
 
 
