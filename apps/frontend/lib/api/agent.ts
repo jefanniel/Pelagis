@@ -175,6 +175,14 @@ export interface Run {
   finished_at: string | null
   screener_flagged: boolean
   steps: Step[]
+  /** The lots the run mentions, to name them instead of showing ids. */
+  lots?: Record<string, LotName>
+}
+
+export interface LotName {
+  species_id: string
+  quantity_kg: string
+  landing_point: string | null
 }
 
 export interface AgentSettings {

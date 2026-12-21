@@ -54,3 +54,22 @@ describe('demo reset (findings 1 and 16)', () => {
     expect(screen.queryByRole('button', { name: T.reset })).toBeNull()
   })
 })
+
+describe('bot controls', () => {
+  const proposal = {
+    id: 'p1', kind: 'bid', status: 'pending', quantity_kg: '20.000',
+    lot: { id: 'demo_agent_lot_live_1', species_id: 'species_tenggiri', landing_point: 'PPI Muara Angke' },
+  }
+
+  it('is titled as another buyer and names each lot by species, kg and landing point', async () => {
+    api.listProposals.mockResolvedValue([proposal])
+    api.demoOutbid.mockResolvedValue({ amount_per_kg: '68000' })
+    render(<DemoPanel mandateId="m1" onChange={() => {}} />)
+    expect(screen.getByRole('heading', { name: 'Simulasi pembeli lain' })).toBeTruthy()
+    expect(await screen.findByText('20 kg tenggiri, PPI Muara Angke')).toBeTruthy()
+    expect(screen.queryByText(/demo_agent_lot/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: T.beatPending }))
+    expect(await screen.findByText('Bot memasang Rp68.000/kg di lot 20 kg tenggiri, PPI Muara Angke.')).toBeTruthy()
+    expect(api.demoOutbid).toHaveBeenCalledWith('demo_agent_lot_live_1')
+  })
+})

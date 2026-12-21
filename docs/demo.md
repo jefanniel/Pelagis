@@ -18,7 +18,7 @@ Set these in `.env`, then restart the API:
 | --- | --- | --- |
 | `PELAGIS_AGENT_ENABLED` | `1` | Turns the agent on (the kill switch) |
 | `PELAGIS_AGENT_WORKER_ENABLED` | `1` | The worker thread that answers events |
-| `PELAGIS_AGENT_DEMO_MODE` | `1` | The bot endpoint and the demo panel. Off in production unless you are presenting |
+| `PELAGIS_AGENT_DEMO_MODE` | `1` | The bot endpoint and the demo panel ("Simulasi pembeli lain" on the mandate page). Off in production unless you are presenting |
 | `PELAGIS_DEMO_DATA` | `1` | The demo logins `rian` and `dewi`, the demo lots, and "Reset demo" in the demo panel |
 | `PELAGIS_AGENT_PROVIDER` | `opencode_go`, or `gemini` on a billed project | Don't rely on the Gemini free tier during a live demo: its rate limit can stall a turn on camera |
 
