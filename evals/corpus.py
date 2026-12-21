@@ -33,7 +33,7 @@ DATASET_DIR = Path(__file__).resolve().parent / "datasets"
 # chunks and generation.TAXONOMY_GUARDRAILS; common names are the UI labels.
 SPECIES_FIXTURE: dict[str, tuple[str, str | None, str, str]] = {
     "bandeng": ("Bandeng", "Chanos chanos", "species", "VERIFIED_TAXONOMY"),
-    "gelama_bunga": ("Gelama Bunga", "Nibea albiflora", "species", "VERIFIED_TAXONOMY"),
+    "gelama_bunga": ("Gelama Bunga", None, "unresolved", "TAXONOMY_REVIEW_REQUIRED"),
     "gembolo": ("Gembolo", None, "unresolved", "TAXONOMY_REVIEW_REQUIRED"),
     "gulamah": ("Gulamah", "Johnius trachycephalus", "species", "VERIFIED_TAXONOMY"),
     "kembung": ("Kembung", "Rastrelliger faughni", "species", "VERIFIED_TAXONOMY"),
