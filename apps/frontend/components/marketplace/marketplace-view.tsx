@@ -360,7 +360,7 @@ export function MarketplaceView({
                 {T.similarTitle}
               </h2>
               <p className="text-body-sm mt-1 max-w-[60ch] text-ink-muted">
-                {/* The API names fish as their English cards do. */}
+                {/* Older cards name fish in English. */}
                 {T.similarIntro(similarTo.map(marketName).join(', '))}
               </p>
               {grid(similar)}

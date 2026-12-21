@@ -36,9 +36,10 @@ const BUSINESS_TYPES = [
   'exporter',
 ].map((value) => ({ value, label: T.businessTypes[value] }))
 
-// The saved values, shown through T.chips. Worded as the English knowledge cards word them. The API folds inflection
-// ("fried", "frying", "Deep-fried") and ignores negated words ("not too oily"),
-// so these only need to name the idea.
+// The saved values, shown through T.chips. The API matches them to the
+// Indonesian card text ("goreng" is "fried"), folds inflection ("frying",
+// "Deep-fried") and ignores negated words ("tidak terlalu berminyak"), so these
+// only need to name the idea.
 const USES = ['fried', 'grilled', 'fillet', 'smoked', 'steamed', 'boiled', 'fish balls', 'curry', 'canned']
 const CHARS = ['savory', 'firm', 'soft', 'mild', 'sweet', 'oily', 'white flesh']
 

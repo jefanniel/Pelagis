@@ -22,18 +22,18 @@ export interface KnowledgeCardViewProps {
   card: KnowledgeCard
   /** Normalized CV label, so MIXED_TAXONOMY on tuna can name the genus. */
   label: string
-  /** Headings and labels. The card itself is generated in English either way. */
+  /** Headings and labels. The card itself is generated in Indonesian either way. */
   lang?: Lang
 }
 
-// Cards built wholly from the reference notes carry this limitation (in English,
-// or in the Indonesian it was first written in): the demo seed's, and a lot
+// Cards built wholly from the reference notes carry this limitation (in
+// Indonesian, or in English on older snapshots): the demo seed's, and a lot
 // published while card generation was unavailable. SAMPLE_CARD_LIMITATION in
 // apps/main_api/services/reference_cards.py.
 const SAMPLE_CARD = /sample data|data contoh|fixture/i
 // A published card whose empty fields were filled from Pelagis's reference
 // notes says so; apps/main_api/services/reference_cards.py.
-const REFERENCE_NOTES = /reference notes/i
+const REFERENCE_NOTES = /catatan rujukan|reference notes/i
 
 type Provenance = 'verified' | 'sample' | 'reference' | 'unavailable'
 
@@ -57,6 +57,8 @@ export function cardProvenance(card: KnowledgeCard): Provenance {
  */
 export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardViewProps) {
   const T = SHARED[lang].card
+  // Card text is Indonesian, so only an English page has to mark it.
+  const textLang = lang === 'en' ? 'id' : undefined
   const protein = proteinFor(label)
   const provenance = cardProvenance(card)
   const HeaderIcon = provenance === 'verified' ? ShieldCheck : Info
@@ -83,11 +85,11 @@ export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardVie
         <TaxonomyQualifier status={card.taxonomy_status} label={label} lang={lang} />
 
         <dl className="flex flex-col gap-2">
-          <FactRow icon={ForkKnife} label={T.taste} value={card.taste} empty={T.noEvidence} />
-          <FactRow icon={Waves} label={T.texture} value={card.texture} empty={T.noEvidence} />
-          <FactRow icon={CookingPot} label={T.suitableFor} value={joined(card.processing_methods)} empty={T.noEvidence} />
-          <FactRow icon={ArrowsClockwise} label={T.substitutes} value={joined(card.similar_or_substitute_species)} empty={T.noEvidence} />
-          <FactRow icon={ShoppingCart} label={T.buyers} value={joined(card.potential_buyer_segments)} empty={T.noEvidence} />
+          <FactRow icon={ForkKnife} label={T.taste} value={card.taste} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={Waves} label={T.texture} value={card.texture} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={CookingPot} label={T.suitableFor} value={joined(card.processing_methods)} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={ArrowsClockwise} label={T.substitutes} value={joined(card.similar_or_substitute_species)} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={ShoppingCart} label={T.buyers} value={joined(card.potential_buyer_segments)} empty={T.noEvidence} lang={textLang} />
           <FactRow
             icon={Barbell}
             label={T.protein}
@@ -108,16 +110,16 @@ export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardVie
         </dl>
 
         {card.physical_characteristics && (
-          <Field heading={T.physicalTraits} body={card.physical_characteristics} />
+          <Field heading={T.physicalTraits} body={card.physical_characteristics} lang={textLang} />
         )}
-        <ChipList heading={T.commercialUses} items={card.commercial_uses} />
+        <ChipList heading={T.commercialUses} items={card.commercial_uses} lang={textLang} />
 
         {card.limitations.length > 0 && (
           <section aria-labelledby="knowledge-limitations">
             <h3 id="knowledge-limitations" className="text-label mb-2 text-ink">
               {T.limitations}
             </h3>
-            <ul lang="en" className="text-body-sm flex flex-col gap-2 text-ink-muted">
+            <ul lang={textLang} className="text-body-sm flex flex-col gap-2 text-ink-muted">
               {card.limitations.map((item) => (
                 <li key={item}>{display(item)}</li>
               ))}
@@ -144,12 +146,15 @@ function FactRow({
   value,
   empty,
   note,
+  lang,
 }: {
   icon: ComponentType<IconProps>
   label: string
   value: string | null
   empty: string
   note?: React.ReactNode
+  /** Language of the value, where it differs from the page. */
+  lang?: string
 }) {
   return (
     <div className="flex items-start gap-3 rounded-xl border border-line px-3 py-2.5">
@@ -159,7 +164,7 @@ function FactRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4">
         <dt className="text-label shrink-0 text-ink sm:w-36">{label}</dt>
         <dd className="min-w-0 flex-1">
-          <p lang={value ? 'en' : undefined} className={value ? 'text-body text-ink' : 'text-body-sm text-ink-muted'}>
+          <p lang={value ? lang : undefined} className={value ? 'text-body text-ink' : 'text-body-sm text-ink-muted'}>
             {value ? display(value) : empty}
           </p>
           {note && <p className="text-body-sm mt-0.5 text-ink-muted">{note}</p>}
@@ -169,21 +174,21 @@ function FactRow({
   )
 }
 
-function Field({ heading, body }: { heading: string; body: string }) {
+function Field({ heading, body, lang }: { heading: string; body: string; lang?: string }) {
   return (
     <section>
       <h3 className="text-label mb-1 text-ink">{heading}</h3>
-      <p lang="en" className="text-body max-w-[65ch] text-ink-muted">{display(body)}</p>
+      <p lang={lang} className="text-body max-w-[65ch] text-ink-muted">{display(body)}</p>
     </section>
   )
 }
 
-function ChipList({ heading, items }: { heading: string; items: string[] }) {
+function ChipList({ heading, items, lang }: { heading: string; items: string[]; lang?: string }) {
   if (items.length === 0) return null
   return (
     <section>
       <h3 className="text-label mb-2 text-ink">{heading}</h3>
-      <ul lang="en" className="text-body-sm flex flex-col gap-1 text-ink-muted">
+      <ul lang={lang} className="text-body-sm flex flex-col gap-1 text-ink-muted">
         {items.map((item) => (
           <li key={item}>{display(item)}</li>
         ))}

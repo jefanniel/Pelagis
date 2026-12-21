@@ -84,8 +84,8 @@ export function QrCard({ lot, card, lang = 'en' }: { lot: Lot; card: KnowledgeCa
         {/* Centred in the space under the name, as in the reference card,
             rather than pinned to the bottom with a gap above. */}
         <dl className="flex flex-1 flex-col justify-center gap-2">
-          <Row icon={ForkKnife} label={T.taste} value={card?.taste} generated />
-          <Row icon={Waves} label={T.texture} value={card?.texture} generated />
+          <Row icon={ForkKnife} label={T.taste} value={card?.taste} lang={lang === 'en' ? 'id' : undefined} />
+          <Row icon={Waves} label={T.texture} value={card?.texture} lang={lang === 'en' ? 'id' : undefined} />
           <Row icon={Barbell} label={T.protein} value={protein ? formatProtein(protein, lang) : null} />
         </dl>
       </div>
@@ -97,20 +97,20 @@ function Row({
   icon: Icon,
   label,
   value,
-  generated = false,
+  lang,
 }: {
   icon: ComponentType<IconProps>
   label: string
   value: string | null | undefined
-  /** From the knowledge card, which is always in English. */
-  generated?: boolean
+  /** Set on knowledge-card text, which is Indonesian, on an English page. */
+  lang?: string
 }) {
   return (
     <div className="flex items-start gap-2 rounded-lg border border-[#0b1f33]/15 px-2 py-1.5">
       <Icon size={16} className="mt-0.5 shrink-0" aria-hidden />
       <div className="min-w-0">
         <dt className="text-[0.625rem] font-medium uppercase opacity-70">{label}</dt>
-        <dd lang={generated && value ? 'en' : undefined} className="line-clamp-2 text-[0.75rem] leading-snug">{value ? normaliseDashes(value) : '-'}</dd>
+        <dd lang={value ? lang : undefined} className="line-clamp-2 text-[0.75rem] leading-snug">{value ? normaliseDashes(value) : '-'}</dd>
       </div>
     </div>
   )
