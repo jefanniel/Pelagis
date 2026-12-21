@@ -1,5 +1,5 @@
 # Commits git blame skips. Enable locally with:
 #   git config blame.ignoreRevsFile .git-blame-ignore-revs
 
-# chore: normalize line endings to lf (PR #24): line-ending normalization only, no content change.
-27ef9d489f50d2a6a9cfe113a9f5f3fab4cd405d
+# chore: normalize line endings to lf (PR #24, commit c039585): line-ending normalization only, no content change.
+c03958541cc68984ef4e7a73a36447812495a66a
