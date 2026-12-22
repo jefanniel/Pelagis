@@ -56,7 +56,7 @@ ada di [Getting started](#getting-started).
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | API | Python, FastAPI, Pydantic, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL 16 with pgvector |
-| Agent and cards | LangChain; `gpt-6-luna` through OpenCode Go by default, Gemini as an optional agent provider |
+| Agent and cards | LangChain; DeepSeek `deepseek-v4.1-flash-1214` through Aivokey's OpenAI-compatible API by default, with one Gemini `gemini-3.5-flash-lite` retry when a call times out, gets a 5xx or a 429. OpenCode Go (`gpt-6-luna`) stays selectable |
 | Retrieval | `intfloat/multilingual-e5-base` embeddings |
 | Species identification | PyTorch, DINOv3 ViT-L/16, SigLIP ViT-B/16 as the fish gate |
 | Tests | pytest, Vitest with Testing Library, Playwright |
@@ -76,8 +76,9 @@ To run the API and frontend on your machine:
 
 Optional:
 
-- `OPENCODE_GO_API_KEY`, for agent runs, mandate drafts and generated cards. Without it you can still
-  sign in, publish, bid, fill in a mandate by hand and approve seeded proposals.
+- `PELAGIS_AIVOKEY_BASE_URL` and `PELAGIS_AIVOKEY_API_KEY`, for agent runs, mandate drafts and generated
+  cards. Without them you can still sign in, publish, bid, fill in a mandate by hand and approve seeded
+  proposals. `GEMINI_API_KEY` adds the fallback.
 - The model export, for photo identification. See
   [AI species identification](#ai-species-identification). Without it the operator names the species.
 
@@ -90,11 +91,13 @@ Copy `.env.example` to `.env`. It lists every application setting with a comment
 | `PELAGIS_DATABASE_URL` | the local compose database | Required. The API does not start without it |
 | `PELAGIS_DEMO_DATA` | `0` | **Set to `1` to get the demo logins and lots** |
 | `PELAGIS_SESSION_SECRET` | blank | Signs login cookies. Blank: everyone is signed out when the API restarts |
-| `OPENCODE_GO_API_KEY` | blank | Model access for the agent, mandate drafts and cards |
+| `PELAGIS_AIVOKEY_BASE_URL`, `PELAGIS_AIVOKEY_API_KEY` | blank | DeepSeek access for the agent, mandate drafts and cards |
+| `GEMINI_API_KEY` | blank | Optional. A DeepSeek call that times out, gets a 5xx or a 429 goes once to Gemini |
+| `PELAGIS_CARD_PROVIDER` | `deepseek` | `opencode_go` writes cards on OpenCode Go instead (needs `OPENCODE_GO_API_KEY`) |
 | `PELAGIS_AGENT_ENABLED` | `0` | The agent's kill switch. `1` allows runs and drafts |
 | `PELAGIS_AGENT_WORKER_ENABLED` | `0` | `1` starts the worker that answers auction events |
 | `PELAGIS_AGENT_DEMO_MODE` | `0` | `1` adds the rival-bot buttons to the demo panel |
-| `PELAGIS_AGENT_PROVIDER` | `opencode_go` | `gemini` needs `GEMINI_API_KEY`, `PELAGIS_GEMINI_MODEL` and, outside Docker, `pip install -e '.[gemini]'` |
+| `PELAGIS_AGENT_PROVIDER` | `deepseek` | `opencode_go` needs `OPENCODE_GO_API_KEY`. `gemini` needs `GEMINI_API_KEY`, `PELAGIS_GEMINI_MODEL` and, outside Docker, `pip install -e '.[gemini]'` |
 | `PELAGIS_CV_SERVICE_URL` | `http://localhost:8001` | Where the API sends photos |
 | `PELAGIS_FRONTEND_PORT`, `PELAGIS_MAIN_API_PORT` | `3000`, `8000` | Ports for Docker and `run_local.sh` |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | The API address the browser calls, compiled into the frontend |
@@ -112,7 +115,8 @@ cd Pelagis
 cp .env.example .env
 ```
 
-Open `.env` and set `PELAGIS_DEMO_DATA=1`. To run the agent, also set `OPENCODE_GO_API_KEY`,
+Open `.env` and set `PELAGIS_DEMO_DATA=1`. To run the agent, also set `PELAGIS_AIVOKEY_BASE_URL`,
+`PELAGIS_AIVOKEY_API_KEY`,
 `PELAGIS_AGENT_ENABLED=1` and `PELAGIS_AGENT_WORKER_ENABLED=1`.
 
 ### Option A: everything in Docker
@@ -322,7 +326,7 @@ Browser ──HTTP──> Frontend :3000
    └────HTTP────> Main API :8000 ──> CV service :8001 ──> DINOv3 (CPU or CUDA)
                       │
                       ├──> PostgreSQL + pgvector :55432
-                      └──> OpenCode Go (knowledge cards, agent)
+                      └──> DeepSeek on Aivokey (knowledge cards, agent), Gemini once on failure
 ```
 
 ## API surface
@@ -575,7 +579,8 @@ ever lists non-fish seafood, move those prompts in `apps/cv_service/fish_gate.py
 Generated cards need three things. Without a key, a published lot gets a reference-notes card labelled
 as sample data.
 
-1. `OPENCODE_GO_API_KEY` in `.env`.
+1. `PELAGIS_AIVOKEY_BASE_URL` and `PELAGIS_AIVOKEY_API_KEY` in `.env` (or `PELAGIS_CARD_PROVIDER=opencode_go`
+   with `OPENCODE_GO_API_KEY`).
 2. The E5 weights in the local Hugging Face cache. The embedder is constructed with
    `local_files_only=True` so a request never triggers a download, which means fetching it once, on
    purpose:
@@ -586,9 +591,10 @@ as sample data.
 
 3. An approved corpus in the database (below). The Docker image already includes the E5 weights.
 
-Cards are written by the writer-critic workflow on `gpt-6-luna` at `low` reasoning effort
-(`PELAGIS_OPENCODE_GO_REASONING_EFFORT`, default `low`): one writer call drafts one claim per fact,
-and a claim verifier keeps only claims its cited evidence supports.
+Cards are written by the writer-critic workflow on `deepseek-v4.1-flash-1214` (on OpenCode Go:
+`gpt-6-luna` at `PELAGIS_OPENCODE_GO_REASONING_EFFORT`, default `low`): one writer call drafts one claim
+per fact, and a claim verifier keeps only claims its cited evidence supports. A call Gemini served
+instead is listed in the job trace under `served_by`.
 
 Miss any of those and the endpoint answers `502 knowledge retrieval is temporarily unavailable`.
 Even with all three, cards come back empty with the limitation `Belum ada informasi` until an
@@ -888,7 +894,7 @@ the review critique. A change without a source finding does not go in.
 | `Missing .venv` | No virtualenv found at `.venv`. The script accepts both `bin/` (POSIX) and `Scripts/` (Windows) layouts |
 | `/health` reports `taxonomy_seeded: false` | The species table is empty. Run `"$PY" -m scripts.make_synthetic_taxonomy`, then `"$PY" -m scripts.seed_taxonomy` |
 | Identification returns 503 | The CV service is down or was never started (no torch). Use `POST /api/v1/fish/manual` to keep publishing |
-| Knowledge card returns 502 | `OPENCODE_GO_API_KEY` is blank or OpenCode Go is unreachable. Identification and verification are unaffected |
+| Knowledge card returns 502 | The card provider's key is blank, or the provider (and the Gemini fallback, if set) is unreachable. Identification and verification are unaffected |
 | Knowledge card returns 409 | The prediction is still `pending`. Verify the species first |
 | `EADDRINUSE` on startup | A previous run is still bound. Override the port, or stop the old process |
 | Frontend loads but every request fails | Check the `API base` line the run script prints. It is compiled into the browser bundle, so it must be reachable *from the browser*, never an internal hostname |
