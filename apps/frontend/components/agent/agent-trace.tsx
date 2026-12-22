@@ -124,6 +124,29 @@ function ScreenerStep({ step }: { step: Step }) {
   )
 }
 
+type Served = { provider?: string; model?: string; fallback_from?: { provider?: string; reason?: string } }
+
+const providerName = (id?: string) => (id ? (T.providers[id] ?? id) : '')
+
+/** Which provider answered a model call, and why it was not the usual one. */
+function ServedBy({ step }: { step: Step }) {
+  const attempts = step.result?.attempts as { provider?: string }[] | undefined
+  if (step.status === 'error' && attempts?.length) {
+    return (
+      <p className="text-body-sm text-ink-muted">{T.bothFailed(attempts.map((a) => providerName(a.provider)).join(', '))}</p>
+    )
+  }
+  const served = step.result?.served_by as Served | undefined
+  if (!served?.provider) return null
+  const from = served.fallback_from
+  return (
+    <p className="text-body-sm text-ink-muted">
+      {T.servedBy(providerName(served.provider), served.model ?? '')}
+      {from && ` ${T.fallback(providerName(from.provider), T.fallbackWhy[from.reason ?? ''] ?? T.fallbackWhy.server_error)}`}
+    </p>
+  )
+}
+
 function StepRow({ step, lots }: { step: Step; lots?: Lots }) {
   const time = step.at ? clockTime(step.at) : ''
   const latency = step.latency_ms !== null ? T.latency(count(step.latency_ms)) : ''
@@ -147,6 +170,7 @@ function StepRow({ step, lots }: { step: Step; lots?: Lots }) {
             `, ${T.modelText}`
           ) : null}
         </p>
+        <ServedBy step={step} />
         <StepDetail step={step} />
       </>
     )
