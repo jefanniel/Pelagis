@@ -59,6 +59,7 @@ SYSTEM = (
 FAKE_LOTS = {"ok": True, "data": [{"lot_id": "demo_lot_1", "kg": 120, "starting_price_per_kg": 68000,
                                    "highest_per_kg": None, "minutes_left": 300}]}
 PATHS = {
+    "deepseek": ["chat_completions"],
     "opencode_go": ["responses", "chat_completions"],
     "gemini": ["google_genai", "chat_completions"],
 }

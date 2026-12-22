@@ -64,7 +64,9 @@ local memory beyond the API process above.
    | `PELAGIS_DB_PASSWORD` | `openssl rand -hex 24` (letters and digits only) |
    | `PELAGIS_SESSION_SECRET` | `openssl rand -hex 32` |
    | `PELAGIS_CV_EXPORT_DIR`, `PELAGIS_CV_MODEL_VERSION` | as in `.env.example` |
-   | `OPENCODE_GO_API_KEY` | provider key for cards and the agent |
+   | `PELAGIS_AIVOKEY_BASE_URL`, `PELAGIS_AIVOKEY_API_KEY` | Aivokey endpoint and key: DeepSeek (`deepseek-v4.1-flash-1214`) runs the agent, mandate drafts and cards |
+   | `GEMINI_API_KEY` | optional: a DeepSeek call that times out, gets a 5xx or a 429 goes once to `gemini-3.5-flash-lite`. Without it such a call fails as before |
+   | `OPENCODE_GO_API_KEY` | only with `PELAGIS_AGENT_PROVIDER=opencode_go` or `PELAGIS_CARD_PROVIDER=opencode_go` |
    | `PELAGIS_AGENT_ENABLED` | **`1`, required for the demo.** Off (the default), no agent run ever calls the model |
    | `PELAGIS_AGENT_WORKER_ENABLED` | **`1`, required for the demo.** Off (the default), nothing picks up a mandate's events, so no proposal is ever made |
    | `PELAGIS_VAPID_PUBLIC_KEY`, `PELAGIS_VAPID_PRIVATE_KEY`, `PELAGIS_VAPID_SUBJECT` | from `scripts/generate_vapid_keys.py`, for push |

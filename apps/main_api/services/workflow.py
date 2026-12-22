@@ -174,6 +174,8 @@ def workflow_card(species_id: str, *, prediction_id: str, knowledge_repo, embedd
     def done(**out) -> dict:
         timings["total"] = round((time.perf_counter() - started) * 1000, 1)
         trace["timings_ms"] = timings
+        if getattr(llm, "served", None):
+            trace["served_by"] = list(llm.served)  # which provider wrote and checked each claim
         trace["error"] = out.get("error")
         logger.info("card %s species=%s cache_hit=%s error=%s timings_ms=%s", run_id, species_id,
                     trace["cache_hit"], out.get("error"), timings)
