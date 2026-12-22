@@ -12,7 +12,10 @@
 - Every model call and tool call is an agent_steps row (Jejak Agen).
 
 Provider-agnostic: the chat model comes from agent/llm.py through a factory,
-so tests inject a scripted model and production picks OpenCode Go or Gemini by env.
+so tests inject a scripted model and production picks DeepSeek (with the Gemini
+fallback), OpenCode Go or Gemini by env. A call Gemini served for DeepSeek is
+the same step as any other: it uses no extra step and counts toward max_turns
+like a normal call.
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ from apps.main_api.agent.records import EventRecord
 from apps.main_api.agent.tools import ToolContext
 from apps.main_api.agent.trace import StepRecorder, run_tool
 from apps.main_api.agent.write_tools import AGENT_TOOLS, suggested_lots, tool_schema
+from apps.main_api.services.llm_fallback import SERVED_KEY
 from apps.main_api.services.llm_pricing import run_cost_usd
 
 logger = logging.getLogger(__name__)
@@ -181,8 +185,10 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
                 reply = bound.invoke(messages)
             except Exception as exc:
                 ms = int((time.perf_counter() - t0) * 1000)
-                recorder.record("model_call", "error", args={"step": step}, latency_ms=ms,
-                                result={"error": f"{type(exc).__name__}: {str(exc)[:500]}"})
+                failed = {"error": f"{type(exc).__name__}: {str(exc)[:500]}"}
+                if getattr(exc, "pelagis_attempts", None):
+                    failed["attempts"] = exc.pelagis_attempts  # DeepSeek, then Gemini
+                recorder.record("model_call", "error", args={"step": step}, latency_ms=ms, result=failed)
                 outcome.failure_kind = "provider" if is_provider_error(exc) else "internal"
                 raise
             ms = int((time.perf_counter() - t0) * 1000)
@@ -190,12 +196,15 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
             tokens_in, cached, tokens_out = _usage(reply)
             outcome.input_tokens += tokens_in
             outcome.output_tokens += tokens_out
-            outcome.cost_usd = _add_cost(outcome.cost_usd, info.get("model"), tokens_in, cached, tokens_out)
+            served = ((getattr(reply, "response_metadata", None) or {}).get(SERVED_KEY)
+                      or {"provider": info.get("provider"), "model": info.get("model")})
+            outcome.cost_usd = _add_cost(outcome.cost_usd, served.get("model"), tokens_in, cached, tokens_out)
             calls = list(reply.tool_calls or [])
             recorder.record("model_call", "ok", args={"step": step}, latency_ms=ms, result={
                 "tool_calls": [{"name": c["name"], "args": c["args"]} for c in calls],
                 "text": _text(reply),
                 "usage": {"input_tokens": tokens_in, "cached_input_tokens": cached, "output_tokens": tokens_out},
+                "served_by": served,
             })
             messages.append(reply)
             if not calls:
@@ -244,5 +253,5 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
 def _add_cost(total, model: str | None, tokens_in: int, cached: int, tokens_out: int):
     cost = run_cost_usd(model, tokens_in, cached, tokens_out) if model else None
     if cost is None:
-        return total  # unknown price (Gemini): stays None unless another call was priced
+        return total  # unknown price (Gemini, Aivokey): stays None unless another call was priced
     return cost if total is None else total + cost

@@ -17,7 +17,8 @@ def _clean_env(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     for name in ("OPENCODE_GO_API_KEY", "GEMINI_API_KEY", "PELAGIS_AGENT_PROVIDER", "PELAGIS_AGENT_MODEL",
                  "PELAGIS_AGENT_TRANSPORT", "PELAGIS_AGENT_REASONING_EFFORT", "PELAGIS_GEMINI_MODEL",
-                 "PELAGIS_OPENCODE_GO_MODEL", "PELAGIS_OPENCODE_GO_REASONING_EFFORT"):
+                 "PELAGIS_OPENCODE_GO_MODEL", "PELAGIS_OPENCODE_GO_REASONING_EFFORT", "PELAGIS_AIVOKEY_API_KEY",
+                 "PELAGIS_AIVOKEY_BASE_URL", "PELAGIS_DEEPSEEK_MODEL", "PELAGIS_CARD_PROVIDER", "PELAGIS_LLM_FALLBACK"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -27,8 +28,8 @@ def _settings(monkeypatch, **env) -> MainSettings:
     return MainSettings(database_url="postgresql://unused")
 
 
-def test_default_is_opencode_go_on_the_responses_api(monkeypatch):
-    settings = _settings(monkeypatch, OPENCODE_GO_API_KEY="k")
+def test_opencode_go_runs_on_the_responses_api(monkeypatch):
+    settings = _settings(monkeypatch, PELAGIS_AGENT_PROVIDER="opencode_go", OPENCODE_GO_API_KEY="k")
     llm = make_agent_llm(settings, session_id="s1")
     assert settings.agent_provider == "opencode_go"
     assert llm.model_name == settings.opencode_go_model and llm.use_responses_api is True
@@ -60,7 +61,8 @@ def test_gemini_openai_compatible_path_stays_selectable(monkeypatch):
 
 def test_agent_model_overrides_only_the_selected_provider(monkeypatch):
     settings = _settings(monkeypatch, PELAGIS_AGENT_PROVIDER="gemini", PELAGIS_AGENT_MODEL="gemini-x",
-                         PELAGIS_AGENT_TRANSPORT="chat_completions", PELAGIS_OPENCODE_GO_MODEL="luna")
+                         PELAGIS_AGENT_TRANSPORT="chat_completions", PELAGIS_OPENCODE_GO_MODEL="luna",
+                         PELAGIS_AIVOKEY_BASE_URL="https://aivokey.invalid/v1")
     assert resolve_config(settings).model == "gemini-x"
     other = resolve_config(settings, "opencode_go")
     assert (other.model, other.transport) == ("luna", "responses")  # its own default transport
@@ -70,10 +72,12 @@ def test_agent_model_overrides_only_the_selected_provider(monkeypatch):
 @pytest.mark.parametrize("env,message", [
     ({"PELAGIS_AGENT_PROVIDER": "gemini", "GEMINI_API_KEY": "g", "PELAGIS_GEMINI_MODEL": "m",
       "PELAGIS_AGENT_TRANSPORT": "responses"}, "cannot use transport 'responses'"),
-    ({"OPENCODE_GO_API_KEY": "k", "PELAGIS_AGENT_TRANSPORT": "google_genai"}, "cannot use transport"),
+    ({"PELAGIS_AGENT_PROVIDER": "opencode_go", "OPENCODE_GO_API_KEY": "k", "PELAGIS_AGENT_TRANSPORT": "google_genai"},
+     "cannot use transport"),
     ({"PELAGIS_AGENT_PROVIDER": "gemini", "PELAGIS_GEMINI_MODEL": "m"}, "GEMINI_API_KEY is not set"),
     ({"PELAGIS_AGENT_PROVIDER": "gemini", "GEMINI_API_KEY": "g"}, "PELAGIS_GEMINI_MODEL"),
-    ({}, "OPENCODE_GO_API_KEY is not set"),
+    ({"PELAGIS_AGENT_PROVIDER": "opencode_go"}, "OPENCODE_GO_API_KEY is not set"),
+    ({}, "PELAGIS_AIVOKEY_BASE_URL"),
 ])
 def test_missing_key_or_model_fails_closed(monkeypatch, env, message):
     with pytest.raises(AgentLLMUnavailable, match=message):
