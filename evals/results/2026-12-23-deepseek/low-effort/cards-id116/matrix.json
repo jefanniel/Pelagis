@@ -1,0 +1,664 @@
+{
+  "label": "cards-id116-deepseek-low",
+  "judge": "gemini-3.5-flash-lite",
+  "model": "deepseek-v4.1-flash-1214",
+  "repeat": 1,
+  "facts": {
+    "v1": 163,
+    "v2": 243
+  },
+  "wall_s": 392.9,
+  "summary": {
+    "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current": {
+      "cards": 11,
+      "completed": 3,
+      "cost_usd_per_1000_cards": 0.0,
+      "wall_s_p50": 37.04,
+      "claims_per_card": 2.18,
+      "supported_share": 1.0,
+      "supported_claims_per_card": 2.18,
+      "facts_covered_pooled": "9/243",
+      "fact_coverage": 0.037,
+      "fact_coverage_card_mean": 0.075,
+      "fact_coverage_ci": [
+        0.0,
+        0.225
+      ],
+      "fact_coverage_v1_facts": 0.075,
+      "fact_coverage_v1_ci": [
+        0.0,
+        0.225
+      ],
+      "claims_per_covered_fact": 2.67,
+      "fields_filled_mean": 0.73,
+      "coverage_scored_cards": 10
+    }
+  },
+  "cards": [
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "bandeng",
+      "status": "failed",
+      "wall_s": 20.24,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1100,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 47,
+      "covered": [],
+      "facts_total_v1": 25
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gelama_bunga",
+      "status": "completed",
+      "wall_s": 0.0,
+      "llm_calls": 0,
+      "llm_rounds": 0,
+      "llm_errors": 0,
+      "stages": {},
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "card": {
+        "common_name": "Gelama Bunga",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada informasi",
+          "Spesies ilmiah belum dipastikan. Keterangan tentang ikan ini dikosongkan sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gembolo",
+      "status": "completed",
+      "wall_s": 37.12,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 3167,
+      "output_tokens": 3818,
+      "reasoning_tokens": 2738,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gembolo",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": "Label 'gembolo' belum terpecahkan; pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok, jadi identitas ilmiah tidak bisa ditentukan dan klaim identitas atau kuliner perlu konfirmasi ahli. Kembung (Rastrelliger spp.), yang dikenal sebagai gembolo atau gambolo di Sumatera Barat, punya punggung biru-hijau gelap sampai kecoklatan dengan satu atau dua baris bintik gelap dekat pangkal sirip punggung dan sisik perut keperakan. Ikan-ikan Rastrelliger, genus yang dijual sebagai gembolo di Sumatera Barat, punya punggung biru-hijau dengan dua baris bintik gelap kecil di sepanjang pangkal sirip punggung. Rastrelliger brachysoma (short mackerel), salah satu ikan Rastrelliger yang dijual sebagai gembolo, mencapai panjang garpu maksimum 34,5 cm dan biasanya 15 sampai 20 cm.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Gambolo (Rastrelliger spp.) biasanya dijual segar atau diolah menjadi produk awetan, termasuk ikan asin.",
+          "Ikan-ikan Rastrelliger, genus yang dijual sebagai gembolo di Sumatera Barat, dipasarkan segar, beku, kalengan, dikeringkan-asin, dan diasap.",
+          "Rastrelliger brachysoma (short mackerel), salah satu ikan yang dijual sebagai gembolo, biasanya digoreng di Thailand dan dimakan dengan nam phrik kapi."
+        ],
+        "commercial_uses": [
+          "Kembung (Rastrelliger spp.), yang dikenal sebagai gembolo di Sumatera Barat, adalah ikan pelagis kecil bernilai ekonomi sedang dan komoditas penting bagi nelayan lokal.",
+          "Rastrelliger brachysoma (short mackerel), salah satu ikan yang dijual sebagai gembolo, adalah spesies perikanan yang sangat komersial dan juga ikan buruan.",
+          "Kembung kecil (Rastrelliger spp., disebut gembolo di Sumatera Barat) sering dipakai sebagai umpan hidup untuk memancing skipjack tuna."
+        ],
+        "similar_or_substitute_species": [
+          "Nama pasar Thailand untuk Rastrelliger brachysoma (salah satu ikan yang dijual sebagai gembolo) kadang juga dipakai untuk Indian mackerel (Rastrelliger kanagurta), yang disiapkan dengan cara yang sama.",
+          "Beberapa nama umum untuk Rastrelliger brachysoma (salah satu ikan yang dijual sebagai gembolo) mungkin juga atau secara eksklusif merujuk ke island mackerel (Rastrelliger faughni)."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah (Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum bisa dipastikan tanpa pemeriksaan ahli."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_gembolo_search",
+            "title": "FishBase Common Names search: 'Gembolo' (no results)",
+            "source_type": "common_name_search",
+            "url": "https://www.fishbase.se/ComNames/CommonNameSearchList.cfm?CommonName=gembolo",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "idwiki_ikan_kembung",
+            "title": "Ikan kembung - Wikipedia bahasa Indonesia",
+            "source_type": "encyclopedia",
+            "url": "https://id.wikipedia.org/wiki/Ikan_kembung",
+            "publisher": "Wikipedia",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_scombrids_rastrelliger",
+            "title": "FAO Species Catalogue Vol. 2. Scombrids of the World (Collette & Nauen 1983), section incl. Rastrelliger",
+            "source_type": "catalogue",
+            "url": "https://www.fao.org/4/ac478e/ac478e07.pdf",
+            "publisher": "FAO",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "minwiki_gambolo",
+            "title": "Gambolo - Wikipedia baso Minang",
+            "source_type": "encyclopedia",
+            "url": "https://min.wikipedia.org/wiki/Gambolo",
+            "publisher": "Wikipedia",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "enwiki_short_mackerel",
+            "title": "Short mackerel - Wikipedia",
+            "source_type": "encyclopedia",
+            "url": "https://en.wikipedia.org/wiki/Short_mackerel",
+            "publisher": "Wikipedia",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fishbase_rastrelliger_brachysoma",
+            "title": "Rastrelliger brachysoma, Short mackerel",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Rastrelliger-brachysoma.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Label 'gembolo' belum terpecahkan; pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok, jadi identitas ilmiah tidak bisa ditentukan dan klaim identitas atau kuliner perlu konfirmasi ahli.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kembung (Rastrelliger spp.), yang dikenal sebagai gembolo atau gambolo di Sumatera Barat, punya punggung biru-hijau gelap sampai kecoklatan dengan satu atau dua baris bintik gelap dekat pangkal sirip punggung dan sisik perut keperakan.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ikan-ikan Rastrelliger, genus yang dijual sebagai gembolo di Sumatera Barat, punya punggung biru-hijau dengan dua baris bintik gelap kecil di sepanjang pangkal sirip punggung.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_physical_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Rastrelliger brachysoma (short mackerel), salah satu ikan Rastrelliger yang dijual sebagai gembolo, mencapai panjang garpu maksimum 34,5 cm dan biasanya 15 sampai 20 cm.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_physical_003.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Gambolo (Rastrelliger spp.) biasanya dijual segar atau diolah menjadi produk awetan, termasuk ikan asin.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_processing_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Ikan-ikan Rastrelliger, genus yang dijual sebagai gembolo di Sumatera Barat, dipasarkan segar, beku, kalengan, dikeringkan-asin, dan diasap.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Rastrelliger brachysoma (short mackerel), salah satu ikan yang dijual sebagai gembolo, biasanya digoreng di Thailand dan dimakan dengan nam phrik kapi.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_processing_003.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kembung (Rastrelliger spp.), yang dikenal sebagai gembolo di Sumatera Barat, adalah ikan pelagis kecil bernilai ekonomi sedang dan komoditas penting bagi nelayan lokal.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Rastrelliger brachysoma (short mackerel), salah satu ikan yang dijual sebagai gembolo, adalah spesies perikanan yang sangat komersial dan juga ikan buruan.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_commercial_003.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kembung kecil (Rastrelliger spp., disebut gembolo di Sumatera Barat) sering dipakai sebagai umpan hidup untuk memancing skipjack tuna.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Nama pasar Thailand untuk Rastrelliger brachysoma (salah satu ikan yang dijual sebagai gembolo) kadang juga dipakai untuk Indian mackerel (Rastrelliger kanagurta), yang disiapkan dengan cara yang sama.",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_substitutes_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Beberapa nama umum untuk Rastrelliger brachysoma (salah satu ikan yang dijual sebagai gembolo) mungkin juga atau secara eksklusif merujuk ke island mackerel (Rastrelliger faughni).",
+          "label": "supported",
+          "reason": "The claim matches chunk_gembolo_substitutes_002.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 0,
+      "covered": [],
+      "facts_total_v1": 0
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gulamah",
+      "status": "failed",
+      "wall_s": 37.63,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1044,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 13,
+      "covered": [],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kembung",
+      "status": "failed",
+      "wall_s": 37.04,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1160,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 22,
+      "covered": [],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kuniran",
+      "status": "completed",
+      "wall_s": 93.94,
+      "llm_calls": 3,
+      "llm_rounds": 3,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 2,
+        "writer": 1
+      },
+      "input_tokens": 3214,
+      "output_tokens": 10655,
+      "reasoning_tokens": 9374,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kuniran",
+        "scientific_name": "Upeneus moluccensis",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Kuniran adalah Upeneus moluccensis (Bleeker, 1855) dari keluarga Mullidae. Kuniran punya garis kuning atau emas di tengah sisi tubuh, dari mata sampai pangkal sirip ekor atas. Kuniran punya barbel putih. Kuniran punya garis-garis merah pada sirip ekor. Panjang umum Kuniran adalah 18 cm TL. Kuniran membentuk kawanan besar di perairan pantai dengan dasar berlumpur. Kuniran biasanya berenang cepat dan berhenti sebentar untuk mencari makan.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Batas penerimaan sensorik Kuniran yang disimpan dalam es adalah 8 hari.",
+          "Batas penerimaan sensorik red mullet yang disimpan dalam es adalah 11 hari.",
+          "Batas penerimaan sensorik tersebut ditentukan melalui penilaian kesegaran sensorik, mikrobiologis, dan kimia."
+        ],
+        "commercial_uses": [
+          "Kuniran adalah ikan konsumsi komersial yang dijual segar di pasar."
+        ],
+        "similar_or_substitute_species": [
+          "Yellowfin goatfish (Mulloidichthys vanicolensis) sering tertukar dengan Kuniran (Upeneus moluccensis) karena juga punya satu pita emas di sepanjang sisi tubuh."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [],
+        "sources": [
+          {
+            "source_id": "fishbase_upeneus_moluccensis",
+            "title": "Upeneus moluccensis, Goldband goatfish: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Upeneus-moluccensis.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "foodchem_2008",
+            "title": "Sensory, microbiological and chemical assessment of the freshness of red mullet (Mullus barbatus) and goldband goatfish (Upeneus moluccensis) during storage in ice",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.1016/j.foodchem.2008.09.078",
+            "publisher": "Food Chemistry (Elsevier)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_sheets_mullidae_upeneus_moluccensis",
+            "title": "FAO Species Identification Sheets, Fishing Areas 57 and 71: Mullidae, Upeneus moluccensis (MULL Upen 1)",
+            "source_type": "catalogue",
+            "url": "https://www.fao.org/4/e9163e/E9163e3e.pdf",
+            "publisher": "FAO",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran adalah Upeneus moluccensis (Bleeker, 1855) dari keluarga Mullidae.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya garis kuning atau emas di tengah sisi tubuh, dari mata sampai pangkal sirip ekor atas.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya barbel putih.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya garis-garis merah pada sirip ekor.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Panjang umum Kuniran adalah 18 cm TL.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran membentuk kawanan besar di perairan pantai dengan dasar berlumpur.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran biasanya berenang cepat dan berhenti sebentar untuk mencari makan.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas penerimaan sensorik Kuniran yang disimpan dalam es adalah 8 hari.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas penerimaan sensorik red mullet yang disimpan dalam es adalah 11 hari.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas penerimaan sensorik tersebut ditentukan melalui penilaian kesegaran sensorik, mikrobiologis, dan kimia.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kuniran adalah ikan konsumsi komersial yang dijual segar di pasar.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Yellowfin goatfish (Mulloidichthys vanicolensis) sering tertukar dengan Kuniran (Upeneus moluccensis) karena juga punya satu pita emas di sepanjang sisi tubuh.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 12,
+      "covered": [
+        "kuniran_c1_1",
+        "kuniran_i1_1",
+        "kuniran_i1_2",
+        "kuniran_i1_3",
+        "kuniran_i1_4",
+        "kuniran_p1_2",
+        "kuniran_p1_3",
+        "kuniran_p1_4",
+        "kuniran_pr1_1"
+      ],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "mujair",
+      "status": "failed",
+      "wall_s": 33.49,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 988,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 18,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "nila",
+      "status": "failed",
+      "wall_s": 38.42,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1135,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 32,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "senangin",
+      "status": "failed",
+      "wall_s": 41.75,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1156,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 27,
+      "covered": [],
+      "facts_total_v1": 21
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tenggiri",
+      "status": "failed",
+      "wall_s": 12.09,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1481,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 31,
+      "covered": [],
+      "facts_total_v1": 19
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tuna",
+      "status": "failed",
+      "wall_s": 22.41,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1306,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_current",
+      "judged": [],
+      "facts_total": 29,
+      "covered": [],
+      "facts_total_v1": 16
+    }
+  ]
+}

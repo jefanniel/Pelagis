@@ -72,15 +72,18 @@ class MainSettings(BaseSettings):
     # gateway caps a reply at 4,096 output tokens, too few for a card's reasoning.
     card_provider: Literal["gemini", "openai_compatible", "opencode_go"] = Field(default="gemini", validation_alias=AliasChoices("PELAGIS_CARD_PROVIDER", "card_provider"))
     card_gemini_model: str = Field(default="gemini-3.5-flash-lite", validation_alias=AliasChoices("PELAGIS_CARD_GEMINI_MODEL", "card_gemini_model"))
-    # Gateway calls in flight at once from one process. The gateway answers one
-    # per workspace; a call over this goes to Gemini, or waits without a Gemini key. 0: no limit.
-    llm_max_concurrency: int = Field(default=1, ge=0, validation_alias=AliasChoices("PELAGIS_LLM_MAX_CONCURRENCY", "llm_max_concurrency"))
+    # Gateway calls in flight at once from one process. The gateway serves 5 per
+    # workspace and queues 10 more for up to 60 s; 4 leaves one slot spare. A call
+    # over this goes to Gemini, or waits without a Gemini key. 0: no limit.
+    llm_max_concurrency: int = Field(default=4, ge=0, validation_alias=AliasChoices("PELAGIS_LLM_MAX_CONCURRENCY", "llm_max_concurrency"))
     # Any OpenAI-compatible gateway (Pelagis runs DeepSeek on one). Env only:
     # no built-in endpoint or model, so set a pinned model id, not an alias.
     llm_base_url: str = Field(default="", validation_alias=AliasChoices("PELAGIS_LLM_BASE_URL", "llm_base_url"))
     llm_api_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("PELAGIS_LLM_API_KEY", "llm_api_key"))
     llm_model: str | None = Field(default=None, validation_alias=AliasChoices("PELAGIS_LLM_MODEL", "llm_model"))
-    llm_timeout_seconds: float = Field(default=60.0, validation_alias=AliasChoices("PELAGIS_LLM_TIMEOUT_SECONDS", "llm_timeout_seconds"))
+    # Per gateway call. A call still in the gateway's queue after this goes to
+    # Gemini (queue_timeout) instead of waiting out the queue's 60 s.
+    llm_timeout_seconds: float = Field(default=25.0, validation_alias=AliasChoices("PELAGIS_LLM_TIMEOUT_SECONDS", "llm_timeout_seconds"))
     # Reasoning models share the output budget; gateways that default to 1024
     # truncate card JSON (finish_reason="length", empty content).
     llm_max_completion_tokens: int | None = Field(default=8192, ge=1, validation_alias=AliasChoices("PELAGIS_LLM_MAX_COMPLETION_TOKENS", "llm_max_completion_tokens"))
