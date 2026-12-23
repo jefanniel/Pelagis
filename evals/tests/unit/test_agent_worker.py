@@ -146,6 +146,8 @@ def test_after_the_last_failed_attempt_the_buyer_is_told(repo):
     last = repo.runs("m1")[-1]
     assert last.status == "failed" and last.message_to_user == RUN_FAILED_MESSAGE
     assert [payload["body"] for _, payload in sender.sent] == [RUN_FAILED_MESSAGE]
+    assert RUN_FAILED_MESSAGE == ("Agen belum bisa bekerja karena ada kendala di sistem. "
+                                  "Tekan Jeda lalu Lanjutkan untuk mencoba lagi, atau cek lot sendiri.")
 
 
 def test_a_delayed_event_still_runs_against_current_state(repo):
