@@ -201,6 +201,7 @@ export const ID = {
       rate_limited: 'sedang penuh',
       concurrency_limit: 'sedang melayani panggilan lain',
       queue_timeout: 'terlalu lama mengantre',
+      unreachable: 'tidak bisa dihubungi',
       truncated: 'memberi jawaban yang terpotong',
       empty_reply: 'tidak memberi jawaban',
     } as Record<string, string>,

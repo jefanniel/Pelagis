@@ -337,6 +337,18 @@ class SqlAgentRepository:
                             .values(claimed_at=retry_at - timedelta(seconds=lease_seconds)))
             session.commit()
 
+    def park_events(self, event_ids: list[str], retry_at: datetime, lease_seconds: float) -> None:
+        """An outage outlasted the attempts: the events wait until `retry_at` with
+        their attempts reset, and `payload.parked` counts how often (worker.MAX_PARKS)."""
+        with self._session_factory() as session:
+            rows = session.scalars(select(AgentEvent).where(AgentEvent.id.in_(event_ids),
+                                                            AgentEvent.processed_at.is_(None))).all()
+            for row in rows:
+                row.attempts = 0
+                row.claimed_at = retry_at - timedelta(seconds=lease_seconds)
+                row.payload = {**(row.payload or {}), "parked": int((row.payload or {}).get("parked", 0)) + 1}
+            session.commit()
+
     def expire_mandates(self, now: datetime) -> list[str]:
         """Active or paused mandates past their deadline end: `completed` when the
         target is won, else `expired`. Returns the expired ones."""

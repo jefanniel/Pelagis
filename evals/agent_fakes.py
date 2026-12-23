@@ -187,6 +187,14 @@ class InMemoryAgentRepository:
             if e.processed_at is None:
                 self.events_[event_id] = replace(e, claimed_at=retry_at - timedelta(seconds=lease_seconds))
 
+    def park_events(self, event_ids, retry_at, lease_seconds):
+        for event_id in event_ids:
+            e = self.events_[event_id]
+            if e.processed_at is None:
+                payload = {**(e.payload or {}), "parked": int((e.payload or {}).get("parked", 0)) + 1}
+                self.events_[event_id] = replace(e, attempts=0, payload=payload,
+                                                 claimed_at=retry_at - timedelta(seconds=lease_seconds))
+
     def expire_mandates(self, now):
         ids = [m.id for m in self.mandates.values() if m.status in ("active", "paused") and m.deadline <= now]
         expired = []

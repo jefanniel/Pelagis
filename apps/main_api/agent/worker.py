@@ -9,9 +9,13 @@ Each tick:
    three `new_lot` events costs one turn, not three;
 4. marks the events processed. When the gate reports another run in progress
    the lease is released instead, so the events are not lost. When the run
-   failed (a model outage, a timeout) the events are kept and retried after a
-   backoff; the last attempt's failure is told to the buyer, then they are
-   processed.
+   failed, the events are kept and retried after a backoff, and the mandate page
+   says when (no push). After the last attempt:
+   - an outage (failure_kind "provider": the gateway and Gemini both failed)
+     parks the events for PARK_MINUTES with their attempts reset, up to
+     MAX_PARKS times and never past the mandate's deadline. The buyer gets one
+     push, on the first park. Then the agent gives up and says how to try again;
+   - any other failure is told to the buyer, then the events are processed.
 
 A tick that crashes leaves its leases to expire; the event is retried, and set
 aside after three attempts. Several API processes can each run a worker: the
@@ -34,8 +38,26 @@ logger = logging.getLogger(__name__)
 LEASE_MARGIN_SECONDS = 60
 MAX_ATTEMPTS = 3
 RETRY_BACKOFF_SECONDS = (60, 180)  # after the first and the second failed attempt
+PARK_MINUTES = 15
+MAX_PARKS = 3  # with the backoffs, the agent gives up about an hour after the first failure
+WIB = timezone(timedelta(hours=7), "WIB")
+GIVE_UP_MESSAGE = "Layanan agen masih terganggu. Agen berhenti mencoba. Tekan Jeda lalu Lanjutkan untuk mencoba lagi."
 RUN_FAILED_MESSAGE = ("Agen belum bisa bekerja: layanan modelnya gagal dihubungi beberapa kali. "
                       "Jeda lalu lanjutkan mandat untuk mencoba lagi, atau cek lot secara manual.")
+
+
+def _clock(at: datetime) -> str:
+    return at.astimezone(WIB).strftime("%H.%M")
+
+
+def retry_message(at: datetime) -> str:
+    return (f"Layanan agen sedang terganggu. Agen mencoba lagi sekitar pukul {_clock(at)} WIB. "
+            "Usulan yang ada tetap bisa Anda setujui.")
+
+
+def parked_message(at: datetime) -> str:
+    return (f"Layanan agen masih terganggu. Agen mencoba lagi sekitar pukul {_clock(at)} WIB. "
+            "Sambil menunggu, Anda bisa cek lot sendiri.")
 
 
 @dataclass
@@ -45,6 +67,7 @@ class TickReport:
     outcomes: list[RunOutcome] = field(default_factory=list)
     released: int = 0
     retried: int = 0
+    parked: int = 0
     crashed: int = 0
     pushes: int = 0
 
@@ -61,9 +84,27 @@ def tick(repo, settings, llm_factory: LLMFactory,
         ids = [e.id for e in events]
         attempt = max(e.attempts for e in events)
         last_attempt = attempt >= MAX_ATTEMPTS
+        parks = max(int((e.payload or {}).get("parked", 0)) for e in events)
+        mandate = repo.get_mandate(newest.mandate_id)
+        plan: dict[str, datetime] = {}
+
+        def failed_message(outcome: RunOutcome) -> str:
+            """What the buyer reads on the mandate page; decides the retry time too."""
+            if not last_attempt:
+                backoff = RETRY_BACKOFF_SECONDS[min(attempt, len(RETRY_BACKOFF_SECONDS)) - 1]
+                plan["retry_at"] = now() + timedelta(seconds=backoff)
+                return retry_message(plan["retry_at"])
+            if outcome.failure_kind != "provider":
+                return RUN_FAILED_MESSAGE
+            park_at = now() + timedelta(minutes=PARK_MINUTES)
+            if parks < MAX_PARKS and mandate is not None and park_at < mandate.deadline:
+                plan["park_at"] = park_at
+                return parked_message(park_at)
+            return GIVE_UP_MESSAGE
+
         try:
             outcome = run_event(repo, settings, newest, llm_factory, now, earlier=earlier,
-                                failed_message=RUN_FAILED_MESSAGE if last_attempt else None)
+                                failed_message=failed_message)
         except Exception:
             # A bug or a database outage outside the run's own error handling.
             # The lease expires and the events are retried, up to MAX_ATTEMPTS.
@@ -74,13 +115,18 @@ def tick(repo, settings, llm_factory: LLMFactory,
             repo.release_events(ids)
             report.released += 1
         elif outcome.status == "failed" and not last_attempt:
-            backoff = RETRY_BACKOFF_SECONDS[min(attempt, len(RETRY_BACKOFF_SECONDS)) - 1]
-            repo.retry_events(ids, now() + timedelta(seconds=backoff), lease)
+            retry_at = plan.get("retry_at") or now() + timedelta(seconds=RETRY_BACKOFF_SECONDS[0])
+            repo.retry_events(ids, retry_at, lease)
             report.retried += 1
+        elif outcome.status == "failed" and "park_at" in plan:
+            repo.park_events(ids, plan["park_at"], lease)
+            report.parked += 1
         else:
             repo.finish_events(ids, now())
         report.outcomes.append(outcome)
-        if sender is not None:
+        # A failure is pushed once: on the first park, or when the agent stops trying.
+        quiet = outcome.status == "failed" and (not last_attempt or ("park_at" in plan and parks > 0))
+        if sender is not None and not quiet:
             try:
                 report.pushes += notify_after_run(repo, sender, outcome, repo.get_mandate(newest.mandate_id), now())
             except Exception:  # a push problem never undoes a processed run

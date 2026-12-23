@@ -71,6 +71,10 @@ class MainSettings(BaseSettings):
     # Knowledge cards (writer and claim verifier). Gemini by default: the
     # gateway caps a reply at 4,096 output tokens, too few for a card's reasoning.
     card_provider: Literal["gemini", "openai_compatible", "opencode_go"] = Field(default="gemini", validation_alias=AliasChoices("PELAGIS_CARD_PROVIDER", "card_provider"))
+    # Per call while a lot is published and its card is made on the spot (no
+    # retries); past it the lot gets the reference-notes card. The background
+    # card job keeps its own timeout.
+    card_publish_timeout_seconds: float = Field(default=20.0, gt=0, validation_alias=AliasChoices("PELAGIS_CARD_PUBLISH_TIMEOUT_SECONDS", "card_publish_timeout_seconds"))
     card_gemini_model: str = Field(default="gemini-3.5-flash-lite", validation_alias=AliasChoices("PELAGIS_CARD_GEMINI_MODEL", "card_gemini_model"))
     # Gateway calls in flight at once from one process. The gateway serves 5 per
     # workspace and queues 10 more for up to 60 s; 4 leaves one slot spare. A call

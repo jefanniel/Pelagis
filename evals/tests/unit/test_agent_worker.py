@@ -174,3 +174,89 @@ def test_a_crashed_event_gets_its_third_attempt_through_the_real_gate(repo, monk
     [outcome] = reports[-1].outcomes
     assert outcome.status == "completed" and outcome.gate_failed is None
     assert repo.get_event(event.id).processed_at is not None
+
+
+# --- a provider outage: the buyer is told at once, the events wait, then the agent gives up ---
+
+import httpx  # noqa: E402
+import openai  # noqa: E402
+
+_REQUEST = httpx.Request("POST", "https://llm.invalid/v1/chat/completions")
+RETRY_AT_16_02 = "Layanan agen sedang terganggu. Agen mencoba lagi sekitar pukul 16.02 WIB. Usulan yang ada tetap bisa Anda setujui."
+PARKED_TO_16_22 = "Layanan agen masih terganggu. Agen mencoba lagi sekitar pukul 16.22 WIB. Sambil menunggu, Anda bisa cek lot sendiri."
+
+
+def _down(n=60):
+    return [openai.InternalServerError("503", response=httpx.Response(503, request=_REQUEST), body=None)] * n
+
+
+def _ticks(repo, llm, minutes, sender=None):
+    outcomes = []
+    for minute in minutes:
+        outcomes += tick(repo, SETTINGS, factory(llm), lambda m=minute: NOW + timedelta(minutes=m), sender=sender).outcomes
+    return outcomes
+
+
+def _pushed(sender):
+    return [payload["body"] for _, payload in sender.sent]
+
+
+def _sender(repo):
+    from evals.tests.unit.test_agent_push import FakeSender, _subscribe
+
+    _subscribe(repo)
+    return FakeSender()
+
+
+def test_the_first_failed_attempt_tells_the_buyer_when_the_agent_tries_again(repo):
+    sender = _sender(repo)
+    repo.add_event("m1", "mandate_approved", created_at=NOW)
+    [failed] = _ticks(repo, ScriptedLLM(_down()), [1], sender)  # 16.01 WIB, retried after 60 s
+    assert (failed.status, failed.failure_kind) == ("failed", "provider")
+    assert repo.runs("m1")[-1].message_to_user == RETRY_AT_16_02
+    assert _pushed(sender) == []  # the mandate page shows it; no push yet
+
+
+def test_after_three_failed_attempts_the_events_wait_15_minutes_and_the_buyer_is_told_once(repo):
+    sender = _sender(repo)
+    event = repo.add_event("m1", "mandate_approved", created_at=NOW)
+    llm = ScriptedLLM(_down())
+    assert [o.status for o in _ticks(repo, llm, range(1, 8), sender)] == ["failed"] * MAX_ATTEMPTS
+    parked = repo.get_event(event.id)
+    assert parked.processed_at is None and parked.attempts == 0 and parked.payload["parked"] == 1
+    assert repo.runs("m1")[-1].message_to_user == PARKED_TO_16_22
+    assert _pushed(sender) == [PARKED_TO_16_22]
+    assert _ticks(repo, llm, range(8, 23), sender) == []          # waits until 16.22 WIB
+    assert [o.status for o in _ticks(repo, llm, [23], sender)] == ["failed"]
+    assert repo.count_counted_runs("m1") == 0                       # an outage uses no turn
+
+
+def test_the_agent_gives_up_after_three_waits_and_says_how_to_try_again(repo):
+    from apps.main_api.agent.worker import GIVE_UP_MESSAGE, MAX_PARKS
+
+    sender = _sender(repo)
+    event = repo.add_event("m1", "mandate_approved", created_at=NOW)
+    outcomes = _ticks(repo, ScriptedLLM(_down()), range(1, 121), sender)
+    assert MAX_PARKS == 3 and len(outcomes) == MAX_ATTEMPTS * (MAX_PARKS + 1)
+    assert repo.get_event(event.id).processed_at is not None
+    assert GIVE_UP_MESSAGE == "Layanan agen masih terganggu. Agen berhenti mencoba. Tekan Jeda lalu Lanjutkan untuk mencoba lagi."
+    assert repo.runs("m1")[-1].message_to_user == GIVE_UP_MESSAGE
+    assert _pushed(sender) == [PARKED_TO_16_22, GIVE_UP_MESSAGE]
+
+
+def test_a_turn_after_the_outage_replaces_the_message(repo):
+    repo.add_event("m1", "mandate_approved", created_at=NOW)
+    llm = ScriptedLLM(_down(MAX_ATTEMPTS) + [_finish(message="Belum ada lot yang cocok.")])
+    statuses = [o.status for o in _ticks(repo, llm, range(1, 24))]
+    assert statuses == ["failed"] * MAX_ATTEMPTS + ["completed"]
+    assert [r.message_to_user for r in repo.runs("m1") if r.message_to_user][-1].startswith("Belum ada lot yang cocok.")
+
+
+def test_no_wait_past_the_mandate_deadline(repo):
+    from apps.main_api.agent.worker import GIVE_UP_MESSAGE
+
+    repo.mandates["m1"] = replace(repo.get_mandate("m1"), deadline=NOW + timedelta(minutes=12))
+    event = repo.add_event("m1", "mandate_approved", created_at=NOW)
+    _ticks(repo, ScriptedLLM(_down()), range(1, 8))
+    assert repo.get_event(event.id).processed_at is not None
+    assert repo.runs("m1")[-1].message_to_user == GIVE_UP_MESSAGE

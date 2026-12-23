@@ -13,10 +13,12 @@ to Gemini once when the gateway:
 - is already serving another call from this process (`gate`): the call goes to
   Gemini without trying the gateway (concurrency_limit);
 - replies with no text and no tool call: cut off at its output cap with
-  finish_reason "length" (truncated), or simply empty (empty_reply).
+  finish_reason "length" (truncated), or simply empty (empty_reply);
+- cannot be reached at all: a refused or reset connection, after the retries
+  (unreachable).
 
-Anything else (a 400, a bad tool schema, a refused connection) is not the kind
-of failure another provider fixes, so it is raised as before.
+Anything else (a 400, a bad tool schema) is not the kind of failure another
+provider fixes, so it is raised as before.
 
 Each reply carries which provider served it in `response_metadata[SERVED_KEY]`;
 the agent runner writes that into the model_call step (Jejak Agen).
@@ -40,10 +42,16 @@ _TIMEOUT_ERRORS = frozenset({"APITimeoutError", "TimeoutException", "ReadTimeout
                              "WriteTimeout", "PoolTimeout", "TimeoutError", "DeadlineExceeded"})
 
 
+_UNREACHABLE_ERRORS = frozenset({"APIConnectionError", "ConnectError", "RemoteProtocolError"})
+
+
 def fallback_reason(exc: BaseException) -> str | None:
-    """timeout | server_error | rate_limited | concurrency_limit, or None for a failure to raise as is."""
-    if any(cls.__name__ in _TIMEOUT_ERRORS for cls in type(exc).__mro__):
+    """timeout | unreachable | server_error | rate_limited | concurrency_limit, or None to raise as is."""
+    names = {cls.__name__ for cls in type(exc).__mro__}
+    if names & _TIMEOUT_ERRORS:
         return "timeout"
+    if names & _UNREACHABLE_ERRORS:  # refused, reset or no DNS: the gateway is down, Gemini may not be
+        return "unreachable"
     for code in (getattr(exc, "status_code", None), getattr(getattr(exc, "response", None), "status_code", None),
                  getattr(exc, "code", None)):
         if isinstance(code, int) and 100 <= code <= 599:

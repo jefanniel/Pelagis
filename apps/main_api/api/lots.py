@@ -133,7 +133,7 @@ def _service(request: Request, *, publishing: bool = False) -> LotService:
             species_repo=deps.species_repo,
             knowledge_repo=deps.knowledge_repo,
             embedder=deps.embedder,
-            llm=card_llm(deps, getattr(request.app.state, "settings", None), session_id=None),
+            llm=card_llm(deps, getattr(request.app.state, "settings", None), session_id=None, publishing=True),
         )
     return LotService(
         prediction_repo=deps.prediction_repo,

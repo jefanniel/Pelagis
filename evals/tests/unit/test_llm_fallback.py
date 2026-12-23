@@ -58,8 +58,7 @@ def test_a_call_deepseek_answers_never_reaches_gemini():
     assert answer.response_metadata[SERVED_KEY] == DEEPSEEK and gemini.seen == []
 
 
-@pytest.mark.parametrize("error", [_status(400), ValueError("bad tool schema"),
-                                   openai.APIConnectionError(request=_REQUEST)])
+@pytest.mark.parametrize("error", [_status(400), ValueError("bad tool schema")])  # unreachable: test_llm_gateway_limits
 def test_other_failures_are_not_handed_over(error):
     gemini = ScriptedLLM([])
     with pytest.raises(type(error)):
