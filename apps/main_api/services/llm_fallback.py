@@ -5,8 +5,11 @@ to Gemini once when the gateway:
 
 - times out, returns a 5xx or a 429 after `retries` retries (reason timeout,
   server_error, rate_limited);
-- answers 429 "concurrency limit": the gateway serves one call at a time per
-  workspace, so waiting only delays the turn; no retry (concurrency_limit);
+- answers 429 "concurrency limit": all of the workspace's slots and its queue
+  are taken, so waiting only delays the turn; no retry (concurrency_limit);
+- does not answer within the client's per-call timeout. For the gateway this
+  is a call stuck in its queue (`timeout_reason="queue_timeout"`): no retry,
+  since a retry would only queue again;
 - is already serving another call from this process (`gate`): the call goes to
   Gemini without trying the gateway (concurrency_limit);
 - replies with no text and no tool call: cut off at its output cap with
@@ -117,11 +120,14 @@ class FallbackChat:
     """A chat model: `primary` for every call, `fallback` once for a call it failed."""
 
     def __init__(self, primary, fallback, primary_info: dict, fallback_info: dict, served: list | None = None, *,
-                 retries: int = 0, sleep: Callable[[float], None] = time.sleep, gate=None):
+                 retries: int = 0, sleep: Callable[[float], None] = time.sleep, gate=None,
+                 timeout_reason: str = "timeout"):
         self.primary, self.fallback = primary, fallback
         # Retries on the gateway before Gemini, for timeouts, 5xx and plain 429s.
         # The gateway client itself is then built without retries.
         self.retries, self.sleep, self.gate = retries, sleep, gate
+        # What a timeout is called; anything but "timeout" also skips the retries.
+        self.timeout_reason = timeout_reason
         self.primary_info, self.fallback_info = dict(primary_info), dict(fallback_info)
         # The card cache key and the card trace name the model by this.
         self.model_name = self.primary_info["model"]
@@ -131,7 +137,7 @@ class FallbackChat:
     def bind_tools(self, tools, **kwargs) -> FallbackChat:
         return FallbackChat(self.primary.bind_tools(tools, **kwargs), self.fallback.bind_tools(tools, **kwargs),
                             self.primary_info, self.fallback_info, self.served, retries=self.retries,
-                            sleep=self.sleep, gate=self.gate)
+                            sleep=self.sleep, gate=self.gate, timeout_reason=self.timeout_reason)
 
     def _primary(self, input, *args, **kwargs):
         """The gateway's reply, or the exception to hand to Gemini, with its reason."""
@@ -142,8 +148,8 @@ class FallbackChat:
                 try:
                     reply = self.primary.invoke(input, *args, **kwargs)
                 except Exception as exc:
-                    reason = fallback_reason(exc)
-                    if reason in (None, "concurrency_limit") or attempt == self.retries:
+                    reason = self._reason(exc)
+                    if reason in (None, "concurrency_limit", "queue_timeout") or attempt == self.retries:
                         raise
                     self.sleep(min(2.0 ** attempt, 8.0))
                     continue
@@ -154,13 +160,17 @@ class FallbackChat:
             if self.gate is not None:
                 self.gate.release()
 
+    def _reason(self, exc: BaseException) -> str | None:
+        reason = fallback_reason(exc)
+        return self.timeout_reason if reason == "timeout" else reason
+
     def invoke(self, input, *args, **kwargs):
         try:
             reply = self._primary(input, *args, **kwargs)
             served = dict(self.primary_info)
         except Exception as exc:
             reason = (exc.reason if isinstance(exc, _Unusable) else
-                      "concurrency_limit" if isinstance(exc, _Busy) else fallback_reason(exc))
+                      "concurrency_limit" if isinstance(exc, _Busy) else self._reason(exc))
             if reason is None:
                 raise
             logger.warning("%s/%s failed (%s), handing the call to %s/%s", self.primary_info["provider"],

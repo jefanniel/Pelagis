@@ -47,6 +47,8 @@ MODEL_ENV = {"openai_compatible": "PELAGIS_LLM_MODEL", "opencode_go": "PELAGIS_O
              "gemini": "PELAGIS_GEMINI_MODEL"}
 USER_AGENT = "pelagis-agent/0.1"
 CARD_USER_AGENT = "pelagis-knowledge-cards/0.1"
+# A card call on Gemini: one writer or verifier reply, p50 about 19 s in the card eval.
+CARD_GEMINI_TIMEOUT_SECONDS = 60.0
 
 
 class AgentLLMUnavailable(Exception):
@@ -138,7 +140,7 @@ def make_card_llm(settings, session_id: str | None):
         # Gemini's OpenAI-compatible endpoint: cards send plain text and read JSON back.
         gemini = AgentLLMConfig(provider="gemini", model=settings.card_gemini_model, base_url=settings.gemini_base_url,
                                 transport="chat_completions", reasoning_effort=None,
-                                timeout=float(getattr(settings, "llm_timeout_seconds", 60)))
+                                timeout=CARD_GEMINI_TIMEOUT_SECONDS)
         return _build(settings, gemini, session_id, CARD_USER_AGENT)
     if provider == "opencode_go":
         if not api_key(settings, "opencode_go"):
@@ -159,7 +161,8 @@ def _gateway(settings, config: AgentLLMConfig, session_id: str | None, user_agen
 
     With Gemini (`transport` set, PELAGIS_LLM_FALLBACK on, GEMINI_API_KEY set): a
     FallbackChat that retries the gateway itself and sends Gemini what the gateway
-    cannot serve, including a call that finds it busy. Without: the gateway alone,
+    cannot serve, including a call that finds it busy or waits in its queue past
+    PELAGIS_LLM_TIMEOUT_SECONDS (queue_timeout). Without: the gateway alone,
     and a busy gateway is waited for."""
     from apps.main_api.services.llm_fallback import FallbackChat, GatedChat, gateway_gate
 
@@ -181,7 +184,7 @@ def _gateway(settings, config: AgentLLMConfig, session_id: str | None, user_agen
     llm = _build(settings, config, session_id, user_agent, max_retries=0)
     return FallbackChat(llm, backup, {"provider": config.provider, "model": config.model},
                         {"provider": "gemini", "model": settings.fallback_gemini_model},
-                        retries=MAX_RETRIES, gate=gate)
+                        retries=MAX_RETRIES, gate=gate, timeout_reason="queue_timeout")
 
 
 def _build(settings, config: AgentLLMConfig, session_id: str | None, user_agent: str,
