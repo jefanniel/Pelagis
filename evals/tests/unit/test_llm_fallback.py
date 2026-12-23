@@ -189,7 +189,7 @@ def test_gateway_max_completion_tokens_override_and_blank(env):
 def test_the_gateway_has_no_built_in_endpoint_or_model(env):
     settings = env()
     assert settings.llm_base_url == "" and not settings.llm_model
-    assert settings.agent_provider == settings.card_provider == "openai_compatible"
+    assert (settings.agent_provider, settings.card_provider) == ("openai_compatible", "gemini")
 
 
 def test_with_a_gemini_key_deepseek_gets_the_fallback(env):

@@ -105,19 +105,20 @@ class Gateway:
 
     `replies` is a list popped in order, or a function of the bound tool names."""
 
-    def __init__(self, replies, hold=0.05, tools=(), shared=None):
-        self.replies, self.hold, self.tools = replies, hold, tools
+    def __init__(self, replies, hold=0.05, tools=(), shared=None, exclusive=True):
+        self.replies, self.hold, self.tools, self.exclusive = replies, hold, tools, exclusive
         self.shared = shared or SimpleNamespace(lock=threading.Lock(), count=threading.Lock(), calls=0, refused=0)
 
     calls = property(lambda self: self.shared.calls)
     refused = property(lambda self: self.shared.refused)
 
     def bind_tools(self, tools, **kwargs):
-        names = tuple(t["name"] if isinstance(t, dict) else getattr(t, "name", None) or t.__name__ for t in tools)
-        return Gateway(self.replies, self.hold, names, self.shared)
+        names = tuple((t.get("name") or t.get("function", {}).get("name")) if isinstance(t, dict)
+                      else getattr(t, "name", None) or getattr(t, "__name__", "") for t in tools)
+        return Gateway(self.replies, self.hold, names, self.shared, self.exclusive)
 
     def invoke(self, messages, *args, **kwargs):
-        if not self.shared.lock.acquire(blocking=False):
+        if self.exclusive and not self.shared.lock.acquire(blocking=False):
             with self.shared.count:
                 self.shared.refused += 1
             raise BUSY
@@ -127,7 +128,8 @@ class Gateway:
                 self.shared.calls += 1
                 return self.replies(self.tools) if callable(self.replies) else self.replies.pop(0)
         finally:
-            self.shared.lock.release()
+            if self.exclusive:
+                self.shared.lock.release()
 
 
 def test_a_call_that_finds_the_gateway_busy_goes_to_gemini_without_trying_it():
@@ -172,7 +174,8 @@ def test_two_buyers_turns_and_a_draft_at_once_all_succeed():
     def answer(tools):
         return drafted if "submit_mandate_draft" in tools else reply(finish)
 
-    gateway, gemini = Gateway(answer, hold=0.15), Gateway(answer, hold=0.01)
+    # Gemini serves calls in parallel; only the gateway refuses an overlapping one.
+    gateway, gemini = Gateway(answer, hold=0.15), Gateway(answer, hold=0.01, exclusive=False)
     chat = FallbackChat(gateway, gemini, DEEPSEEK, GEMINI, gate=gate)
     worlds = [_world(), _world()]
     species = [SimpleNamespace(id="species_nila", common_name_id="Nila", normalized_label="nila")]
