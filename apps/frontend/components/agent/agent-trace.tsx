@@ -133,7 +133,7 @@ function ServedBy({ step }: { step: Step }) {
   const attempts = step.result?.attempts as { provider?: string }[] | undefined
   if (step.status === 'error' && attempts?.length) {
     return (
-      <p className="text-body-sm text-ink-muted">{T.bothFailed(attempts.map((a) => providerName(a.provider)).join(', '))}</p>
+      <p className="text-body-sm text-ink-muted">{T.bothFailed(attempts.map((a) => providerName(a.provider)))}</p>
     )
   }
   const served = step.result?.served_by as Served | undefined
@@ -141,8 +141,9 @@ function ServedBy({ step }: { step: Step }) {
   const from = served.fallback_from
   return (
     <p className="text-body-sm text-ink-muted">
-      {T.servedBy(providerName(served.provider), served.model ?? '')}
-      {from && ` ${T.fallback(providerName(from.provider), T.fallbackWhy[from.reason ?? ''] ?? T.fallbackWhy.server_error)}`}
+      {T.servedBy(served.model || providerName(served.provider))}
+      {from &&
+        ` ${T.fallback(providerName(from.provider), T.fallbackWhy[from.reason ?? ''] ?? T.fallbackWhy.server_error, providerName(served.provider))}`}
     </p>
   )
 }
