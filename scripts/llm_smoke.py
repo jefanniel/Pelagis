@@ -6,10 +6,12 @@ Run it after filling in the env, before any eval:
 
 It builds the client exactly as the agent does (agent/llm.py), without the
 Gemini fallback, so a pass means the configured model itself answered. It
-reports the model id the API says served the call (check it is the pinned id
-you set, not an alias that moved), whether a tool call came back, the latency
-and the token usage. The key is never printed: any error text is scrubbed of
-it first. Exit code 0 on pass, 1 on failure.
+reports the model id the API says served the call, whether a tool call came
+back, the latency and the token usage. When the returned id differs from the
+configured one (an alias that moved, or a gateway that renames models), it
+prints a WARNING with both values; the run still passes. The key is never
+printed: any error text is scrubbed of it first. Exit code 0 on pass, 1 on
+failure.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from urllib.parse import urlparse
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from apps.main_api.agent.llm import PROVIDERS, AgentLLMUnavailable, api_key, make_agent_llm, resolve_config
+from apps.main_api.agent.llm import MODEL_ENV, PROVIDERS, AgentLLMUnavailable, api_key, make_agent_llm, resolve_config
 from apps.main_api.config import MainSettings
 
 
@@ -99,8 +101,11 @@ def main(argv: list[str] | None = None, *, make=make_agent_llm) -> int:
         result = smoke(llm)
         _report(lines, result)
         if result["ok"]:
-            if result["model_returned"] and result["model_returned"] != config.model:
-                lines.append("note: the API named a different model than the one configured")
+            returned = result["model_returned"]
+            if returned and returned != config.model:
+                source = ("PELAGIS_AGENT_MODEL" if settings.agent_model and config.provider == settings.agent_provider
+                          else MODEL_ENV[config.provider])
+                lines.append(f"WARNING: the API returned model {returned!r}, but {source} is {config.model!r}")
             lines.append("PASS")
             code = 0
         else:

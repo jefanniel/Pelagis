@@ -89,3 +89,28 @@ def test_no_gateway_vendor_is_named_in_code_or_setup_docs():
     for path in files:
         text = path.read_text(encoding="utf-8").lower()
         assert "aivokey" not in text and "djaga" not in text, path
+
+
+def test_main_warns_but_passes_when_the_api_names_another_model(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    for name, value in {"PELAGIS_AGENT_PROVIDER": "openai_compatible", "PELAGIS_LLM_API_KEY": KEY,
+                        "PELAGIS_LLM_BASE_URL": "https://gateway.invalid/v1",
+                        "PELAGIS_LLM_MODEL": "deepseek-chat"}.items():
+        monkeypatch.setenv(name, value)
+    model = _Model(_reply(tool_calls=[{"name": "search_lots", "args": {}, "id": "c1"}]))
+    assert llm_smoke.main([], make=lambda settings, **_: model) == 0
+    out = capsys.readouterr().out
+    assert ("WARNING: the API returned model 'deepseek-v4.1-flash-1214', "
+            "but PELAGIS_LLM_MODEL is 'deepseek-chat'") in out
+    assert out.rstrip().endswith("PASS")
+
+
+def test_main_does_not_warn_when_the_model_matches(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    for name, value in {"PELAGIS_AGENT_PROVIDER": "openai_compatible", "PELAGIS_LLM_API_KEY": KEY,
+                        "PELAGIS_LLM_BASE_URL": "https://gateway.invalid/v1",
+                        "PELAGIS_LLM_MODEL": "deepseek-v4.1-flash-1214"}.items():
+        monkeypatch.setenv(name, value)
+    model = _Model(_reply(tool_calls=[{"name": "search_lots", "args": {}, "id": "c1"}]))
+    assert llm_smoke.main([], make=lambda settings, **_: model) == 0
+    assert "WARNING" not in capsys.readouterr().out
