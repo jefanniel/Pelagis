@@ -33,7 +33,7 @@ PELAGIS_CARD_PROVIDER=opencode_go.
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 PROVIDERS = ("openai_compatible", "opencode_go", "gemini")
 DEFAULT_TRANSPORT = {"openai_compatible": "chat_completions", "opencode_go": "responses", "gemini": "google_genai"}
@@ -130,18 +130,25 @@ def make_agent_llm(settings, *, provider: str | None = None, transport: str | No
     return _build(settings, config, session_id, USER_AGENT)
 
 
-def make_card_llm(settings, session_id: str | None):
+def make_card_llm(settings, session_id: str | None, *, publishing: bool = False):
     """The chat model one knowledge card runs on (writer and claim verifier):
-    PELAGIS_CARD_PROVIDER, Gemini by default. None when that provider has no key."""
+    PELAGIS_CARD_PROVIDER, Gemini by default. None when that provider has no key.
+
+    `publishing`: the card made on the spot while a lot is published. Each call
+    gets PELAGIS_CARD_PUBLISH_TIMEOUT_SECONDS and no retries, so a slow model
+    means the reference-notes card, not a hanging publish. The background card
+    job keeps the normal timeout and retries."""
     provider = getattr(settings, "card_provider", "gemini")
+    timeout = float(getattr(settings, "card_publish_timeout_seconds", 20)) if publishing else None
+    retries = 0 if publishing else MAX_RETRIES
     if provider == "gemini":
         if not api_key(settings, "gemini"):
             return None
         # Gemini's OpenAI-compatible endpoint: cards send plain text and read JSON back.
         gemini = AgentLLMConfig(provider="gemini", model=settings.card_gemini_model, base_url=settings.gemini_base_url,
                                 transport="chat_completions", reasoning_effort=None,
-                                timeout=CARD_GEMINI_TIMEOUT_SECONDS)
-        return _build(settings, gemini, session_id, CARD_USER_AGENT)
+                                timeout=timeout or CARD_GEMINI_TIMEOUT_SECONDS)
+        return _build(settings, gemini, session_id, CARD_USER_AGENT, max_retries=retries)
     if provider == "opencode_go":
         if not api_key(settings, "opencode_go"):
             return None
@@ -151,12 +158,15 @@ def make_card_llm(settings, session_id: str | None):
     if not api_key(settings, "openai_compatible"):
         return None
     config = resolve_config(settings, "openai_compatible")
+    if timeout is not None:
+        config = replace(config, timeout=timeout)
     # Cards send plain text and read JSON back, so Gemini's OpenAI-compatible
     # endpoint serves them (the card eval ran on it); tool calls need its SDK.
-    return _gateway(settings, config, session_id, CARD_USER_AGENT, transport="chat_completions")
+    return _gateway(settings, config, session_id, CARD_USER_AGENT, transport="chat_completions", retries=retries)
 
 
-def _gateway(settings, config: AgentLLMConfig, session_id: str | None, user_agent: str, *, transport: str | None):
+def _gateway(settings, config: AgentLLMConfig, session_id: str | None, user_agent: str, *, transport: str | None,
+             retries: int = MAX_RETRIES):
     """The gateway client, one call at a time per process (llm_max_concurrency).
 
     With Gemini (`transport` set, PELAGIS_LLM_FALLBACK on, GEMINI_API_KEY set): a
@@ -177,14 +187,14 @@ def _gateway(settings, config: AgentLLMConfig, session_id: str | None, user_agen
         except AgentLLMUnavailable:
             backup = None  # no langchain-google-genai: the gateway alone, as without a key
     if backup is None:
-        llm = _build(settings, config, session_id, user_agent)
+        llm = _build(settings, config, session_id, user_agent, max_retries=retries)
         if gate is None:
             return llm
         return GatedChat(llm, gate, timeout=float(getattr(settings, "agent_run_timeout_seconds", 300)))
     llm = _build(settings, config, session_id, user_agent, max_retries=0)
     return FallbackChat(llm, backup, {"provider": config.provider, "model": config.model},
                         {"provider": "gemini", "model": settings.fallback_gemini_model},
-                        retries=MAX_RETRIES, gate=gate, timeout_reason="queue_timeout")
+                        retries=retries, gate=gate, timeout_reason="queue_timeout")
 
 
 def _build(settings, config: AgentLLMConfig, session_id: str | None, user_agent: str,
