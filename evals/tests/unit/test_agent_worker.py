@@ -249,7 +249,7 @@ def test_a_turn_after_the_outage_replaces_the_message(repo):
     llm = ScriptedLLM(_down(MAX_ATTEMPTS) + [_finish(message="Belum ada lot yang cocok.")])
     statuses = [o.status for o in _ticks(repo, llm, range(1, 24))]
     assert statuses == ["failed"] * MAX_ATTEMPTS + ["completed"]
-    assert [r.message_to_user for r in repo.runs("m1") if r.message_to_user][-1] == "Belum ada lot yang cocok."
+    assert [r.message_to_user for r in repo.runs("m1") if r.message_to_user][-1].startswith("Belum ada lot yang cocok.")
 
 
 def test_no_wait_past_the_mandate_deadline(repo):

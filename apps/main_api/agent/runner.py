@@ -151,7 +151,8 @@ def _usage(message: AIMessage) -> tuple[int, int, int]:
 
 def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
               now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
-              earlier: tuple[EventRecord, ...] = (), failed_message: str | None = None) -> RunOutcome:
+              earlier: tuple[EventRecord, ...] = (),
+              failed_message: str | Callable[[RunOutcome], str] | None = None) -> RunOutcome:
     """Process one event; `earlier` are older events of the same mandate this turn
     also answers. The caller marks events processed (the worker decides on retries).
     `failed_message`, when given, is what the buyer reads if this run fails: the
@@ -237,7 +238,7 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
             outcome.terminal_action = "forced_escalate"
             outcome.message_to_user = FORCED_ESCALATE_MESSAGE
     elif failed_message is not None:
-        outcome.message_to_user = failed_message
+        outcome.message_to_user = failed_message(outcome) if callable(failed_message) else failed_message
     outcome.proposal_ids = [p.id for p in ctx.proposals]
     outcome.latency_ms = int((time.perf_counter() - started) * 1000)
     model_label = "/".join(str(info[k]) for k in ("provider", "model", "transport") if info.get(k)) or None
