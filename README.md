@@ -19,6 +19,8 @@ lewat lelang langsung dari tempat pendaratan.
 Coba dengan akun demo `dewi` (pembeli) atau `rian` (operator), kata sandi `demo`. Cara menjalankannya
 ada di [Getting started](#getting-started).
 
+Dikembangkan oleh Giantical Team, berlaga di Tech League 2026 sebagai tim Dr. Wexler You're a Platypus.
+
 **Contents:** [Main features](#main-features) · [Tech stack](#tech-stack) ·
 [Prerequisites](#prerequisites) · [Environment variables](#environment-variables) ·
 [Getting started](#getting-started) · [Usage examples](#usage-examples) ·
@@ -56,7 +58,7 @@ ada di [Getting started](#getting-started).
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | API | Python, FastAPI, Pydantic, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL 16 with pgvector |
-| Agent and cards | LangChain; DeepSeek `deepseek-v4.1-flash-1214` through Aivokey's OpenAI-compatible API by default, with one Gemini `gemini-3.5-flash-lite` retry when a call times out, gets a 5xx or a 429. OpenCode Go (`gpt-6-luna`) stays selectable |
+| Agent and cards | LangChain; DeepSeek via an OpenAI-compatible gateway by default (base URL, key and model set in `.env`), with one Gemini `gemini-3.5-flash-lite` retry when a call times out, gets a 5xx or a 429. OpenCode Go (`gpt-6-luna`) stays selectable |
 | Retrieval | `intfloat/multilingual-e5-base` embeddings |
 | Species identification | PyTorch, DINOv3 ViT-L/16, SigLIP ViT-B/16 as the fish gate |
 | Tests | pytest, Vitest with Testing Library, Playwright |
@@ -76,7 +78,7 @@ To run the API and frontend on your machine:
 
 Optional:
 
-- `PELAGIS_AIVOKEY_BASE_URL` and `PELAGIS_AIVOKEY_API_KEY`, for agent runs, mandate drafts and generated
+- `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY` and `PELAGIS_LLM_MODEL` (an OpenAI-compatible gateway), for agent runs, mandate drafts and generated
   cards. Without them you can still sign in, publish, bid, fill in a mandate by hand and approve seeded
   proposals. `GEMINI_API_KEY` adds the fallback.
 - The model export, for photo identification. See
@@ -91,13 +93,13 @@ Copy `.env.example` to `.env`. It lists every application setting with a comment
 | `PELAGIS_DATABASE_URL` | the local compose database | Required. The API does not start without it |
 | `PELAGIS_DEMO_DATA` | `0` | **Set to `1` to get the demo logins and lots** |
 | `PELAGIS_SESSION_SECRET` | blank | Signs login cookies. Blank: everyone is signed out when the API restarts |
-| `PELAGIS_AIVOKEY_BASE_URL`, `PELAGIS_AIVOKEY_API_KEY` | blank | DeepSeek access for the agent, mandate drafts and cards |
-| `GEMINI_API_KEY` | blank | Optional. A DeepSeek call that times out, gets a 5xx or a 429 goes once to Gemini |
-| `PELAGIS_CARD_PROVIDER` | `deepseek` | `opencode_go` writes cards on OpenCode Go instead (needs `OPENCODE_GO_API_KEY`) |
+| `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY`, `PELAGIS_LLM_MODEL` | blank | DeepSeek via an OpenAI-compatible gateway, for the agent, mandate drafts and cards. Check with `python -m scripts.llm_smoke` |
+| `GEMINI_API_KEY` | blank | Optional. A gateway call that times out, gets a 5xx or a 429 goes once to Gemini |
+| `PELAGIS_CARD_PROVIDER` | `openai_compatible` | `opencode_go` writes cards on OpenCode Go instead (needs `OPENCODE_GO_API_KEY`) |
 | `PELAGIS_AGENT_ENABLED` | `0` | The agent's kill switch. `1` allows runs and drafts |
 | `PELAGIS_AGENT_WORKER_ENABLED` | `0` | `1` starts the worker that answers auction events |
 | `PELAGIS_AGENT_DEMO_MODE` | `0` | `1` adds the rival-bot buttons to the demo panel |
-| `PELAGIS_AGENT_PROVIDER` | `deepseek` | `opencode_go` needs `OPENCODE_GO_API_KEY`. `gemini` needs `GEMINI_API_KEY`, `PELAGIS_GEMINI_MODEL` and, outside Docker, `pip install -e '.[gemini]'` |
+| `PELAGIS_AGENT_PROVIDER` | `openai_compatible` | `opencode_go` needs `OPENCODE_GO_API_KEY`. `gemini` needs `GEMINI_API_KEY`, `PELAGIS_GEMINI_MODEL` and, outside Docker, `pip install -e '.[gemini]'` |
 | `PELAGIS_CV_SERVICE_URL` | `http://localhost:8001` | Where the API sends photos |
 | `PELAGIS_FRONTEND_PORT`, `PELAGIS_MAIN_API_PORT` | `3000`, `8000` | Ports for Docker and `run_local.sh` |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | The API address the browser calls, compiled into the frontend |
@@ -115,8 +117,8 @@ cd Pelagis
 cp .env.example .env
 ```
 
-Open `.env` and set `PELAGIS_DEMO_DATA=1`. To run the agent, also set `PELAGIS_AIVOKEY_BASE_URL`,
-`PELAGIS_AIVOKEY_API_KEY`,
+Open `.env` and set `PELAGIS_DEMO_DATA=1`. To run the agent, also set `PELAGIS_LLM_BASE_URL`,
+`PELAGIS_LLM_API_KEY`, `PELAGIS_LLM_MODEL`,
 `PELAGIS_AGENT_ENABLED=1` and `PELAGIS_AGENT_WORKER_ENABLED=1`.
 
 ### Option A: everything in Docker
@@ -326,7 +328,7 @@ Browser ──HTTP──> Frontend :3000
    └────HTTP────> Main API :8000 ──> CV service :8001 ──> DINOv3 (CPU or CUDA)
                       │
                       ├──> PostgreSQL + pgvector :55432
-                      └──> DeepSeek on Aivokey (knowledge cards, agent), Gemini once on failure
+                      └──> DeepSeek via OpenAI-compatible gateway (cards, agent), Gemini once on failure
 ```
 
 ## API surface
@@ -579,7 +581,7 @@ ever lists non-fish seafood, move those prompts in `apps/cv_service/fish_gate.py
 Generated cards need three things. Without a key, a published lot gets a reference-notes card labelled
 as sample data.
 
-1. `PELAGIS_AIVOKEY_BASE_URL` and `PELAGIS_AIVOKEY_API_KEY` in `.env` (or `PELAGIS_CARD_PROVIDER=opencode_go`
+1. `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY` and `PELAGIS_LLM_MODEL` in `.env` (or `PELAGIS_CARD_PROVIDER=opencode_go`
    with `OPENCODE_GO_API_KEY`).
 2. The E5 weights in the local Hugging Face cache. The embedder is constructed with
    `local_files_only=True` so a request never triggers a download, which means fetching it once, on
@@ -591,7 +593,7 @@ as sample data.
 
 3. An approved corpus in the database (below). The Docker image already includes the E5 weights.
 
-Cards are written by the writer-critic workflow on `deepseek-v4.1-flash-1214` (on OpenCode Go:
+Cards are written by the writer-critic workflow on the gateway model, `PELAGIS_LLM_MODEL` (on OpenCode Go:
 `gpt-6-luna` at `PELAGIS_OPENCODE_GO_REASONING_EFFORT`, default `low`): one writer call drafts one claim
 per fact, and a claim verifier keeps only claims its cited evidence supports. A call Gemini served
 instead is listed in the job trace under `served_by`.
