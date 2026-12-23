@@ -65,6 +65,7 @@ local memory beyond the API process above.
    | `PELAGIS_SESSION_SECRET` | `openssl rand -hex 32` |
    | `PELAGIS_CV_EXPORT_DIR`, `PELAGIS_CV_MODEL_VERSION` | as in `.env.example` |
    | `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY`, `PELAGIS_LLM_MODEL` | your OpenAI-compatible gateway's endpoint, key and pinned model id: DeepSeek runs the agent, mandate drafts and cards. No defaults. Check with `docker compose exec main_api python -m scripts.llm_smoke` |
+   | `PELAGIS_AGENT_REASONING_EFFORT` | `low` (as in `.env.example`): sent as `reasoning_effort` for agent turns and mandate drafts. Blank sends none |
    | `PELAGIS_LLM_MAX_COMPLETION_TOKENS` | `8192` (as in `.env.example`); output cap for reasoning + answer tokens so gateways defaulting to 1024 do not truncate card JSON. Blank leaves it unset |
    | `GEMINI_API_KEY` | **recommended.** Writes and checks the knowledge cards, and takes a gateway call once when the gateway times out, returns a 5xx or a 429, is busy with another call, or sends an empty or cut-off reply. Without it lots get the reference-notes card and such a gateway call fails as before |
    | `PELAGIS_CARD_PROVIDER` | `gemini` (the default): cards on `PELAGIS_CARD_GEMINI_MODEL` (`gemini-3.5-flash-lite`) while the agent and mandate drafts stay on the gateway. `openai_compatible` puts cards on the gateway, whose 4,096-token output cap cuts most cards off |
