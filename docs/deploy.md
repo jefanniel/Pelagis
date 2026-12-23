@@ -66,7 +66,9 @@ local memory beyond the API process above.
    | `PELAGIS_CV_EXPORT_DIR`, `PELAGIS_CV_MODEL_VERSION` | as in `.env.example` |
    | `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY`, `PELAGIS_LLM_MODEL` | your OpenAI-compatible gateway's endpoint, key and pinned model id: DeepSeek runs the agent, mandate drafts and cards. No defaults. Check with `docker compose exec main_api python -m scripts.llm_smoke` |
    | `PELAGIS_LLM_MAX_COMPLETION_TOKENS` | `8192` (as in `.env.example`); output cap for reasoning + answer tokens so gateways defaulting to 1024 do not truncate card JSON. Blank leaves it unset |
-   | `GEMINI_API_KEY` | optional: a gateway call that times out, gets a 5xx or a 429 goes once to `gemini-3.5-flash-lite`. Without it such a call fails as before |
+   | `GEMINI_API_KEY` | **recommended.** Writes and checks the knowledge cards, and takes a gateway call once when the gateway times out, returns a 5xx or a 429, is busy with another call, or sends an empty or cut-off reply. Without it lots get the reference-notes card and such a gateway call fails as before |
+   | `PELAGIS_CARD_PROVIDER` | `gemini` (the default): cards on `PELAGIS_CARD_GEMINI_MODEL` (`gemini-3.5-flash-lite`) while the agent and mandate drafts stay on the gateway. `openai_compatible` puts cards on the gateway, whose 4,096-token output cap cuts most cards off |
+   | `PELAGIS_LLM_MAX_CONCURRENCY` | `1` (the default): gateway calls in flight at once from the API process, matching a gateway that serves one call per workspace. `0`: no limit |
    | `OPENCODE_GO_API_KEY` | only with `PELAGIS_AGENT_PROVIDER=opencode_go` or `PELAGIS_CARD_PROVIDER=opencode_go` |
    | `PELAGIS_AGENT_ENABLED` | **`1`, required for the demo.** Off (the default), no agent run ever calls the model |
    | `PELAGIS_AGENT_WORKER_ENABLED` | **`1`, required for the demo.** Off (the default), nothing picks up a mandate's events, so no proposal is ever made |
@@ -193,4 +195,19 @@ that no longer exists. The worker marks it failed; nothing else is affected.
   outbound HTTPS to those if the VM's egress is filtered.
 - The API runs one process. The agent worker is a thread in it; do not add
   uvicorn workers without moving the worker out first.
+- Model calls at the same time. The gateway serves one call per workspace and
+  answers a second one with 429 "concurrency limit". In the API process:
+  - the worker runs one turn at a time, so two buyers' turns in the same tick
+    run one after the other, never together;
+  - a mandate draft (a buyer's request) can overlap a turn;
+  - the demo bot only places a bid; the turn that bid triggers is the worker's
+    next one. It never calls the model itself;
+  - cards run on Gemini (`PELAGIS_CARD_PROVIDER=gemini`), not on the gateway.
+
+  One gate per process (`PELAGIS_LLM_MAX_CONCURRENCY=1`) keeps the gateway to
+  one call. With `GEMINI_API_KEY`, a call that finds it busy, or gets the 429
+  from another process using the same workspace, goes to Gemini at once, and
+  the step in Jejak Agen says why. Without it, the call waits for the gate; a
+  429 from outside the process is retried twice, and a turn that still fails is
+  retried by the worker after 1 and then 3 minutes.
 - A GPU VM: drop the `cv` block from the override and keep the base GPU build.

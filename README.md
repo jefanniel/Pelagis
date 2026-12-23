@@ -95,8 +95,9 @@ Copy `.env.example` to `.env`. It lists every application setting with a comment
 | `PELAGIS_SESSION_SECRET` | blank | Signs login cookies. Blank: everyone is signed out when the API restarts |
 | `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY`, `PELAGIS_LLM_MODEL` | blank | DeepSeek via an OpenAI-compatible gateway, for the agent, mandate drafts and cards. Check with `python -m scripts.llm_smoke` |
 | `PELAGIS_LLM_MAX_COMPLETION_TOKENS` | `8192` | Output cap (reasoning + answer tokens) for the OpenAI-compatible gateway; gateways defaulting to 1024 truncate card JSON. Blank leaves it unset |
-| `GEMINI_API_KEY` | blank | Optional. A gateway call that times out, gets a 5xx or a 429 goes once to Gemini |
-| `PELAGIS_CARD_PROVIDER` | `openai_compatible` | `opencode_go` writes cards on OpenCode Go instead (needs `OPENCODE_GO_API_KEY`) |
+| `GEMINI_API_KEY` | blank | Writes and checks the knowledge cards. Also takes a gateway call once when it times out, gets a 5xx or a 429, is busy, or replies empty or cut off |
+| `PELAGIS_CARD_PROVIDER` | `gemini` | Cards on `PELAGIS_CARD_GEMINI_MODEL` (`gemini-3.5-flash-lite`); the agent and drafts stay on the gateway. `openai_compatible` puts cards on the gateway, `opencode_go` on OpenCode Go (needs `OPENCODE_GO_API_KEY`) |
+| `PELAGIS_LLM_MAX_CONCURRENCY` | `1` | Gateway calls in flight at once; the rest go to Gemini, or wait without a Gemini key. `0`: no limit |
 | `PELAGIS_AGENT_ENABLED` | `0` | The agent's kill switch. `1` allows runs and drafts |
 | `PELAGIS_AGENT_WORKER_ENABLED` | `0` | `1` starts the worker that answers auction events |
 | `PELAGIS_AGENT_DEMO_MODE` | `0` | `1` adds the rival-bot buttons to the demo panel |
@@ -582,8 +583,9 @@ ever lists non-fish seafood, move those prompts in `apps/cv_service/fish_gate.py
 Generated cards need three things. Without a key, a published lot gets a reference-notes card labelled
 as sample data.
 
-1. `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY` and `PELAGIS_LLM_MODEL` in `.env` (or `PELAGIS_CARD_PROVIDER=opencode_go`
-   with `OPENCODE_GO_API_KEY`).
+1. `GEMINI_API_KEY` in `.env`: cards run on Gemini by default (`PELAGIS_CARD_PROVIDER=gemini`). Or
+   `PELAGIS_CARD_PROVIDER=openai_compatible` with the gateway's three `PELAGIS_LLM_*` values, or
+   `PELAGIS_CARD_PROVIDER=opencode_go` with `OPENCODE_GO_API_KEY`.
 2. The E5 weights in the local Hugging Face cache. The embedder is constructed with
    `local_files_only=True` so a request never triggers a download, which means fetching it once, on
    purpose:
