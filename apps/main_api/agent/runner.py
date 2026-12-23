@@ -12,8 +12,8 @@
 - Every model call and tool call is an agent_steps row (Jejak Agen).
 
 Provider-agnostic: the chat model comes from agent/llm.py through a factory,
-so tests inject a scripted model and production picks DeepSeek (with the Gemini
-fallback), OpenCode Go or Gemini by env. A call Gemini served for DeepSeek is
+so tests inject a scripted model and production picks the OpenAI-compatible gateway (with the Gemini
+fallback), OpenCode Go or Gemini by env. A call Gemini served for the gateway is
 the same step as any other: it uses no extra step and counts toward max_turns
 like a normal call.
 """
@@ -187,7 +187,7 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
                 ms = int((time.perf_counter() - t0) * 1000)
                 failed = {"error": f"{type(exc).__name__}: {str(exc)[:500]}"}
                 if getattr(exc, "pelagis_attempts", None):
-                    failed["attempts"] = exc.pelagis_attempts  # DeepSeek, then Gemini
+                    failed["attempts"] = exc.pelagis_attempts  # the gateway, then Gemini
                 recorder.record("model_call", "error", args={"step": step}, latency_ms=ms, result=failed)
                 outcome.failure_kind = "provider" if is_provider_error(exc) else "internal"
                 raise
@@ -253,5 +253,5 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
 def _add_cost(total, model: str | None, tokens_in: int, cached: int, tokens_out: int):
     cost = run_cost_usd(model, tokens_in, cached, tokens_out) if model else None
     if cost is None:
-        return total  # unknown price (Gemini, Aivokey): stays None unless another call was priced
+        return total  # unknown price (Gemini, the gateway): stays None unless another call was priced
     return cost if total is None else total + cost

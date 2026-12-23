@@ -1,10 +1,12 @@
-"""The chat models: DeepSeek on Aivokey (default), OpenCode Go or Gemini, chosen by env.
+"""The chat models: an OpenAI-compatible gateway (default), OpenCode Go or Gemini, chosen by env.
 
 The runner sees one LangChain chat-model interface (bind_tools, invoke,
 tool_calls, usage_metadata) whatever the provider:
 
-- deepseek: ChatOpenAI on Aivokey's OpenAI-compatible chat completions, with
-  a pinned model id (PELAGIS_DEEPSEEK_MODEL, deepseek-v4.1-flash-1214). With a
+- openai_compatible: ChatOpenAI on any OpenAI-compatible chat completions
+  endpoint. Endpoint, key and model come only from env (PELAGIS_LLM_BASE_URL,
+  PELAGIS_LLM_API_KEY, PELAGIS_LLM_MODEL); there is no built-in default, so
+  nothing names a vendor. Pelagis runs DeepSeek this way. With a
   GEMINI_API_KEY, a call that still times out, gets a 5xx or a 429 after the
   client's retries is sent once to Gemini (services/llm_fallback.py).
 - opencode_go: ChatOpenAI, on the Responses API (default) or chat completions.
@@ -16,35 +18,32 @@ tool_calls, usage_metadata) whatever the provider:
   completions stays selectable for when that changes; the Responses API is
   refused, as the endpoint answers it 404 (smoke test, 2026-12-19).
 
-    PELAGIS_AGENT_PROVIDER    deepseek (default) | opencode_go | gemini
+    PELAGIS_AGENT_PROVIDER    openai_compatible (default) | opencode_go | gemini
     PELAGIS_AGENT_MODEL       overrides the selected provider's model
     PELAGIS_AGENT_TRANSPORT   responses | chat_completions | google_genai (default per provider)
     PELAGIS_AGENT_REASONING_EFFORT
-    PELAGIS_AIVOKEY_API_KEY, PELAGIS_AIVOKEY_BASE_URL  for deepseek
+    PELAGIS_LLM_BASE_URL, PELAGIS_LLM_API_KEY, PELAGIS_LLM_MODEL  for openai_compatible
     OPENCODE_GO_API_KEY, PELAGIS_OPENCODE_GO_MODEL     for opencode_go
     GEMINI_API_KEY, PELAGIS_GEMINI_MODEL               for gemini
 
-Knowledge cards use make_card_llm: DeepSeek by default, OpenCode Go with
+Knowledge cards use make_card_llm: the gateway by default, OpenCode Go with
 PELAGIS_CARD_PROVIDER=opencode_go.
 """
 
 from __future__ import annotations
 
-import re
 import uuid
 from dataclasses import dataclass
 
-PROVIDERS = ("deepseek", "opencode_go", "gemini")
-DEFAULT_TRANSPORT = {"deepseek": "chat_completions", "opencode_go": "responses", "gemini": "google_genai"}
-TRANSPORTS = {"deepseek": ("chat_completions",), "opencode_go": ("responses", "chat_completions"),
+PROVIDERS = ("openai_compatible", "opencode_go", "gemini")
+DEFAULT_TRANSPORT = {"openai_compatible": "chat_completions", "opencode_go": "responses", "gemini": "google_genai"}
+TRANSPORTS = {"openai_compatible": ("chat_completions",), "opencode_go": ("responses", "chat_completions"),
               "gemini": ("google_genai", "chat_completions")}
-# A dated id: an alias such as deepseek-chat moves to a new model without notice.
-PINNED_DEEPSEEK = re.compile(r"-\d{4}$")
 # Each client's own retries; a 429 or 5xx that outlasts them fails the run.
 # langchain-google-genai defaults to 6, long enough to stall a run for minutes.
 MAX_RETRIES = 2
-KEY_ENV = {"deepseek": "PELAGIS_AIVOKEY_API_KEY", "opencode_go": "OPENCODE_GO_API_KEY", "gemini": "GEMINI_API_KEY"}
-MODEL_ENV = {"deepseek": "PELAGIS_DEEPSEEK_MODEL", "opencode_go": "PELAGIS_OPENCODE_GO_MODEL",
+KEY_ENV = {"openai_compatible": "PELAGIS_LLM_API_KEY", "opencode_go": "OPENCODE_GO_API_KEY", "gemini": "GEMINI_API_KEY"}
+MODEL_ENV = {"openai_compatible": "PELAGIS_LLM_MODEL", "opencode_go": "PELAGIS_OPENCODE_GO_MODEL",
              "gemini": "PELAGIS_GEMINI_MODEL"}
 USER_AGENT = "pelagis-agent/0.1"
 CARD_USER_AGENT = "pelagis-knowledge-cards/0.1"
@@ -80,16 +79,13 @@ def resolve_config(settings, provider: str | None = None, transport: str | None 
     if provider not in PROVIDERS:
         raise AgentLLMUnavailable(f"unknown agent provider {provider!r}; expected one of {PROVIDERS}")
     overrides = provider == selected
-    if provider == "deepseek":
-        model = (overrides and settings.agent_model) or settings.deepseek_model
+    if provider == "openai_compatible":
+        model = (overrides and settings.agent_model) or (settings.llm_model or "").strip()
         effort = (overrides and settings.agent_reasoning_effort) or None
-        base_url = settings.aivokey_base_url.strip()
-        timeout = settings.aivokey_timeout_seconds
+        base_url = settings.llm_base_url.strip()
+        timeout = settings.llm_timeout_seconds
         if not base_url:
-            raise AgentLLMUnavailable("no Aivokey endpoint: set PELAGIS_AIVOKEY_BASE_URL")
-        if not PINNED_DEEPSEEK.search(model):
-            raise AgentLLMUnavailable(f"DeepSeek model {model!r} is not pinned: use a dated id such as "
-                                      "deepseek-v4.1-flash-1214")
+            raise AgentLLMUnavailable("no gateway endpoint: set PELAGIS_LLM_BASE_URL")
     elif provider == "opencode_go":
         model = (overrides and settings.agent_model) or settings.opencode_go_model
         effort = (overrides and settings.agent_reasoning_effort) or settings.opencode_go_reasoning_effort
@@ -112,7 +108,7 @@ def resolve_config(settings, provider: str | None = None, transport: str | None 
 
 def api_key(settings, provider: str) -> str:
     """The provider's key, or "" when it is not set (settings stubs included)."""
-    field = {"deepseek": "aivokey_api_key", "opencode_go": "opencode_go_api_key", "gemini": "gemini_api_key"}[provider]
+    field = {"openai_compatible": "llm_api_key", "opencode_go": "opencode_go_api_key", "gemini": "gemini_api_key"}[provider]
     secret = getattr(settings, field, None)
     return secret.get_secret_value().strip() if secret is not None else ""
 
@@ -121,26 +117,26 @@ def make_agent_llm(settings, *, provider: str | None = None, transport: str | No
                    session_id: str | None = None, fallback: bool = True):
     """A LangChain chat model for the agent and mandate drafts. Raises
     AgentLLMUnavailable without a key, a model, or (for google_genai) the
-    package. DeepSeek comes wrapped with the Gemini fallback when there is one."""
+    package. The gateway comes wrapped with the Gemini fallback when there is one."""
     config = resolve_config(settings, provider, transport)
     llm = _build(settings, config, session_id, USER_AGENT)
-    if fallback and config.provider == "deepseek":
+    if fallback and config.provider == "openai_compatible":
         return _with_gemini_fallback(settings, llm, config, transport="google_genai")
     return llm
 
 
 def make_card_llm(settings, session_id: str | None):
     """The chat model one knowledge card runs on (writer and claim verifier):
-    PELAGIS_CARD_PROVIDER, DeepSeek by default. None when that provider has no key."""
-    if getattr(settings, "card_provider", "deepseek") == "opencode_go":
+    PELAGIS_CARD_PROVIDER, the gateway by default. None when that provider has no key."""
+    if getattr(settings, "card_provider", "openai_compatible") == "opencode_go":
         if not api_key(settings, "opencode_go"):
             return None
         from apps.main_api.services.generation import make_opencode_go_llm
 
         return make_opencode_go_llm(settings, session_id=session_id)
-    if not api_key(settings, "deepseek"):
+    if not api_key(settings, "openai_compatible"):
         return None
-    config = resolve_config(settings, "deepseek")
+    config = resolve_config(settings, "openai_compatible")
     llm = _build(settings, config, session_id, CARD_USER_AGENT)
     # Cards send plain text and read JSON back, so Gemini's OpenAI-compatible
     # endpoint serves them (the card eval ran on it); tool calls need its SDK.
@@ -158,7 +154,7 @@ def _with_gemini_fallback(settings, llm, config: AgentLLMConfig, *, transport: s
     try:
         backup = _build(settings, gemini, None, USER_AGENT, max_retries=0)  # one call, no retries
     except AgentLLMUnavailable:
-        return llm  # no langchain-google-genai: DeepSeek alone, as without a key
+        return llm  # no langchain-google-genai: the gateway alone, as without a key
     return FallbackChat(llm, backup, {"provider": config.provider, "model": config.model},
                         {"provider": "gemini", "model": model})
 

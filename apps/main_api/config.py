@@ -67,16 +67,16 @@ class MainSettings(BaseSettings):
     agent_max_steps: int = Field(default=8, validation_alias=AliasChoices("PELAGIS_AGENT_MAX_STEPS", "agent_max_steps"))
     # Which provider the agent's model (turns and mandate drafts) runs on.
     # Switching is env only (agent/llm.py).
-    agent_provider: Literal["deepseek", "opencode_go", "gemini"] = Field(default="deepseek", validation_alias=AliasChoices("PELAGIS_AGENT_PROVIDER", "agent_provider"))
+    agent_provider: Literal["openai_compatible", "opencode_go", "gemini"] = Field(default="openai_compatible", validation_alias=AliasChoices("PELAGIS_AGENT_PROVIDER", "agent_provider"))
     # Knowledge cards (writer and claim verifier).
-    card_provider: Literal["deepseek", "opencode_go"] = Field(default="deepseek", validation_alias=AliasChoices("PELAGIS_CARD_PROVIDER", "card_provider"))
-    # DeepSeek through Aivokey's OpenAI-compatible API. The model id is pinned
-    # (dated); agent/llm.py refuses an alias.
-    aivokey_base_url: str = Field(default="", validation_alias=AliasChoices("PELAGIS_AIVOKEY_BASE_URL", "aivokey_base_url"))
-    aivokey_api_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("PELAGIS_AIVOKEY_API_KEY", "aivokey_api_key"))
-    deepseek_model: str = Field(default="deepseek-v4.1-flash-1214", validation_alias=AliasChoices("PELAGIS_DEEPSEEK_MODEL", "deepseek_model"))
-    aivokey_timeout_seconds: float = Field(default=60.0, validation_alias=AliasChoices("PELAGIS_AIVOKEY_TIMEOUT_SECONDS", "aivokey_timeout_seconds"))
-    # A DeepSeek call that times out, gets a 5xx or a 429 after its retries
+    card_provider: Literal["openai_compatible", "opencode_go"] = Field(default="openai_compatible", validation_alias=AliasChoices("PELAGIS_CARD_PROVIDER", "card_provider"))
+    # Any OpenAI-compatible gateway (Pelagis runs DeepSeek on one). Env only:
+    # no built-in endpoint or model, so set a pinned model id, not an alias.
+    llm_base_url: str = Field(default="", validation_alias=AliasChoices("PELAGIS_LLM_BASE_URL", "llm_base_url"))
+    llm_api_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("PELAGIS_LLM_API_KEY", "llm_api_key"))
+    llm_model: str | None = Field(default=None, validation_alias=AliasChoices("PELAGIS_LLM_MODEL", "llm_model"))
+    llm_timeout_seconds: float = Field(default=60.0, validation_alias=AliasChoices("PELAGIS_LLM_TIMEOUT_SECONDS", "llm_timeout_seconds"))
+    # A gateway call that times out, gets a 5xx or a 429 after its retries
     # goes once to this Gemini model, when GEMINI_API_KEY is set.
     llm_fallback: bool = Field(default=True, validation_alias=AliasChoices("PELAGIS_LLM_FALLBACK", "llm_fallback"))
     fallback_gemini_model: str = Field(default="gemini-3.5-flash-lite", validation_alias=AliasChoices("PELAGIS_FALLBACK_GEMINI_MODEL", "fallback_gemini_model"))

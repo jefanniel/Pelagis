@@ -1,4 +1,4 @@
-"""DeepSeek (Aivokey) as the default model, and the one-call Gemini fallback.
+"""The OpenAI-compatible gateway (DeepSeek) as the default model, and the one-call Gemini fallback.
 
 No network: the providers are scripted, and building a client sends nothing.
 """
@@ -21,7 +21,7 @@ from evals.tests.unit.test_agent_runner import SETTINGS, ScriptedLLM, _event, ca
 
 pytestmark = pytest.mark.unit
 
-DEEPSEEK = {"provider": "deepseek", "model": "deepseek-v4.1-flash-1214"}
+DEEPSEEK = {"provider": "openai_compatible", "model": "deepseek-v4.1-flash-1214"}
 GEMINI = {"provider": "gemini", "model": "gemini-3.5-flash-lite"}
 _REQUEST = httpx.Request("POST", "https://llm.invalid/v1/chat/completions")
 
@@ -48,7 +48,7 @@ def test_a_deepseek_failure_is_served_by_gemini_once(error, reason):
     assert answer.content == "dari gemini"
     served = answer.response_metadata[SERVED_KEY]
     assert (served["provider"], served["model"]) == ("gemini", "gemini-3.5-flash-lite")
-    assert served["fallback_from"]["provider"] == "deepseek" and served["fallback_from"]["reason"] == reason
+    assert served["fallback_from"]["provider"] == "openai_compatible" and served["fallback_from"]["reason"] == reason
     assert len(deepseek.seen) == 1 and len(gemini.seen) == 1
 
 
@@ -72,7 +72,7 @@ def test_when_gemini_fails_too_the_call_fails_with_both_attempts():
     with pytest.raises(openai.RateLimitError) as caught:
         _chat(ScriptedLLM([TIMEOUT]), ScriptedLLM([_status(429)])).invoke(["halo"])
     attempts = caught.value.pelagis_attempts
-    assert [a["provider"] for a in attempts] == ["deepseek", "gemini"]
+    assert [a["provider"] for a in attempts] == ["openai_compatible", "gemini"]
 
 
 def test_binding_tools_binds_both_providers():
@@ -86,7 +86,7 @@ def test_binding_tools_binds_both_providers():
 
 def _factory(llm):
     def build(run_id):
-        return llm, {"provider": "deepseek", "model": DEEPSEEK["model"], "transport": "chat_completions"}
+        return llm, {"provider": "openai_compatible", "model": DEEPSEEK["model"], "transport": "chat_completions"}
     return build
 
 
@@ -101,7 +101,7 @@ def test_in_a_turn_gemini_serves_the_failed_call_and_the_step_says_so(repo):  # 
                         now=lambda: datetime(2026, 12, 19, 5, 0, tzinfo=timezone.utc))
     assert (outcome.status, outcome.terminal_action) == ("completed", "wait")
     models = [s for s in repo.steps([outcome.run_id])[outcome.run_id] if s.kind == "model_call"]
-    assert [m.result["served_by"]["provider"] for m in models] == ["deepseek", "gemini"]
+    assert [m.result["served_by"]["provider"] for m in models] == ["openai_compatible", "gemini"]
     assert models[1].result["served_by"]["fallback_from"]["reason"] == "timeout"
     # Gemini read the whole turn so far, including DeepSeek's tool call.
     assert any(getattr(m, "tool_calls", None) for m in gemini.seen[0])
@@ -126,7 +126,7 @@ def test_when_both_providers_fail_the_run_fails_without_using_a_turn(repo):  # n
     assert (outcome.status, outcome.failure_kind) == ("failed", "provider")
     assert repo.count_counted_runs("m1") == 0
     [step] = repo.steps([outcome.run_id])[outcome.run_id]
-    assert [a["provider"] for a in step.result["attempts"]] == ["deepseek", "gemini"]
+    assert [a["provider"] for a in step.result["attempts"]] == ["openai_compatible", "gemini"]
 
 
 def test_a_mandate_draft_is_served_by_gemini_when_deepseek_is_down():
@@ -145,8 +145,8 @@ def test_a_mandate_draft_is_served_by_gemini_when_deepseek_is_down():
 def env(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)  # the developer's .env must not leak in
     for name in ("OPENCODE_GO_API_KEY", "GEMINI_API_KEY", "PELAGIS_AGENT_PROVIDER", "PELAGIS_AGENT_MODEL",
-                 "PELAGIS_AGENT_TRANSPORT", "PELAGIS_AIVOKEY_API_KEY", "PELAGIS_AIVOKEY_BASE_URL",
-                 "PELAGIS_DEEPSEEK_MODEL", "PELAGIS_CARD_PROVIDER", "PELAGIS_LLM_FALLBACK", "PELAGIS_GEMINI_MODEL"):
+                 "PELAGIS_AGENT_TRANSPORT", "PELAGIS_LLM_API_KEY", "PELAGIS_LLM_BASE_URL",
+                 "PELAGIS_LLM_MODEL", "PELAGIS_CARD_PROVIDER", "PELAGIS_LLM_FALLBACK", "PELAGIS_GEMINI_MODEL"):
         monkeypatch.delenv(name, raising=False)
 
     def settings(**values) -> MainSettings:
@@ -157,42 +157,50 @@ def env(monkeypatch, tmp_path):
     return settings
 
 
-AIVOKEY = {"PELAGIS_AIVOKEY_API_KEY": "a", "PELAGIS_AIVOKEY_BASE_URL": "https://aivokey.invalid/v1"}
+GATEWAY = {"PELAGIS_LLM_API_KEY": "a", "PELAGIS_LLM_BASE_URL": "https://gateway.invalid/v1",
+           "PELAGIS_LLM_MODEL": "deepseek-v4.1-flash-1214"}
 
 
-def test_deepseek_on_aivokey_is_the_default_with_a_pinned_model(env):
-    settings = env(**AIVOKEY)
+def test_the_openai_compatible_gateway_is_the_default_and_set_only_by_env(env):
+    settings = env(**GATEWAY)
     config = resolve_config(settings)
-    assert (config.provider, config.model, config.transport) == ("deepseek", "deepseek-v4.1-flash-1214",
+    assert (config.provider, config.model, config.transport) == ("openai_compatible", "deepseek-v4.1-flash-1214",
                                                                  "chat_completions")
     llm = make_agent_llm(settings)
-    assert llm.model_name == "deepseek-v4.1-flash-1214" and llm.openai_api_base == "https://aivokey.invalid/v1"
+    assert llm.model_name == "deepseek-v4.1-flash-1214" and llm.openai_api_base == "https://gateway.invalid/v1"
     assert llm.use_responses_api is False
+    assert llm.openai_api_key.get_secret_value() == "a"
+
+
+def test_the_gateway_has_no_built_in_endpoint_or_model(env):
+    settings = env()
+    assert settings.llm_base_url == "" and not settings.llm_model
+    assert settings.agent_provider == settings.card_provider == "openai_compatible"
 
 
 def test_with_a_gemini_key_deepseek_gets_the_fallback(env):
-    llm = make_agent_llm(env(GEMINI_API_KEY="g", **AIVOKEY))
+    llm = make_agent_llm(env(GEMINI_API_KEY="g", **GATEWAY))
     assert isinstance(llm, FallbackChat) and llm.fallback_info == GEMINI
     assert llm.fallback.max_retries == 0  # one Gemini call, not three
 
 
 @pytest.mark.parametrize("values,message", [
-    ({"PELAGIS_AIVOKEY_BASE_URL": "https://aivokey.invalid/v1"}, "PELAGIS_AIVOKEY_API_KEY is not set"),
-    ({"PELAGIS_AIVOKEY_API_KEY": "a"}, "PELAGIS_AIVOKEY_BASE_URL"),
-    ({**AIVOKEY, "PELAGIS_DEEPSEEK_MODEL": "deepseek-chat"}, "pinned"),
+    ({**GATEWAY, "PELAGIS_LLM_API_KEY": ""}, "PELAGIS_LLM_API_KEY is not set"),
+    ({**GATEWAY, "PELAGIS_LLM_BASE_URL": ""}, "PELAGIS_LLM_BASE_URL"),
+    ({**GATEWAY, "PELAGIS_LLM_MODEL": ""}, "PELAGIS_LLM_MODEL"),
 ])
-def test_deepseek_fails_closed(env, values, message):
+def test_the_gateway_fails_closed(env, values, message):
     with pytest.raises(AgentLLMUnavailable, match=message):
         make_agent_llm(env(**values))
 
 
-def test_cards_run_on_deepseek_without_the_opencode_key(env):
-    settings = env(GEMINI_API_KEY="g", **AIVOKEY)
+def test_cards_run_on_the_gateway_without_the_opencode_key(env):
+    settings = env(GEMINI_API_KEY="g", **GATEWAY)
     llm = card_llm(SimpleNamespace(llm=None), settings, "pelagis-card-1")
     assert isinstance(llm, FallbackChat) and llm.model_name == "deepseek-v4.1-flash-1214"
     # Cards send plain text, so Gemini's OpenAI-compatible endpoint serves them.
     assert llm.fallback.openai_api_base.startswith("https://generativelanguage.googleapis.com")
-    assert card_llm(SimpleNamespace(llm=None), env(PELAGIS_AIVOKEY_API_KEY=""), None) is None
+    assert card_llm(SimpleNamespace(llm=None), env(PELAGIS_LLM_API_KEY=""), None) is None
 
 
 def test_opencode_go_stays_selectable_for_cards(env):

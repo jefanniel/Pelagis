@@ -3,8 +3,8 @@
 OpenCode Go list prices, USD per 1M tokens (opencode.ai/docs/go, read 2026-09-26),
 <=272K-token context tier; (input, output, cached input). Gemini is not listed:
 its free tier costs nothing and its paid prices were not checked, so Gemini runs
-record cost as unknown (None) rather than a guess. So does DeepSeek on Aivokey
-(deepseek-v4.1-flash-1214): Aivokey publishes no price for it that we could find.
+record cost as unknown (None) rather than a guess. So does DeepSeek on an
+OpenAI-compatible gateway: the gateway's own price is not known here.
 """
 
 from __future__ import annotations
