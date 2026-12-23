@@ -208,3 +208,38 @@ def test_gemini_is_the_default_card_provider_and_needs_its_key(env):  # noqa: F8
     assert make_card_llm(env(), None) is None  # no GEMINI_API_KEY: the reference-notes card
     custom = make_card_llm(env(GEMINI_API_KEY="g", PELAGIS_CARD_GEMINI_MODEL="gemini-x"), None)
     assert custom.model_name == "gemini-x"
+
+
+# --- the gateway's queue: 5 slots, then a queue of up to 60 s -------------------------------
+
+from evals.tests.unit.test_llm_fallback import TIMEOUT  # noqa: E402
+
+
+def test_the_defaults_leave_one_gateway_slot_spare_and_stop_waiting_after_25_seconds():
+    settings = MainSettings(database_url="postgresql://unused")
+    assert (settings.llm_max_concurrency, settings.llm_timeout_seconds) == (4, 25.0)
+
+
+def test_a_gateway_call_stuck_in_the_queue_goes_to_gemini_at_once():
+    gateway = ScriptedLLM([TIMEOUT, AIMessage("tidak dipakai")])
+    chat = FallbackChat(gateway, ScriptedLLM([AIMessage("dari gemini")]), DEEPSEEK, GEMINI, retries=2,
+                        sleep=lambda s: pytest.fail("waited"), timeout_reason="queue_timeout")
+    answer = chat.invoke(["x"])
+    assert answer.content == "dari gemini" and len(gateway.seen) == 1
+    assert answer.response_metadata[SERVED_KEY]["fallback_from"]["reason"] == "queue_timeout"
+
+
+def test_the_gateway_client_times_out_per_call_and_names_it_a_queue_timeout(env):  # noqa: F811
+    llm = make_agent_llm(env(GEMINI_API_KEY="g", PELAGIS_LLM_API_KEY="a", PELAGIS_LLM_BASE_URL="https://gw.invalid/v1",
+                             PELAGIS_LLM_MODEL="deepseek-v4.1-flash-1214"))
+    assert llm.primary.request_timeout == 25.0 and llm.timeout_reason == "queue_timeout"
+    assert llm.gate._value == 4
+
+
+def test_a_queue_timeout_in_a_turn_is_logged_in_the_step(repo):  # noqa: F811
+    finish = call("finish_turn", {"action": "wait", "message_to_user": "Belum ada lot.", "wait_reason": "Di atas batas."})
+    chat = FallbackChat(ScriptedLLM([TIMEOUT]), ScriptedLLM([reply(finish)]), DEEPSEEK, GEMINI,
+                        timeout_reason="queue_timeout")
+    outcome = run_event(repo, SETTINGS, _event(repo), lambda run_id: (chat, dict(DEEPSEEK)), now=lambda: NOW)
+    [model] = [s for s in repo.steps([outcome.run_id])[outcome.run_id] if s.kind == "model_call"]
+    assert model.result["served_by"]["fallback_from"]["reason"] == "queue_timeout"
