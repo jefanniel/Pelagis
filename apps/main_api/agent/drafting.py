@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from apps.main_api.agent.records import SpeciesView
-from apps.main_api.agent.text import without_em_dash
+from apps.main_api.agent.text import buyer_text
 
 WIB = timezone(timedelta(hours=7), "WIB")
 FIELDS = ("species_id", "target_kg", "max_price_per_kg", "budget_total", "deadline", "allow_substitutes")
@@ -108,7 +108,7 @@ def validate_draft(raw: dict, species: list[SpeciesView], now: datetime) -> dict
         warnings.append("Anggaran lebih kecil dari target kg dikali batas harga, jadi target mungkin tidak tercapai.")
     note = raw.get("note").strip() if isinstance(raw.get("note"), str) else ""
     if note.lower() not in ("", "null", "none", "-", "tidak ada"):  # models write placeholders
-        warnings.append(without_em_dash(note[:200]))
+        warnings.append(buyer_text(note[:200]))
     return {
         "fields": {k: (str(v) if isinstance(v, Decimal) else v.isoformat() if isinstance(v, datetime) else v)
                    for k, v in fields.items()},
