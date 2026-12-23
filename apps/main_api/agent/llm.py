@@ -61,6 +61,7 @@ class AgentLLMConfig:
     transport: str  # responses | chat_completions | google_genai
     reasoning_effort: str | None
     timeout: float
+    max_completion_tokens: int | None = None
 
     def describe(self) -> dict:
         """For agent_runs.model and logs. Never includes the key."""
@@ -79,11 +80,13 @@ def resolve_config(settings, provider: str | None = None, transport: str | None 
     if provider not in PROVIDERS:
         raise AgentLLMUnavailable(f"unknown agent provider {provider!r}; expected one of {PROVIDERS}")
     overrides = provider == selected
+    max_completion_tokens: int | None = None
     if provider == "openai_compatible":
         model = (overrides and settings.agent_model) or (settings.llm_model or "").strip()
         effort = (overrides and settings.agent_reasoning_effort) or None
         base_url = settings.llm_base_url.strip()
         timeout = settings.llm_timeout_seconds
+        max_completion_tokens = getattr(settings, "llm_max_completion_tokens", None)
         if not base_url:
             raise AgentLLMUnavailable("no gateway endpoint: set PELAGIS_LLM_BASE_URL")
     elif provider == "opencode_go":
@@ -103,7 +106,8 @@ def resolve_config(settings, provider: str | None = None, transport: str | None 
         raise AgentLLMUnavailable(
             f"{provider} cannot use transport {transport!r}; expected one of {TRANSPORTS[provider]}")
     return AgentLLMConfig(provider=provider, model=model, base_url=base_url, transport=transport,
-                          reasoning_effort=effort or None, timeout=timeout)
+                          reasoning_effort=effort or None, timeout=timeout,
+                          max_completion_tokens=max_completion_tokens)
 
 
 def api_key(settings, provider: str) -> str:
@@ -178,6 +182,8 @@ def _build(settings, config: AgentLLMConfig, session_id: str | None, user_agent:
     from langchain_openai import ChatOpenAI
 
     kwargs: dict = {}
+    if config.max_completion_tokens is not None:
+        kwargs["max_completion_tokens"] = config.max_completion_tokens
     if config.reasoning_effort:
         if config.transport == "responses":
             kwargs["reasoning"] = {"effort": config.reasoning_effort}
