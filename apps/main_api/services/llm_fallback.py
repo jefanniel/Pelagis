@@ -1,6 +1,6 @@
 """Hand a failed model call to a second provider, once.
 
-DeepSeek on Aivokey serves every call. When a call still fails after the
+The OpenAI-compatible gateway (DeepSeek) serves every call. When a call still fails after the
 client's own retries with a timeout, a 5xx or a 429, the same call goes to
 Gemini once. Anything else (a 400, a bad tool schema, a refused connection)
 is not the kind of failure another provider fixes, so it is raised as before.

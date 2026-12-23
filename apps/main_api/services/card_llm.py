@@ -3,7 +3,7 @@
 
 def card_llm(deps, settings, session_id: str | None):
     """The injected LLM port when present (tests, alternative providers; W2),
-    else the PELAGIS_CARD_PROVIDER client (DeepSeek by default, with the Gemini
+    else the PELAGIS_CARD_PROVIDER client (the OpenAI-compatible gateway by default, with the Gemini
     fallback) built from settings with this card's session id. None when that
     provider has no key."""
     if getattr(deps, "llm", None) is not None:
