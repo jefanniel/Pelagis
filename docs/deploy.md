@@ -69,6 +69,7 @@ local memory beyond the API process above.
    | `PELAGIS_LLM_MAX_COMPLETION_TOKENS` | `8192` (as in `.env.example`); output cap for reasoning + answer tokens so gateways defaulting to 1024 do not truncate card JSON. Blank leaves it unset |
    | `GEMINI_API_KEY` | **recommended.** Writes and checks the knowledge cards, and takes a gateway call once when the gateway times out, returns a 5xx or a 429, is busy with another call, or sends an empty or cut-off reply. Without it lots get the reference-notes card and such a gateway call fails as before |
    | `PELAGIS_CARD_PROVIDER` | `gemini` (the default): cards on `PELAGIS_CARD_GEMINI_MODEL` (`gemini-3.5-flash-lite`) while the agent and mandate drafts stay on the gateway. `openai_compatible` puts cards on the gateway, whose 4,096-token output cap cuts most cards off |
+   | `PELAGIS_CARD_PUBLISH_TIMEOUT_SECONDS` | `20` (the default): per card call, with no retries, when a lot is published before its card job finished. Past it the lot publishes with the reference-notes card, which it keeps |
    | `PELAGIS_LLM_MAX_CONCURRENCY` | `4` (the default): gateway calls in flight at once from the API process, one under the gateway's 5 per workspace. `0`: no limit |
    | `PELAGIS_LLM_TIMEOUT_SECONDS` | `25` (the default): per gateway call. A call still in the gateway's queue after this goes to Gemini (`queue_timeout`) instead of waiting up to 60 s |
    | `OPENCODE_GO_API_KEY` | only with `PELAGIS_AGENT_PROVIDER=opencode_go` or `PELAGIS_CARD_PROVIDER=opencode_go` |
@@ -209,9 +210,15 @@ that no longer exists. The worker marks it failed; nothing else is affected.
 
   One gate per process (`PELAGIS_LLM_MAX_CONCURRENCY=4`) keeps this process to
   four gateway calls, leaving a slot for anything else on the workspace. With
-  `GEMINI_API_KEY`, a call that finds the gate full, gets the 429, or is still
+  `GEMINI_API_KEY`, a call that finds the gate full, gets the 429, cannot reach
+  the gateway, or is still
   in the gateway's queue after `PELAGIS_LLM_TIMEOUT_SECONDS` (25 s) goes to
   Gemini at once, and the step in Jejak Agen says why. Without it, the call
-  waits for the gate; a timeout or 429 is retried twice, and a turn that still
-  fails is retried by the worker after 1 and then 3 minutes.
+  waits for the gate, and a timeout or 429 is retried twice.
+- A turn whose model calls fail (the gateway and Gemini both) uses no turn of the
+  mandate. The worker tries the same events again after 1 and then 3 minutes;
+  the mandate page says when each time. After the third failure the events wait
+  15 minutes and start over, up to 3 times and never past the deadline (about
+  an hour in all). The buyer gets one push when the first wait starts, and one
+  when the agent stops trying and asks them to pause and resume the mandate.
 - A GPU VM: drop the `cv` block from the override and keep the base GPU build.
