@@ -76,6 +76,9 @@ class MainSettings(BaseSettings):
     llm_api_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("PELAGIS_LLM_API_KEY", "llm_api_key"))
     llm_model: str | None = Field(default=None, validation_alias=AliasChoices("PELAGIS_LLM_MODEL", "llm_model"))
     llm_timeout_seconds: float = Field(default=60.0, validation_alias=AliasChoices("PELAGIS_LLM_TIMEOUT_SECONDS", "llm_timeout_seconds"))
+    # Reasoning models share the output budget; gateways that default to 1024
+    # truncate card JSON (finish_reason="length", empty content).
+    llm_max_completion_tokens: int | None = Field(default=8192, ge=1, validation_alias=AliasChoices("PELAGIS_LLM_MAX_COMPLETION_TOKENS", "llm_max_completion_tokens"))
     # A gateway call that times out, gets a 5xx or a 429 after its retries
     # goes once to this Gemini model, when GEMINI_API_KEY is set.
     llm_fallback: bool = Field(default=True, validation_alias=AliasChoices("PELAGIS_LLM_FALLBACK", "llm_fallback"))
@@ -116,7 +119,7 @@ class MainSettings(BaseSettings):
     vapid_private_key: SecretStr = Field(default=SecretStr(""), validation_alias=AliasChoices("PELAGIS_VAPID_PRIVATE_KEY", "vapid_private_key"))
     vapid_subject: str = Field(default="mailto:admin@pelagis.invalid", validation_alias=AliasChoices("PELAGIS_VAPID_SUBJECT", "vapid_subject"))
 
-    @field_validator("agent_transport", "agent_model", "agent_reasoning_effort", "gemini_model", mode="before")
+    @field_validator("agent_transport", "agent_model", "agent_reasoning_effort", "gemini_model", "llm_max_completion_tokens", mode="before")
     @classmethod
     def _blank_is_unset(cls, value):
         # .env.example lists these as `NAME=`; blank means "use the default".

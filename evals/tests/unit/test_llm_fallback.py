@@ -146,7 +146,8 @@ def env(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)  # the developer's .env must not leak in
     for name in ("OPENCODE_GO_API_KEY", "GEMINI_API_KEY", "PELAGIS_AGENT_PROVIDER", "PELAGIS_AGENT_MODEL",
                  "PELAGIS_AGENT_TRANSPORT", "PELAGIS_LLM_API_KEY", "PELAGIS_LLM_BASE_URL",
-                 "PELAGIS_LLM_MODEL", "PELAGIS_CARD_PROVIDER", "PELAGIS_LLM_FALLBACK", "PELAGIS_GEMINI_MODEL"):
+                 "PELAGIS_LLM_MODEL", "PELAGIS_CARD_PROVIDER", "PELAGIS_LLM_FALLBACK", "PELAGIS_GEMINI_MODEL",
+                 "PELAGIS_LLM_MAX_COMPLETION_TOKENS"):
         monkeypatch.delenv(name, raising=False)
 
     def settings(**values) -> MainSettings:
@@ -166,10 +167,22 @@ def test_the_openai_compatible_gateway_is_the_default_and_set_only_by_env(env):
     config = resolve_config(settings)
     assert (config.provider, config.model, config.transport) == ("openai_compatible", "deepseek-v4.1-flash-1214",
                                                                  "chat_completions")
+    assert config.max_completion_tokens == 8192
     llm = make_agent_llm(settings)
     assert llm.model_name == "deepseek-v4.1-flash-1214" and llm.openai_api_base == "https://gateway.invalid/v1"
     assert llm.use_responses_api is False
     assert llm.openai_api_key.get_secret_value() == "a"
+    assert llm._default_params["max_completion_tokens"] == 8192
+
+
+def test_gateway_max_completion_tokens_override_and_blank(env):
+    custom = env(PELAGIS_LLM_MAX_COMPLETION_TOKENS="16384", **GATEWAY)
+    assert resolve_config(custom).max_completion_tokens == 16384
+    assert make_agent_llm(custom)._default_params["max_completion_tokens"] == 16384
+    assert make_card_llm(custom, "s")._default_params["max_completion_tokens"] == 16384
+    blank = env(PELAGIS_LLM_MAX_COMPLETION_TOKENS="", **GATEWAY)
+    assert resolve_config(blank).max_completion_tokens is None
+    assert "max_completion_tokens" not in make_agent_llm(blank)._default_params
 
 
 def test_the_gateway_has_no_built_in_endpoint_or_model(env):
