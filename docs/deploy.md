@@ -65,6 +65,7 @@ local memory beyond the API process above.
    | `PELAGIS_SESSION_SECRET` | `openssl rand -hex 32` |
    | `PELAGIS_CV_EXPORT_DIR`, `PELAGIS_CV_MODEL_VERSION` | as in `.env.example` |
    | `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY`, `PELAGIS_LLM_MODEL` | your OpenAI-compatible gateway's endpoint, key and pinned model id: DeepSeek runs the agent, mandate drafts and cards. No defaults. Check with `docker compose exec main_api python -m scripts.llm_smoke` |
+   | `PELAGIS_LLM_MAX_COMPLETION_TOKENS` | `8192` (as in `.env.example`); output cap for reasoning + answer tokens so gateways defaulting to 1024 do not truncate card JSON. Blank leaves it unset |
    | `GEMINI_API_KEY` | optional: a gateway call that times out, gets a 5xx or a 429 goes once to `gemini-3.5-flash-lite`. Without it such a call fails as before |
    | `OPENCODE_GO_API_KEY` | only with `PELAGIS_AGENT_PROVIDER=opencode_go` or `PELAGIS_CARD_PROVIDER=opencode_go` |
    | `PELAGIS_AGENT_ENABLED` | **`1`, required for the demo.** Off (the default), no agent run ever calls the model |

@@ -94,6 +94,7 @@ Copy `.env.example` to `.env`. It lists every application setting with a comment
 | `PELAGIS_DEMO_DATA` | `0` | **Set to `1` to get the demo logins and lots** |
 | `PELAGIS_SESSION_SECRET` | blank | Signs login cookies. Blank: everyone is signed out when the API restarts |
 | `PELAGIS_LLM_BASE_URL`, `PELAGIS_LLM_API_KEY`, `PELAGIS_LLM_MODEL` | blank | DeepSeek via an OpenAI-compatible gateway, for the agent, mandate drafts and cards. Check with `python -m scripts.llm_smoke` |
+| `PELAGIS_LLM_MAX_COMPLETION_TOKENS` | `8192` | Output cap (reasoning + answer tokens) for the OpenAI-compatible gateway; gateways defaulting to 1024 truncate card JSON. Blank leaves it unset |
 | `GEMINI_API_KEY` | blank | Optional. A gateway call that times out, gets a 5xx or a 429 goes once to Gemini |
 | `PELAGIS_CARD_PROVIDER` | `openai_compatible` | `opencode_go` writes cards on OpenCode Go instead (needs `OPENCODE_GO_API_KEY`) |
 | `PELAGIS_AGENT_ENABLED` | `0` | The agent's kill switch. `1` allows runs and drafts |
