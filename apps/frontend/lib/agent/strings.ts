@@ -199,6 +199,9 @@ export const ID = {
       timeout: 'tidak menjawab tepat waktu',
       server_error: 'sedang terganggu',
       rate_limited: 'sedang penuh',
+      concurrency_limit: 'sedang melayani panggilan lain',
+      truncated: 'memberi jawaban yang terpotong',
+      empty_reply: 'tidak memberi jawaban',
     } as Record<string, string>,
     fallback: (from: string, why: string, to: string) =>
       `${from.charAt(0).toUpperCase()}${from.slice(1)} ${why}, jadi panggilan ini dialihkan sekali ke ${to}.`,

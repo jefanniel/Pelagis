@@ -147,6 +147,7 @@ def env(monkeypatch, tmp_path):
     for name in ("OPENCODE_GO_API_KEY", "GEMINI_API_KEY", "PELAGIS_AGENT_PROVIDER", "PELAGIS_AGENT_MODEL",
                  "PELAGIS_AGENT_TRANSPORT", "PELAGIS_LLM_API_KEY", "PELAGIS_LLM_BASE_URL",
                  "PELAGIS_LLM_MODEL", "PELAGIS_CARD_PROVIDER", "PELAGIS_LLM_FALLBACK", "PELAGIS_GEMINI_MODEL",
+                 "PELAGIS_CARD_GEMINI_MODEL", "PELAGIS_LLM_MAX_CONCURRENCY",
                  "PELAGIS_LLM_MAX_COMPLETION_TOKENS"):
         monkeypatch.delenv(name, raising=False)
 
@@ -176,7 +177,7 @@ def test_the_openai_compatible_gateway_is_the_default_and_set_only_by_env(env):
 
 
 def test_gateway_max_completion_tokens_override_and_blank(env):
-    custom = env(PELAGIS_LLM_MAX_COMPLETION_TOKENS="16384", **GATEWAY)
+    custom = env(PELAGIS_LLM_MAX_COMPLETION_TOKENS="16384", PELAGIS_CARD_PROVIDER="openai_compatible", **GATEWAY)
     assert resolve_config(custom).max_completion_tokens == 16384
     assert make_agent_llm(custom)._default_params["max_completion_tokens"] == 16384
     assert make_card_llm(custom, "s")._default_params["max_completion_tokens"] == 16384
@@ -188,7 +189,7 @@ def test_gateway_max_completion_tokens_override_and_blank(env):
 def test_the_gateway_has_no_built_in_endpoint_or_model(env):
     settings = env()
     assert settings.llm_base_url == "" and not settings.llm_model
-    assert settings.agent_provider == settings.card_provider == "openai_compatible"
+    assert (settings.agent_provider, settings.card_provider) == ("openai_compatible", "gemini")
 
 
 def test_with_a_gemini_key_deepseek_gets_the_fallback(env):
@@ -208,12 +209,12 @@ def test_the_gateway_fails_closed(env, values, message):
 
 
 def test_cards_run_on_the_gateway_without_the_opencode_key(env):
-    settings = env(GEMINI_API_KEY="g", **GATEWAY)
+    settings = env(GEMINI_API_KEY="g", PELAGIS_CARD_PROVIDER="openai_compatible", **GATEWAY)
     llm = card_llm(SimpleNamespace(llm=None), settings, "pelagis-card-1")
     assert isinstance(llm, FallbackChat) and llm.model_name == "deepseek-v4.1-flash-1214"
     # Cards send plain text, so Gemini's OpenAI-compatible endpoint serves them.
     assert llm.fallback.openai_api_base.startswith("https://generativelanguage.googleapis.com")
-    assert card_llm(SimpleNamespace(llm=None), env(PELAGIS_LLM_API_KEY=""), None) is None
+    assert card_llm(SimpleNamespace(llm=None), env(PELAGIS_LLM_API_KEY="", PELAGIS_CARD_PROVIDER="openai_compatible"), None) is None
 
 
 def test_opencode_go_stays_selectable_for_cards(env):

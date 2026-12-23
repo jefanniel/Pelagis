@@ -80,6 +80,17 @@ describe('which provider answered', () => {
     )
   })
 
+  it.each([
+    ['concurrency_limit', 'Model utama sedang melayani panggilan lain, jadi panggilan ini dialihkan sekali ke Gemini.'],
+    ['truncated', 'Model utama memberi jawaban yang terpotong, jadi panggilan ini dialihkan sekali ke Gemini.'],
+    ['empty_reply', 'Model utama tidak memberi jawaban, jadi panggilan ini dialihkan sekali ke Gemini.'],
+  ])('explains a %s fallback', async (reason, sentence) => {
+    const served = { provider: 'gemini', model: 'gemini-3.5-flash-lite', fallback_from: { provider: 'openai_compatible', reason } }
+    api.listRuns.mockResolvedValue([{ ...run, steps: [model({ tool_calls: [], served_by: served })] }])
+    render(<AgentTrace mandateId="m1" />)
+    expect((await screen.findByText(/^Dijawab/)).textContent).toBe(`Dijawab oleh gemini-3.5-flash-lite. ${sentence}`)
+  })
+
   it('says both were tried when the call failed', async () => {
     const attempts = [{ provider: 'openai_compatible' }, { provider: 'gemini' }]
     api.listRuns.mockResolvedValue([{ ...run, status: 'failed', steps: [model({ error: 'x', attempts }, 'error')] }])

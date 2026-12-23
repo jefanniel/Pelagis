@@ -123,16 +123,24 @@ def make_agent_llm(settings, *, provider: str | None = None, transport: str | No
     AgentLLMUnavailable without a key, a model, or (for google_genai) the
     package. The gateway comes wrapped with the Gemini fallback when there is one."""
     config = resolve_config(settings, provider, transport)
-    llm = _build(settings, config, session_id, USER_AGENT)
-    if fallback and config.provider == "openai_compatible":
-        return _with_gemini_fallback(settings, llm, config, transport="google_genai")
-    return llm
+    if config.provider == "openai_compatible":
+        return _gateway(settings, config, session_id, USER_AGENT, transport="google_genai" if fallback else None)
+    return _build(settings, config, session_id, USER_AGENT)
 
 
 def make_card_llm(settings, session_id: str | None):
     """The chat model one knowledge card runs on (writer and claim verifier):
-    PELAGIS_CARD_PROVIDER, the gateway by default. None when that provider has no key."""
-    if getattr(settings, "card_provider", "openai_compatible") == "opencode_go":
+    PELAGIS_CARD_PROVIDER, Gemini by default. None when that provider has no key."""
+    provider = getattr(settings, "card_provider", "gemini")
+    if provider == "gemini":
+        if not api_key(settings, "gemini"):
+            return None
+        # Gemini's OpenAI-compatible endpoint: cards send plain text and read JSON back.
+        gemini = AgentLLMConfig(provider="gemini", model=settings.card_gemini_model, base_url=settings.gemini_base_url,
+                                transport="chat_completions", reasoning_effort=None,
+                                timeout=float(getattr(settings, "llm_timeout_seconds", 60)))
+        return _build(settings, gemini, session_id, CARD_USER_AGENT)
+    if provider == "opencode_go":
         if not api_key(settings, "opencode_go"):
             return None
         from apps.main_api.services.generation import make_opencode_go_llm
@@ -141,26 +149,39 @@ def make_card_llm(settings, session_id: str | None):
     if not api_key(settings, "openai_compatible"):
         return None
     config = resolve_config(settings, "openai_compatible")
-    llm = _build(settings, config, session_id, CARD_USER_AGENT)
     # Cards send plain text and read JSON back, so Gemini's OpenAI-compatible
     # endpoint serves them (the card eval ran on it); tool calls need its SDK.
-    return _with_gemini_fallback(settings, llm, config, transport="chat_completions")
+    return _gateway(settings, config, session_id, CARD_USER_AGENT, transport="chat_completions")
 
 
-def _with_gemini_fallback(settings, llm, config: AgentLLMConfig, *, transport: str):
-    from apps.main_api.services.llm_fallback import FallbackChat
+def _gateway(settings, config: AgentLLMConfig, session_id: str | None, user_agent: str, *, transport: str | None):
+    """The gateway client, one call at a time per process (llm_max_concurrency).
 
-    if not getattr(settings, "llm_fallback", True) or not api_key(settings, "gemini"):
-        return llm
-    model = settings.fallback_gemini_model
-    gemini = AgentLLMConfig(provider="gemini", model=model, base_url=settings.gemini_base_url, transport=transport,
-                            reasoning_effort=None, timeout=config.timeout)
-    try:
-        backup = _build(settings, gemini, None, USER_AGENT, max_retries=0)  # one call, no retries
-    except AgentLLMUnavailable:
-        return llm  # no langchain-google-genai: the gateway alone, as without a key
+    With Gemini (`transport` set, PELAGIS_LLM_FALLBACK on, GEMINI_API_KEY set): a
+    FallbackChat that retries the gateway itself and sends Gemini what the gateway
+    cannot serve, including a call that finds it busy. Without: the gateway alone,
+    and a busy gateway is waited for."""
+    from apps.main_api.services.llm_fallback import FallbackChat, GatedChat, gateway_gate
+
+    gate = gateway_gate(config.base_url, int(getattr(settings, "llm_max_concurrency", 1) or 0))
+    backup = None
+    if transport and getattr(settings, "llm_fallback", True) and api_key(settings, "gemini"):
+        model = settings.fallback_gemini_model
+        gemini = AgentLLMConfig(provider="gemini", model=model, base_url=settings.gemini_base_url,
+                                transport=transport, reasoning_effort=None, timeout=config.timeout)
+        try:
+            backup = _build(settings, gemini, None, user_agent, max_retries=0)  # one call, no retries
+        except AgentLLMUnavailable:
+            backup = None  # no langchain-google-genai: the gateway alone, as without a key
+    if backup is None:
+        llm = _build(settings, config, session_id, user_agent)
+        if gate is None:
+            return llm
+        return GatedChat(llm, gate, timeout=float(getattr(settings, "agent_run_timeout_seconds", 300)))
+    llm = _build(settings, config, session_id, user_agent, max_retries=0)
     return FallbackChat(llm, backup, {"provider": config.provider, "model": config.model},
-                        {"provider": "gemini", "model": model})
+                        {"provider": "gemini", "model": settings.fallback_gemini_model},
+                        retries=MAX_RETRIES, gate=gate)
 
 
 def _build(settings, config: AgentLLMConfig, session_id: str | None, user_agent: str,

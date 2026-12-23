@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from apps.main_api.agent.reasons import unsupported_claims
 
 
-def load(url: str, since: datetime | None) -> list[tuple[str, str, dict | None]]:
+def load(url: str, since: datetime | None) -> list[tuple[str, str, dict | None, object]]:
     from sqlalchemy import create_engine, select
     from sqlalchemy.orm import Session
 
@@ -28,10 +28,11 @@ def load(url: str, since: datetime | None) -> list[tuple[str, str, dict | None]]
     engine = create_engine(url)
     try:
         with Session(engine) as session:
-            query = select(BidProposal.id, BidProposal.reason, BidProposal.evidence).order_by(BidProposal.created_at)
+            query = select(BidProposal.id, BidProposal.reason, BidProposal.evidence,
+                           BidProposal.price_per_kg).order_by(BidProposal.created_at)
             if since is not None:
                 query = query.where(BidProposal.created_at >= since)
-            return [(row.id, row.reason or "", row.evidence) for row in session.execute(query)]
+            return [(row.id, row.reason or "", row.evidence, row.price_per_kg) for row in session.execute(query)]
     finally:
         engine.dispose()
 
@@ -44,7 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     if not url:
         raise SystemExit("set PELAGIS_DATABASE_URL to the database the proposals were stored in")
     rows = load(url, args.since)
-    flagged = [(i, reason, claims) for i, reason, evidence in rows if (claims := unsupported_claims(reason, evidence))]
+    flagged = [(i, reason, claims) for i, reason, evidence, price in rows
+               if (claims := unsupported_claims(reason, evidence, price))]
     for proposal_id, reason, claims in flagged:
         print(f"{proposal_id}: {'; '.join(claims)}\n    {reason}")
     print(f"{len(flagged)}/{len(rows)} proposal reasons make a claim their evidence does not back")

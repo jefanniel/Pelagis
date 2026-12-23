@@ -26,6 +26,7 @@ from apps.main_api.agent.accounting import live_pending, mandate_status, money, 
 from apps.main_api.agent.planning import best_combination, describe, fits
 from apps.main_api.agent.reasons import unsupported_claims
 from apps.main_api.agent.records import DuplicateProposal, MandateNotActive, ProposalRecord
+from apps.main_api.agent.text import without_em_dash
 from apps.main_api.agent.tools import (
     MIN_MINUTES_LEFT,
     READ_TOOLS,
@@ -93,14 +94,15 @@ def _benchmark(ctx: ToolContext, lot) -> dict:
             "highest_per_kg": None if lot.highest_per_kg is None else str(money(lot.highest_per_kg))}
 
 
-def _claim_error(reason: str, evidence: dict) -> dict | None:
+def _claim_error(reason: str, evidence: dict, price_per_kg=None) -> dict | None:
     """The refusal for a reason its evidence does not back. Checked last, so a rewrite is all that is missing."""
-    claims = unsupported_claims(reason, evidence)
+    claims = unsupported_claims(reason, evidence, price_per_kg=price_per_kg)
     if not claims:
         return None
     return err("UNSUPPORTED_CLAIM", f"the reason makes a claim no tool result supports ({'; '.join(claims)}). Call this "
                                     "tool again with the same arguments and a rewritten reason that uses only facts "
-                                    "from tool results, such as price, median, kg, time left or bid history")
+                                    "from tool results, such as price, median, kg, time left or bid history, "
+                                    "and compares prices correctly")
 
 
 def propose_bid(ctx: ToolContext, args: ProposeBidArgs) -> dict:
@@ -140,10 +142,12 @@ def propose_bid(ctx: ToolContext, args: ProposeBidArgs) -> dict:
                         "starting_price_per_kg": str(money(lot.starting_price_per_kg)),
                         "quantity_kg": str(lot.quantity_kg), "auction_ends_at": lot.auction_ends_at.isoformat(),
                         "landed_at": lot.landed_at.isoformat() if lot.landed_at else None},
-                "status_before": status.as_dict()}
-    if refused := _claim_error(args.reason, evidence):
+                "status_before": status.as_dict(),
+                # The cap, so a comparison with "batas" can be checked now and in later audits.
+                "mandate": {"max_price_per_kg": str(money(mandate.max_price_per_kg))}}
+    if refused := _claim_error(args.reason, evidence, price):
         return refused
-    reason = args.reason.strip()
+    reason = without_em_dash(args.reason.strip())
     if benchmark["source"] != "pelagis_winning_prices" and NO_PRICE_DATA not in reason.lower():
         # Spec: with only fallback anchors the reason must say so; code adds it, not the model.
         reason = f"{reason} ({NO_PRICE_DATA})"
@@ -195,7 +199,7 @@ def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
     try:
         proposal = ctx.repo.create_proposal(ProposalRecord(
             id=uuid4().hex, mandate_id=mandate.id, buyer_id=ctx.buyer_id, kind="substitute", status="pending",
-            substitute_species_id=args.species_id, reason=args.reason.strip(), run_id=ctx.run_id,
+            substitute_species_id=args.species_id, reason=without_em_dash(args.reason.strip()), run_id=ctx.run_id,
             evidence=evidence, expires_at=mandate.deadline,
         ))
     except MandateNotActive as exc:
@@ -242,7 +246,7 @@ def finish_turn(ctx: ToolContext, args: FinishTurnArgs) -> dict:
     status = _status(ctx)
     if args.action == "done" and status.remaining_kg > 0:
         return err("TARGET_NOT_MET", "action 'done' needs the target kg to be covered")
-    reason = (args.wait_reason or "").strip() or None
+    reason = without_em_dash((args.wait_reason or "").strip()) or None
     # Only with room to act on it: a propose call and a finish call. Pushing back
     # on the last calls would only run the turn into the step cap.
     if (args.action in ("proposed", "wait") and status.remaining_kg > 0 and reason is None
@@ -258,10 +262,10 @@ def finish_turn(ctx: ToolContext, args: FinishTurnArgs) -> dict:
                        f"{status.remaining_kg} kg still uncovered. The closest combination within the cap and budget: "
                        f"{suggested}. Propose these lots if they are reasonable, or call finish_turn again with "
                        "wait_reason saying why not (for example: above the median price).")
-    message = args.message_to_user.strip()
+    message = without_em_dash(args.message_to_user.strip())
     if reason and reason.casefold() not in message.casefold():
         message = f"{message} Alasan menunggu: {reason}"  # the buyer always sees the reason
-    ctx.terminal = {"action": args.action, "message_to_user": message, "question": args.question,
+    ctx.terminal = {"action": args.action, "message_to_user": message, "question": without_em_dash(args.question),
                     "wait_reason": reason}
     return ok({"action": args.action, **({"wait_reason": reason} if reason else {})})
 

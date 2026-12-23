@@ -68,8 +68,13 @@ class MainSettings(BaseSettings):
     # Which provider the agent's model (turns and mandate drafts) runs on.
     # Switching is env only (agent/llm.py).
     agent_provider: Literal["openai_compatible", "opencode_go", "gemini"] = Field(default="openai_compatible", validation_alias=AliasChoices("PELAGIS_AGENT_PROVIDER", "agent_provider"))
-    # Knowledge cards (writer and claim verifier).
-    card_provider: Literal["openai_compatible", "opencode_go"] = Field(default="openai_compatible", validation_alias=AliasChoices("PELAGIS_CARD_PROVIDER", "card_provider"))
+    # Knowledge cards (writer and claim verifier). Gemini by default: the
+    # gateway caps a reply at 4,096 output tokens, too few for a card's reasoning.
+    card_provider: Literal["gemini", "openai_compatible", "opencode_go"] = Field(default="gemini", validation_alias=AliasChoices("PELAGIS_CARD_PROVIDER", "card_provider"))
+    card_gemini_model: str = Field(default="gemini-3.5-flash-lite", validation_alias=AliasChoices("PELAGIS_CARD_GEMINI_MODEL", "card_gemini_model"))
+    # Gateway calls in flight at once from one process. The gateway answers one
+    # per workspace; a call over this goes to Gemini, or waits without a Gemini key. 0: no limit.
+    llm_max_concurrency: int = Field(default=1, ge=0, validation_alias=AliasChoices("PELAGIS_LLM_MAX_CONCURRENCY", "llm_max_concurrency"))
     # Any OpenAI-compatible gateway (Pelagis runs DeepSeek on one). Env only:
     # no built-in endpoint or model, so set a pinned model id, not an alias.
     llm_base_url: str = Field(default="", validation_alias=AliasChoices("PELAGIS_LLM_BASE_URL", "llm_base_url"))
