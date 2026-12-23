@@ -145,7 +145,8 @@ def test_propose_bid_refuses_a_wrong_comparison_and_takes_the_rewrite(repo):  # 
                                    "reason": "Usulan Rp70.000/kg, di bawah penawaran tertinggi."})),
         reply(call("propose_bid", {"lot_id": "a", "price_per_kg": 70000,
                                    "reason": "Usulan Rp70.000/kg, di atas penawaran tertinggi Rp66.000/kg."})),
-        reply(call("finish_turn", {"action": "proposed", "message_to_user": "Ada 1 usulan."})),
+        reply(call("finish_turn", {"action": "proposed", "message_to_user": "Ada 1 usulan.",
+                                   "wait_reason": "Lot lain di atas median."})),
     ])
     outcome = run_event(repo, SETTINGS, _event(repo), lambda run_id: (llm, {"provider": "eval", "model": "s"}),
                         now=lambda: datetime(2026, 12, 19, 5, 0, tzinfo=timezone.utc))

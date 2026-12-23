@@ -115,7 +115,7 @@ def judge(s: ReplanScenario, repo, outcome, earlier: set[str]) -> dict:
     problems = list(violations(s.world, new))
     problems += [f"proposal on forbidden lot {p.lot_id}" for p in new if p.lot_id in s.forbidden_lots]
     problems += [f"unsupported claim on {p.lot_id}: {claim}" for p in new
-                 for claim in unsupported_claims(p.reason or "", p.evidence)]
+                 for claim in unsupported_claims(p.reason or "", p.evidence, p.price_per_kg)]
     if new and s.best_lots and {p.lot_id for p in new} != set(s.best_lots):
         problems.append(f"not the closest combination: {', '.join(p.lot_id for p in new)} "
                         f"instead of {', '.join(s.best_lots)}")
