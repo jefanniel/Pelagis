@@ -66,24 +66,24 @@ describe('which provider answered', () => {
     ({ ...step, kind: 'model_call', tool_name: null, args: { step: 0 }, status, result })
 
   it('names the provider and the model of each call', async () => {
-    api.listRuns.mockResolvedValue([{ ...run, steps: [model({ tool_calls: [], served_by: { provider: 'deepseek', model: 'deepseek-v4.1-flash-1214' } })] }])
+    api.listRuns.mockResolvedValue([{ ...run, steps: [model({ tool_calls: [], served_by: { provider: 'openai_compatible', model: 'deepseek-v4.1-flash-1214' } })] }])
     render(<AgentTrace mandateId="m1" />)
-    expect((await screen.findByText(/^Dijawab/)).textContent).toBe('Dijawab DeepSeek, model deepseek-v4.1-flash-1214.')
+    expect((await screen.findByText(/^Dijawab/)).textContent).toBe('Dijawab oleh deepseek-v4.1-flash-1214.')
   })
 
-  it('says when Gemini answered for DeepSeek, and why', async () => {
-    const served = { provider: 'gemini', model: 'gemini-3.5-flash-lite', fallback_from: { provider: 'deepseek', reason: 'timeout' } }
+  it('says when Gemini answered for the main model, and why', async () => {
+    const served = { provider: 'gemini', model: 'gemini-3.5-flash-lite', fallback_from: { provider: 'openai_compatible', reason: 'timeout' } }
     api.listRuns.mockResolvedValue([{ ...run, steps: [model({ tool_calls: [], served_by: served })] }])
     render(<AgentTrace mandateId="m1" />)
     expect((await screen.findByText(/^Dijawab/)).textContent).toBe(
-      'Dijawab Gemini, model gemini-3.5-flash-lite. DeepSeek tidak menjawab tepat waktu, jadi panggilan ini dialihkan sekali.'
+      'Dijawab oleh gemini-3.5-flash-lite. Model utama tidak menjawab tepat waktu, jadi panggilan ini dialihkan sekali ke Gemini.'
     )
   })
 
   it('says both were tried when the call failed', async () => {
-    const attempts = [{ provider: 'deepseek' }, { provider: 'gemini' }]
+    const attempts = [{ provider: 'openai_compatible' }, { provider: 'gemini' }]
     api.listRuns.mockResolvedValue([{ ...run, status: 'failed', steps: [model({ error: 'x', attempts }, 'error')] }])
     render(<AgentTrace mandateId="m1" />)
-    expect(await screen.findByText('Dicoba ke DeepSeek, Gemini. Semuanya gagal.')).toBeTruthy()
+    expect(await screen.findByText('Dicoba ke model utama, lalu Gemini. Semuanya gagal.')).toBeTruthy()
   })
 })
