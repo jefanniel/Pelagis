@@ -42,8 +42,8 @@ PARK_MINUTES = 15
 MAX_PARKS = 3  # with the backoffs, the agent gives up about an hour after the first failure
 WIB = timezone(timedelta(hours=7), "WIB")
 GIVE_UP_MESSAGE = "Layanan agen masih terganggu. Agen berhenti mencoba. Tekan Jeda lalu Lanjutkan untuk mencoba lagi."
-RUN_FAILED_MESSAGE = ("Agen belum bisa bekerja: layanan modelnya gagal dihubungi beberapa kali. "
-                      "Jeda lalu lanjutkan mandat untuk mencoba lagi, atau cek lot secara manual.")
+RUN_FAILED_MESSAGE = ("Agen belum bisa bekerja karena ada kendala di sistem. "
+                      "Tekan Jeda lalu Lanjutkan untuk mencoba lagi, atau cek lot sendiri.")
 
 
 def _clock(at: datetime) -> str:
