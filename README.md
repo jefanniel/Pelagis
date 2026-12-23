@@ -97,7 +97,8 @@ Copy `.env.example` to `.env`. It lists every application setting with a comment
 | `PELAGIS_LLM_MAX_COMPLETION_TOKENS` | `8192` | Output cap (reasoning + answer tokens) for the OpenAI-compatible gateway; gateways defaulting to 1024 truncate card JSON. Blank leaves it unset |
 | `GEMINI_API_KEY` | blank | Writes and checks the knowledge cards. Also takes a gateway call once when it times out, gets a 5xx or a 429, is busy, or replies empty or cut off |
 | `PELAGIS_CARD_PROVIDER` | `gemini` | Cards on `PELAGIS_CARD_GEMINI_MODEL` (`gemini-3.5-flash-lite`); the agent and drafts stay on the gateway. `openai_compatible` puts cards on the gateway, `opencode_go` on OpenCode Go (needs `OPENCODE_GO_API_KEY`) |
-| `PELAGIS_LLM_MAX_CONCURRENCY` | `1` | Gateway calls in flight at once; the rest go to Gemini, or wait without a Gemini key. `0`: no limit |
+| `PELAGIS_LLM_MAX_CONCURRENCY` | `4` | Gateway calls in flight at once; the rest go to Gemini, or wait without a Gemini key. `0`: no limit |
+| `PELAGIS_LLM_TIMEOUT_SECONDS` | `25` | Per gateway call. A call still in the gateway's queue after this goes to Gemini |
 | `PELAGIS_AGENT_ENABLED` | `0` | The agent's kill switch. `1` allows runs and drafts |
 | `PELAGIS_AGENT_WORKER_ENABLED` | `0` | `1` starts the worker that answers auction events |
 | `PELAGIS_AGENT_DEMO_MODE` | `0` | `1` adds the rival-bot buttons to the demo panel |
