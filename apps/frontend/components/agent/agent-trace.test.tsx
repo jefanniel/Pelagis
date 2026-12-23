@@ -81,6 +81,7 @@ describe('which provider answered', () => {
   })
 
   it.each([
+    ['unreachable', 'Model utama tidak bisa dihubungi, jadi panggilan ini dialihkan sekali ke Gemini.'],
     ['queue_timeout', 'Model utama terlalu lama mengantre, jadi panggilan ini dialihkan sekali ke Gemini.'],
     ['concurrency_limit', 'Model utama sedang melayani panggilan lain, jadi panggilan ini dialihkan sekali ke Gemini.'],
     ['truncated', 'Model utama memberi jawaban yang terpotong, jadi panggilan ini dialihkan sekali ke Gemini.'],

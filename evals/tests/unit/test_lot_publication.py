@@ -211,3 +211,65 @@ def test_seeded_cards_and_the_fallback_card_are_the_same_card():
 
     assert _snapshot("nila", "Nila", "Oreochromis niloticus", "species") == reference_card(
         "species_nila", common_name="Nila", scientific_name="Oreochromis niloticus", taxonomy_status="species")
+
+
+# --- publishing never waits long for Gemini ---------------------------------------------
+
+class _TimedOut:
+    def get_for_prediction(self, prediction_id):
+        import httpx
+        import openai
+
+        raise openai.APITimeoutError(request=httpx.Request("POST", "https://llm.invalid/v1/chat/completions"))
+
+
+def test_a_card_timeout_at_publish_publishes_the_reference_card():
+    from apps.main_api.services.reference_cards import SAMPLE_CARD_LIMITATION
+
+    [lot] = _publish(InMemoryJobRepository(), _TimedOut())
+    assert lot.status == "active" and lot.knowledge_snapshot["limitations"] == [SAMPLE_CARD_LIMITATION]
+
+
+def _settings(**env):
+    from apps.main_api.config import MainSettings
+
+    return MainSettings(database_url="postgresql://unused", gemini_api_key="g", **env)
+
+
+def test_the_publish_card_client_has_a_short_timeout_and_no_retries():
+    from apps.main_api.agent.llm import make_card_llm
+
+    settings = _settings()
+    assert settings.card_publish_timeout_seconds == 20.0
+    publish = make_card_llm(settings, None, publishing=True)
+    assert (publish.request_timeout, publish.max_retries) == (20.0, 0)
+    job = make_card_llm(settings, "pelagis-card-1")  # the background card job keeps its normal timeout
+    assert (job.request_timeout, job.max_retries) == (60.0, 2)
+    custom = make_card_llm(_settings(card_publish_timeout_seconds=8), None, publishing=True)
+    assert custom.request_timeout == 8.0
+
+
+def test_on_the_gateway_the_publish_card_client_has_the_same_limits():
+    from apps.main_api.agent.llm import make_card_llm
+
+    settings = _settings(card_provider="openai_compatible", llm_api_key="a", llm_base_url="https://gw.invalid/v1",
+                         llm_model="deepseek-v4.1-flash-1214")
+    chat = make_card_llm(settings, None, publishing=True)
+    assert (chat.primary.request_timeout, chat.primary.max_retries, chat.retries) == (20.0, 0, 0)
+    assert chat.fallback.request_timeout == 20.0
+
+
+def test_publishing_builds_the_card_client_with_the_publish_limits(monkeypatch):
+    from types import SimpleNamespace
+
+    from apps.main_api.api import lots as lots_api
+    from apps.main_api.services import card_llm as card_llm_module
+
+    seen = {}
+    monkeypatch.setattr(card_llm_module, "card_llm",
+                        lambda deps, settings, session_id, publishing=False: seen.setdefault("publishing", publishing))
+    deps = SimpleNamespace(knowledge_repo=object(), embedder=object(), prediction_repo=None, species_repo=None,
+                           lot_repo=None, landing_point_repo=None, image_store=None, llm=None)
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(deps=deps, settings=_settings())))
+    lots_api._service(request, publishing=True)
+    assert seen == {"publishing": True}

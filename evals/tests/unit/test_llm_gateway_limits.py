@@ -243,3 +243,16 @@ def test_a_queue_timeout_in_a_turn_is_logged_in_the_step(repo):  # noqa: F811
     outcome = run_event(repo, SETTINGS, _event(repo), lambda run_id: (chat, dict(DEEPSEEK)), now=lambda: NOW)
     [model] = [s for s in repo.steps([outcome.run_id])[outcome.run_id] if s.kind == "model_call"]
     assert model.result["served_by"]["fallback_from"]["reason"] == "queue_timeout"
+
+
+# --- a gateway that refuses the connection --------------------------------------------------
+
+def test_a_refused_connection_goes_to_gemini():
+    refused = openai.APIConnectionError(request=_REQUEST)
+    assert fallback_reason(refused) == "unreachable"
+    assert fallback_reason(openai.APITimeoutError(request=_REQUEST)) == "timeout"  # a subclass, still a timeout
+    chat = FallbackChat(ScriptedLLM([refused, refused, refused]), ScriptedLLM([AIMessage("dari gemini")]), DEEPSEEK,
+                        GEMINI, retries=2, sleep=lambda s: None)
+    answer = chat.invoke(["x"])
+    assert answer.content == "dari gemini"
+    assert answer.response_metadata[SERVED_KEY]["fallback_from"]["reason"] == "unreachable"

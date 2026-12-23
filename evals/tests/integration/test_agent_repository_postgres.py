@@ -639,3 +639,24 @@ def test_approving_two_30_kg_lots_at_once_for_35_kg_places_only_one(world):
     assert sorted((d.outcome, d.failure_code) for d in decisions) == [
         ("failed_recheck", "TARGET_EXCEEDED"), ("placed", None)]
     assert sum(len(world.repo.bids(lot_id)) for lot_id in world.lot_ids) == 1
+
+
+def test_parked_events_wait_with_their_attempts_reset_and_count_the_park(world):
+    now = datetime.now(timezone.utc)
+    event = world.repo.add_event(world.key, "mandate_approved")
+    groups = world.repo.claim_events(now, 360, max_mandates=1000)
+    others = [e.id for g in groups for e in g if e.mandate_id != world.key]
+    try:
+        world.repo.park_events([event.id], now + timedelta(minutes=15), 360)
+        parked = world.repo.get_event(event.id)
+        assert (parked.attempts, parked.payload["parked"], parked.processed_at) == (0, 1, None)
+        assert not any(g[0].mandate_id == world.key for g in world.repo.claim_events(now + timedelta(minutes=14), 360,
+                                                                                    max_mandates=1000))
+        later = world.repo.claim_events(now + timedelta(minutes=16), 360, max_mandates=1000)
+        others += [e.id for g in later for e in g if e.mandate_id != world.key]
+        [again] = [g for g in later if g[0].mandate_id == world.key]
+        assert again[0].id == event.id and again[0].attempts == 1 and again[0].payload["parked"] == 1
+        world.repo.finish_events([event.id], now)
+    finally:
+        if others:
+            world.repo.release_events(others)
