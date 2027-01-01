@@ -3,6 +3,8 @@
 import { cookies } from 'next/headers'
 import { ApiError, type ApiFetchOptions } from '@/lib/api/client'
 import type { ActionResult } from '@/lib/api/action-result'
+import { messageFor } from '@/lib/api/errors'
+import { OPERATOR } from '@/lib/operator/strings'
 import {
   declareSpeciesManually,
   getKnowledge,
@@ -31,9 +33,9 @@ function fail(error: unknown): ActionResult<never> {
       kind: error.kind,
       userMessage:
         error.status === 401
-          ? 'Your session has expired. Sign in again as a fisher to continue.'
+          ? OPERATOR.session.expired
           : error.status === 403
-            ? 'This step needs a fisher (operator) account.'
+            ? OPERATOR.session.forbidden
             : error.userMessage,
       retryable: error.retryable,
       status: error.status,
@@ -50,7 +52,7 @@ export async function identifyCatch(
     return {
       ok: false,
       kind: 'image_invalid',
-      userMessage: 'Unsupported image format. Use JPG or PNG.',
+      userMessage: messageFor('image_invalid'),
       retryable: false,
       status: 400,
     }
@@ -97,7 +99,7 @@ export async function declareSpecies(
     return {
       ok: false,
       kind: 'image_invalid',
-      userMessage: 'Unsupported image format. Use JPG or PNG.',
+      userMessage: messageFor('image_invalid'),
       retryable: false,
       status: 400,
     }

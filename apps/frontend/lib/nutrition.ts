@@ -1,5 +1,6 @@
-import { oneDecimalPlace } from '@/lib/format'
+import { FORMATS } from '@/lib/format-lang'
 import type { SpeciesLabel } from '@/lib/species'
+import type { Lang } from '@/lib/strings/shared'
 
 /**
  * Protein per 100 g edible portion, raw, from published food-composition tables.
@@ -33,10 +34,10 @@ const myfcd = (code: string) =>
   `https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/${code}/0/10/-1/0/0/`
 
 // Not found in TKPI, ASEAN, MyFCD, Thai FCD or uFiSh: kuniran (no goatfish item)
-// and gembolo (a vernacular name the taxonomy marks as ambiguous).
+// and gembolo (a vernacular name the taxonomy marks as ambiguous). gelama_bunga is
+// left out until its species is confirmed: a croaker value may be another fish.
 export const PROTEIN: Partial<Record<SpeciesLabel, ProteinFact>> = {
   bandeng: { gramsPer100g: 20.0, source: TKPI, item: 'GR007 Milkfish (bandeng), fresh', url: TKPI_URL, match: 'species' },
-  gelama_bunga: { gramsPer100g: 19.1, source: ASEAN, item: 'AAG101 Croaker, plain, raw', url: UFISH_URL, match: 'species' },
   gulamah: { gramsPer100g: 18.7, source: MYFCD, item: '110048 Soldier croaker (Johnius soldado)', url: myfcd('110048'), match: 'genus' },
   kembung: { gramsPer100g: 21.3, source: TKPI, item: 'GR050 Indian mackerel (oci, kembung), fresh', url: TKPI_URL, match: 'genus' },
   mujair: { gramsPer100g: 18.7, source: TKPI, item: 'GR048 Mozambique tilapia (mujahir), fresh', url: TKPI_URL, match: 'species' },
@@ -56,7 +57,7 @@ export function proteinFor(label: string): ProteinFact | null {
   return PROTEIN[label as SpeciesLabel] ?? null
 }
 
-/** "20 g" or "19.4 g": English decimal point, one decimal at most. */
-export function formatProtein(fact: ProteinFact): string {
-  return `${oneDecimalPlace(fact.gramsPer100g)} g`
+/** "20 g" or "19.4 g" ("19,4 g" in Indonesian): one decimal at most. */
+export function formatProtein(fact: ProteinFact, lang: Lang = 'en'): string {
+  return `${FORMATS[lang].oneDecimalPlace(fact.gramsPer100g)} g`
 }

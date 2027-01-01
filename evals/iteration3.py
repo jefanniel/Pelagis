@@ -34,6 +34,10 @@ from evals.fakes import new_id
 from evals.iteration2 import _ci, card_claims, judge_cards, run_cell
 from evals.run import REPORTS_DIR
 
+# The three corpus-v2 chunks that state no card fact, so facts_gold.csv has no
+# rows for them. With the chunks it does name, they are iteration 3's 66 chunks.
+NO_FACT_CHUNKS = {"chunk_gembolo_identity_001", "chunk_tuna_identity_002", "chunk_tuna_commercial_001"}
+
 PROTOCOL = Path(__file__).resolve().parent / "protocol"
 MODEL = "gpt-6-luna"
 
@@ -139,10 +143,12 @@ def main(argv=None) -> None:
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--out", default="matrix.json")
     ap.add_argument("--judge-only", action="store_true", help="re-judge the saved cards.json")
+    ap.add_argument("--corpus", choices=("current", "v2"), default="current",
+                    help="v2: only the 66 chunks iteration 3 ran on, to compare with it")
     args = ap.parse_args(argv)
 
     from apps.main_api.config import MainSettings
-    from apps.main_api.services import claim_verifier, orchestrator
+    from apps.main_api.services import claim_verifier, orchestrator, workflow
     from apps.main_api.services.embeddings import LocalE5Embedder
 
     facts = load_facts()
@@ -152,7 +158,9 @@ def main(argv=None) -> None:
     embedder = LocalE5Embedder()
     embedder.embed_query("warmup")
     v1 = corpus_v1_ids()
-    store = build_store(embedder)
+    only = frozenset({f["chunk_id"] for f in facts} | NO_FACT_CHUNKS) if args.corpus == "v2" else None
+    store = build_store(embedder, only)
+    print(f"[it3] {len(store._chunks)} chunks, writer {workflow.WORKFLOW_VERSION}", flush=True)
     wanted = {s for s in args.species.split(",") if s}
     species = [s for s in species_records() if not wanted or s.normalized_label in wanted]
 
@@ -160,12 +168,12 @@ def main(argv=None) -> None:
     out = REPORTS_DIR / args.label
     out.mkdir(parents=True, exist_ok=True)
     if args.judge_only:
-        rows = json.loads((out / "cards.json").read_text())
+        rows = json.loads((out / "cards.json").read_text(encoding="utf-8"))
     else:
         rows = run_cell("writer_critic", MODEL, species, store, embedder, settings, args.repeat)
         for r in rows:
-            r["cell"] = "writer_critic:gpt-6-luna+corpus_v2+atomic_writer"
-        (out / "cards.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False, default=str))
+            r["cell"] = f"{workflow.WORKFLOW_VERSION}:{MODEL}+corpus_{args.corpus}"
+        (out / "cards.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
 
     v1_facts = {f["fact_id"] for f in facts if f["chunk_id"] in v1}
     per_species_v1 = defaultdict(int)
@@ -182,7 +190,7 @@ def main(argv=None) -> None:
     report = {"label": args.label, "judge": args.judge, "model": MODEL, "repeat": args.repeat,
               "facts": {"v1": len(v1_facts), "v2": len(facts)},
               "wall_s": round(time.perf_counter() - t0, 1), "summary": summarize(rows, v1_facts), "cards": rows}
-    (out / args.out).write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str))
+    (out / args.out).write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     for cell, s in report["summary"].items():
         print(f"{cell:24s} ${s['cost_usd_per_1000_cards']:.2f}/1k p50 {s['wall_s_p50']}s claims {s['claims_per_card']} "
               f"supported {s['supported_share']} ({s['supported_claims_per_card']}/card) coverage {s['fact_coverage']} "

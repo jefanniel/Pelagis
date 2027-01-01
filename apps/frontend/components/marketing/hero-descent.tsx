@@ -1,19 +1,35 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import {
   motion,
   useMotionTemplate,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from 'motion/react'
 import { HeroStatic } from '@/components/marketing/hero-static'
 import { LampGlow } from '@/components/marketing/sea-strata'
 
+const REDUCED = '(prefers-reduced-motion: reduce)'
+
+function subscribe(onChange: () => void) {
+  const query = window.matchMedia(REDUCED)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+/**
+ * The server cannot know the setting, so the first render always matches its
+ * HTML and the still version replaces it right after. motion's own hook reads
+ * the setting during that first render, which React reports as a mismatch.
+ */
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(subscribe, () => window.matchMedia(REDUCED).matches, () => false)
+}
+
 export function HeroDescent() {
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   // Reduced motion still gets the composition, just held still. Dropping to
   // bare copy would leave the hero with no visual at all.
   if (reduce) return <HeroStill />
@@ -22,7 +38,7 @@ export function HeroDescent() {
 
 function HeroStill() {
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-abyss-950">
+    <div className="relative min-h-dvh overflow-hidden bg-bg">
       <div className="absolute inset-x-0 top-0 h-[46vh]">
         <LampGlow className="absolute inset-0" />
       </div>
@@ -45,7 +61,7 @@ function HeroStill() {
  *
  * `crop` moves each plane to a different part of the photograph so five bands
  * of the same water do not read as one image repeated, and `shade` sinks each
- * plane further into the abyss, because light is what depth takes away first.
+ * plane further into the dark, because light is what depth takes away first.
  */
 const PLANES = [
   { depth: 0, travel: 6, position: 'top-[26%] h-[46vh]', crop: 12, shade: 0.1 },
@@ -94,7 +110,7 @@ function PlaneImage({ plane }: { plane: (typeof PLANES)[number] }) {
         style={{ objectPosition: `50% ${plane.crop}%` }}
       />
       <div
-        className="absolute inset-0 bg-abyss-950"
+        className="absolute inset-0 bg-bg"
         style={{ opacity: plane.shade }}
       />
     </div>
@@ -108,7 +124,7 @@ function HeroTrack() {
     offset: ['start start', 'end start'],
   })
 
-  // Water removes warm light first, so the descent desaturates and the lamp is
+  // Water removes light with depth, so the descent desaturates and the lamp is
   // the last colour to go. That loss is the argument the page is making.
   const saturate = useTransform(scrollYProgress, [0.15, 0.7], [1, 0.3])
   const contrast = useTransform(scrollYProgress, [0.15, 0.7], [1, 1.08])
@@ -120,7 +136,7 @@ function HeroTrack() {
 
   return (
     <div ref={ref} className="relative h-[240vh]">
-      <div className="sticky top-0 min-h-dvh overflow-hidden bg-abyss-950">
+      <div className="sticky top-0 min-h-dvh overflow-hidden bg-bg">
         {/* The grade sits inside the sticky element: a filter on an ancestor of
             a sticky node drops it out of its sticky context on iOS Safari. */}
         <motion.div style={{ filter: grade }} className="absolute inset-0">
@@ -136,8 +152,8 @@ function HeroTrack() {
           ))}
         </motion.div>
 
-        {/* Depth tint: the abyss closing over the composition. */}
-        <motion.div style={{ opacity: tint }} className="absolute inset-0 bg-abyss-950" />
+        {/* Depth tint: the dark closing over the composition. */}
+        <motion.div style={{ opacity: tint }} className="absolute inset-0 bg-bg" />
 
         <div className="relative z-10">
           <HeroStatic />

@@ -1,4 +1,6 @@
 import { CheckCircle, XCircle } from '@phosphor-icons/react/dist/ssr'
+import { reasonInIndonesian } from '@/lib/buyer/match-reasons'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 import type { components } from '@/lib/api/schema'
 
 export type MatchReason = components['schemas']['MatchReasonResponse']
@@ -10,14 +12,18 @@ export type MatchReason = components['schemas']['MatchReasonResponse']
  */
 export function MatchReasons({
   reasons,
-  heading = 'Why this matches you',
-  intro = 'Compared with the buying profile you saved: your location, business type, uses, qualities, price and volume.',
+  lang = 'en',
+  heading = SHARED[lang].match.heading,
+  intro = SHARED[lang].match.intro,
 }: {
   reasons: MatchReason[]
+  lang?: Lang
   heading?: string
   intro?: string | null
 }) {
-  const ordered = [...reasons].sort((a, b) => Number(b.met) - Number(a.met))
+  const T = SHARED[lang].match
+  const worded = lang === 'id' ? reasons.map(reasonInIndonesian) : reasons
+  const ordered = [...worded].sort((a, b) => Number(b.met) - Number(a.met))
   const met = reasons.filter((reason) => reason.met).length
   return (
     <section aria-label={heading} className="flex flex-col gap-3">
@@ -25,7 +31,7 @@ export function MatchReasons({
         <h2 className="text-h3 text-ink">{heading}</h2>
         {intro && <p className="text-body-sm mt-1 text-ink-muted">{intro}</p>}
         <p className="text-num-sm mt-1 tabular-nums text-ink-muted">
-          {met} of {reasons.length} criteria met
+          {T.met(met, reasons.length)}
         </p>
       </div>
       <ul className="flex flex-col gap-2">
@@ -42,7 +48,7 @@ export function MatchReasons({
               />
               <div>
                 <p className="text-body-sm text-ink">
-                  <span className="sr-only">{reason.met ? 'Met: ' : 'Not met: '}</span>
+                  <span className="sr-only">{reason.met ? T.metPrefix : T.notMetPrefix}</span>
                   {reason.detail}
                 </p>
                 {reason.value && (

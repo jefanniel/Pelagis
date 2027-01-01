@@ -40,8 +40,8 @@ def discover(public_slug: str, request: Request):
 
 
 CARD_PENDING = (
-    "The knowledge card for this lot is not available yet. The name and taxonomy "
-    "below come from the species database, not from a source search."
+    "Kartu ikan untuk lot ini belum tersedia. Nama ikannya diambil dari daftar "
+    "spesies Pelagis, bukan dari pencarian sumber."
 )
 
 

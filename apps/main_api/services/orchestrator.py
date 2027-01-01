@@ -18,7 +18,7 @@ cross-lingual grounding instead of lexical overlap (W1); replies read through
 sub-query and no post-grading polish, two LLM rounds instead of four (W5);
 a card cache keyed by the evidence (W6); experts with no evidence are not
 called (W11); whole chunks, not 300 characters (W14); the output language is
-stated (W22; Indonesian then, English since the app became English-only); a card with nothing groundable is an honest empty card rather
+stated (W22: Indonesian); a card with nothing groundable is an honest empty card rather
 than a failed job (W24); and failures are logged, not swallowed (W12).
 """
 
@@ -52,7 +52,7 @@ logger = logging.getLogger(__name__)
 EXPERT_NAMES = ("physical", "taste", "commercial", "substitute")
 
 # Bump when a prompt or grading rule changes: it is part of the card cache key.
-PIPELINE_VERSION = "iteration-2-en"
+PIPELINE_VERSION = "iteration-2-id"
 
 # Cross-lingual grounding threshold on E5 symmetric cosine (query:/query:).
 # Chosen on the dev split of evals/datasets/grounding_claims.json together
@@ -69,16 +69,16 @@ USE_LLM_JUDGE = False
 # keeps only supported items; "e5" is the iteration-1 cosine critic, kept for
 # the 2x2 comparison (evals/iteration2.py).
 CRITIC_MODE = "verifier"
-NO_GROUNDED_CLAIM = "No claim could be verified against the available evidence yet."
+NO_GROUNDED_CLAIM = "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia."
 # Reader-facing field names for the missing-evidence limitation (R4).
 _FIELD_LABELS = {
-    "physical_characteristics": "physical characteristics",
-    "taste": "taste",
-    "texture": "texture",
-    "processing_methods": "processing methods",
-    "commercial_uses": "commercial uses",
-    "similar_or_substitute_species": "substitute species",
-    "potential_buyer_segments": "buyer segments",
+    "physical_characteristics": "ciri fisik",
+    "taste": "rasa",
+    "texture": "tekstur",
+    "processing_methods": "cara pengolahan",
+    "commercial_uses": "kegunaan untuk usaha",
+    "similar_or_substitute_species": "ikan pengganti",
+    "potential_buyer_segments": "calon pembeli",
 }
 
 
@@ -87,7 +87,7 @@ def missing_evidence_limitation(evidence) -> str | None:
     so an empty field reads as missing evidence rather than as nothing to say."""
     present = {chunk.category for chunk in evidence}
     missing = [label for field, label in _FIELD_LABELS.items() if not (FIELD_EVIDENCE[field] & present)]
-    return f"No verified evidence yet for: {', '.join(missing)}." if missing else None
+    return f"Belum ada bukti terverifikasi untuk: {', '.join(missing)}." if missing else None
 
 
 class ClaimStatus(BaseModel):
@@ -151,7 +151,7 @@ def hybrid_researcher(state: PelagisState, knowledge_repo, embedder, llm_medium=
 
 # ---- Expert nodes (luna) -----------------------------------------------
 
-_ENGLISH = " Write every value in plain English."
+_INDONESIAN = " Write every value in everyday Indonesian. Keep scientific names as they are."
 # Iteration 2: the same scope rule the writer-critic workflow uses, so the 2x2
 # compares architectures, not prompts.
 _SCOPE_RULE = (" Keep the scope of the evidence: if the evidence is about a processed product, a specific population,"
@@ -159,10 +159,10 @@ _SCOPE_RULE = (" Keep the scope of the evidence: if the evidence is about a proc
                " anything that is not written; an empty value is better than a guess.")
 
 _EXPERT_PROMPTS = {
-    "physical": "Write physical_characteristics from the evidence of categories physical_characteristics and identity. If there is none, null. Answer JSON {\"physical_characteristics\": str|null, \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _ENGLISH + _SCOPE_RULE,
-    "taste": "Write taste and texture from the taste_texture evidence. If there is none, null. JSON {\"taste\": str|null, \"texture\": str|null, \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _ENGLISH + _SCOPE_RULE,
-    "commercial": "Write processing_methods and commercial_uses from the processing_methods and commercial_uses evidence. JSON {\"processing_methods\": [], \"commercial_uses\": [], \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _ENGLISH + _SCOPE_RULE,
-    "substitute": "Write similar_or_substitute_species and potential_buyer_segments from the substitutes and commercial_uses evidence. JSON {\"similar_or_substitute_species\": [], \"potential_buyer_segments\": [], \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _ENGLISH + _SCOPE_RULE,
+    "physical": "Write physical_characteristics from the evidence of categories physical_characteristics and identity. If there is none, null. Answer JSON {\"physical_characteristics\": str|null, \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _INDONESIAN + _SCOPE_RULE,
+    "taste": "Write taste and texture from the taste_texture evidence. If there is none, null. JSON {\"taste\": str|null, \"texture\": str|null, \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _INDONESIAN + _SCOPE_RULE,
+    "commercial": "Write processing_methods and commercial_uses from the processing_methods and commercial_uses evidence. JSON {\"processing_methods\": [], \"commercial_uses\": [], \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _INDONESIAN + _SCOPE_RULE,
+    "substitute": "Write similar_or_substitute_species and potential_buyer_segments from the substitutes and commercial_uses evidence. JSON {\"similar_or_substitute_species\": [], \"potential_buyer_segments\": [], \"sources\": [{\"source_id\": str, \"chunk_id\": str}]}" + _INDONESIAN + _SCOPE_RULE,
 }
 
 _EXPERT_CATEGORIES = {

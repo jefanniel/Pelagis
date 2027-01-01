@@ -1,8 +1,10 @@
 import { AccountSummary } from '@/components/auth/account-summary'
 import { LoginForm } from '@/components/auth/login-form'
 import { WonLots } from '@/components/buyer/won-lots'
+import { ACCOUNT } from '@/lib/account/strings'
 import type { Session } from '@/lib/api/auth'
 import { getMeAsServer } from '@/lib/api/server'
+import { SHARED } from '@/lib/strings/shared'
 
 export default async function AccountPage({
   searchParams,
@@ -22,22 +24,22 @@ export default async function AccountPage({
   if (!session) {
     return (
       // Centred as a card: signing in is the only thing on this page.
-      <div className="mx-auto flex w-full max-w-md flex-col py-6 sm:py-12">
-        <h1 className="text-h1 text-center text-ink">Welcome to Pelagis</h1>
-        <p className="text-body mt-2 text-center text-ink-muted">
-          Sign in to identify catches and run auctions, or to bid on fresh lots for your business.
-        </p>
+      <div lang="id" className="mx-auto flex w-full max-w-md flex-col py-6 sm:py-12">
+        <h1 className="text-h1 text-center text-ink">{ACCOUNT.title}</h1>
+        <p className="text-body mt-2 text-center text-ink-muted">{ACCOUNT.intro}</p>
         <LoginForm next={next} />
       </div>
     )
   }
 
+  // Operators work in English; buyers read Indonesian.
   return (
-    <>
-      <h1 className="text-h1 text-ink">Account</h1>
-      <AccountSummary session={session} />
+    <div lang="id">
+      {/* The shell shows this title in the top bar. */}
+      <h1 className="sr-only">{SHARED.id.account.title}</h1>
+      <AccountSummary session={session} lang="id" />
       {/* Won lots load themselves from the buyer-scoped endpoint. */}
       {session.role === 'buyer' && <WonLots />}
-    </>
+    </div>
   )
 }

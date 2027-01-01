@@ -5,7 +5,7 @@ import { RootHtml } from '../root-html'
 
 export const metadata: Metadata = {
   title: 'Pelagis',
-  description: 'Identify your catch and publish auction lots.',
+  description: 'Lelang ikan langsung dari tempat pendaratan.',
 }
 
 export const viewport: Viewport = {
@@ -26,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <RootHtml lang="en">
+    <RootHtml lang="id">
       <AppShell session={session}>{children}</AppShell>
     </RootHtml>
   )

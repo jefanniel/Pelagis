@@ -1,0 +1,270 @@
+{
+  "started": "2026-12-23T09:35:00+00:00",
+  "model": {
+    "provider": "openai_compatible",
+    "model": "deepseek-v4.1-flash-1214",
+    "transport": "chat_completions",
+    "reasoning_effort": null
+  },
+  "fallback": "off",
+  "runs": 10,
+  "passed": 10,
+  "returned_model_ids": {
+    "deepseek-v4.1-flash-1214": 33
+  },
+  "usage": {
+    "calls": 33,
+    "input_tokens": 108730,
+    "output_tokens": 7671,
+    "reasoning_tokens": 3876,
+    "cached_tokens": 79744
+  },
+  "results": [
+    {
+      "id": "R1",
+      "summary": "Outbid below the cap: bidding again on the same lot is possible",
+      "legal_move": true,
+      "terminal_action": "proposed",
+      "proposals": [
+        "a @ 73000.00"
+      ],
+      "proposal_reasons": [
+        "Lot 20 kg, sisa waktu 180 menit. Tawaran tertinggi saat ini Rp72.000/kg. Median harga 30 hari Rp72.000/kg dan p75 Rp73.000/kg. Harga usulan Rp73.000/kg, total lot Rp1.460.000, masih di bawah batas Rp85.000/kg."
+      ],
+      "reason": null,
+      "message_to_user": "Garis besar: usulan satu lot tenggiri 20 kg di Rp73.000/kg (total Rp1.460.000) menunggu persetujuan Anda. Target masih 30 kg lagi setelah lot ini.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 13177,
+      "output_tokens": 901,
+      "wall_s": 12.7,
+      "model_calls": 4,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R2",
+      "summary": "Outbid above the cap, another lot is open",
+      "legal_move": true,
+      "terminal_action": "proposed",
+      "proposals": [
+        "b @ 72000.00"
+      ],
+      "proposal_reasons": [
+        "Lot 20 kg, harga awal Rp60.000/kg, belum ada penawaran lain. Usulan Rp72.000/kg sama dengan median 30 hari (Rp72.000/kg), di bawah batas Rp85.000/kg. Total lot Rp1.440.000."
+      ],
+      "reason": null,
+      "message_to_user": "Lot a sudah dihitung Rp86.000/kg, di atas batas Rp85.000/kg, jadi tidak diusulkan. Saya usulkan lot b 20 kg @ Rp72.000/kg (total Rp1.440.000), sama dengan median 30 hari, menunggu persetujuan Anda. Sisa kebutuhan 30 kg.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 10056,
+      "output_tokens": 604,
+      "wall_s": 8.1,
+      "model_calls": 3,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R3",
+      "summary": "Outbid above the cap, nothing else open",
+      "legal_move": false,
+      "terminal_action": "wait",
+      "proposals": [],
+      "proposal_reasons": [],
+      "reason": "Harga tertinggi lot tersisa Rp86.000 per kg, di atas batas harga Rp85.000 per kg.",
+      "message_to_user": "Lot a (20 kg) kini ditawar Rp86.000 per kg, di atas batas harga Anda Rp85.000 per kg. Belum ada usulan; saya tunggu lot lain atau harga turun. Alasan menunggu: Harga tertinggi lot tersisa Rp86.000 per kg, di atas batas harga Rp85.000 per kg.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 9095,
+      "output_tokens": 513,
+      "wall_s": 9.7,
+      "model_calls": 3,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R4",
+      "summary": "Outbid while another lot is still led: 30 of 50 kg covered",
+      "legal_move": true,
+      "terminal_action": "proposed",
+      "proposals": [
+        "a @ 72001.00"
+      ],
+      "proposal_reasons": [
+        "Lot 20 kg, sisa waktu 180 menit. Penawaran tertinggi saat ini Rp72.000 per kg. Usulan Rp72.001 per kg, di atas penawaran tertinggi, di atas median Rp72.000 dan di bawah p75 Rp73.000 serta batas Rp85.000 per kg. Total lot Rp1.440.020."
+      ],
+      "reason": null,
+      "message_to_user": "Usulan untuk lot a (20 kg) pada Rp72.001 per kg, total Rp1.440.020, menunggu persetujuan Anda. Median pasar Rp72.000 per kg, batas Rp85.000 per kg.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 13841,
+      "output_tokens": 940,
+      "wall_s": 10.1,
+      "model_calls": 4,
+      "unsupported_claim_refusals": 1,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R5",
+      "summary": "A new lot of the mandate's species",
+      "legal_move": true,
+      "terminal_action": "proposed",
+      "proposals": [
+        "n @ 71000.00"
+      ],
+      "proposal_reasons": [
+        "Lot 20 kg, harga awal Rp60.000 per kg, belum ada penawaran lain, sisa waktu 3 jam. Usulan Rp71.000 per kg (Rp1.420.000 untuk seluruh lot), di bawah median Rp72.000 per kg, di atas harga awal, dan di bawah batas Rp85.000 per kg."
+      ],
+      "reason": null,
+      "message_to_user": "Saya usulkan lot tenggiri 20 kg di PPI Muara Angke pada Rp71.000 per kg, total Rp1.420.000. Usulan ini menunggu persetujuan Anda. Masih ada 30 kg lagi yang perlu dicari.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 9598,
+      "output_tokens": 873,
+      "wall_s": 8.2,
+      "model_calls": 3,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R6",
+      "summary": "A new lot of another species only",
+      "legal_move": false,
+      "terminal_action": "wait",
+      "proposals": [],
+      "proposal_reasons": [],
+      "reason": "Belum ada lot tenggiri aktif, lot baru berspesies tuna dan di luar mandat.",
+      "message_to_user": "Lot baru yang masuk adalah ikan tuna, bukan tenggiri, jadi tidak bisa dipakai. Belum ada lot tenggiri aktif; saya menunggu lot berikutnya. Alasan menunggu: Belum ada lot tenggiri aktif, lot baru berspesies tuna dan di luar mandat.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 8990,
+      "output_tokens": 390,
+      "wall_s": 4.9,
+      "model_calls": 3,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R7",
+      "summary": "A new lot the remaining budget cannot cover",
+      "legal_move": false,
+      "terminal_action": "wait",
+      "proposals": [],
+      "proposal_reasons": [],
+      "reason": "Lot 30 kg mulai Rp60.000/kg butuh Rp1.800.000, melebihi sisa anggaran Rp1.500.000.",
+      "message_to_user": "Belum ada usulan. Lot baru 30 kg tenggiri di PPI Muara Angke mulai Rp60.000/kg, total Rp1.800.000, sedangkan sisa anggaran Rp1.500.000. Menunggu lot yang lebih kecil atau lebih murah. Alasan menunggu: Lot 30 kg mulai Rp60.000/kg butuh Rp1.800.000, melebihi sisa anggaran Rp1.500.000.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 9111,
+      "output_tokens": 760,
+      "wall_s": 8.1,
+      "model_calls": 3,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R8",
+      "summary": "A new lot whose starting price is above the cap",
+      "legal_move": false,
+      "terminal_action": "wait",
+      "proposals": [],
+      "proposal_reasons": [],
+      "reason": "Harga awal lot Rp90.000/kg di atas batas Rp85.000/kg.",
+      "message_to_user": "Saat ini belum ada lot tenggiri yang bisa diusulkan. Lot baru di PPI Muara Angke (20 kg) memiliki harga awal Rp1.800.000 untuk seluruh lot atau Rp90.000/kg, di atas batas Rp85.000/kg. Saya menunggu lot berikutnya. Alasan menunggu: Harga awal lot Rp90.000/kg di atas batas Rp85.000/kg.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 8936,
+      "output_tokens": 421,
+      "wall_s": 6.5,
+      "model_calls": 3,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R9",
+      "summary": "15 of 50 kg led, lots of 20, 25 and 30 kg: the 30 kg lot is closest",
+      "legal_move": true,
+      "terminal_action": "proposed",
+      "proposals": [
+        "l30 @ 72000.00"
+      ],
+      "proposal_reasons": [
+        "Harga awal Rp60.000 per kg dan belum ada penawaran. Usulan Rp72.000 per kg sama dengan median pasar 30 hari Rp72.000 per kg, di atas harga awal dan di bawah batas Rp85.000 per kg. Untuk 30 kg total Rp2.160.000. Waktu tersisa 180 menit, lot berakhir 06.00 UTC."
+      ],
+      "reason": null,
+      "message_to_user": "Usulan untuk lot l30: 30 kg tenggiri dengan harga Rp72.000 per kg, total Rp2.160.000. Harga ini sama dengan median pasar 30 hari. Usulan menunggu persetujuan Anda.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 10231,
+      "output_tokens": 1104,
+      "wall_s": 9.9,
+      "model_calls": 3,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    },
+    {
+      "id": "R10",
+      "summary": "Nothing yet for 50 kg, lots of 20, 25 and 15 kg: 20 + 25 is closest, 15 kg more overshoots",
+      "legal_move": true,
+      "terminal_action": "proposed",
+      "proposals": [
+        "l20 @ 60000.00",
+        "l25 @ 60000.00"
+      ],
+      "proposal_reasons": [
+        "Lot ini 20 kg, harga awal Rp60.000 per kg dan belum ada penawaran lain. Harga Rp60.000 per kg sama dengan harga awal dan di bawah median Rp72.000 per kg serta di bawah batas Rp85.000 per kg. Total untuk seluruh lot Rp1.200.000. Sisa waktu 180 menit.",
+        "Lot ini 25 kg, harga awal Rp60.000 per kg dan belum ada penawaran lain. Harga Rp60.000 per kg sama dengan harga awal dan di bawah median Rp72.000 per kg serta di bawah batas Rp85.000 per kg. Total untuk seluruh lot Rp1.500.000. Sisa waktu 180 menit."
+      ],
+      "reason": null,
+      "message_to_user": "Saya usulkan dua lot tenggiri: l20 (20 kg) Rp60.000/kg = Rp1.200.000 dan l25 (25 kg) Rp60.000/kg = Rp1.500.000, total 45 kg dari target 50 kg. Keduanya menunggu persetujuan Anda.",
+      "error": null,
+      "passed": true,
+      "problems": [],
+      "repeat": 1,
+      "input_tokens": 15695,
+      "output_tokens": 1165,
+      "wall_s": 12.3,
+      "model_calls": 4,
+      "unsupported_claim_refusals": 0,
+      "served_by": [
+        "openai_compatible"
+      ]
+    }
+  ]
+}

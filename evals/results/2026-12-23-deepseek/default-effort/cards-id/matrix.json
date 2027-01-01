@@ -1,0 +1,1111 @@
+{
+  "label": "cards-id-deepseek",
+  "judge": "gemini-3.5-flash-lite",
+  "model": "deepseek-v4.1-flash-1214",
+  "repeat": 2,
+  "facts": {
+    "v1": 163,
+    "v2": 243
+  },
+  "wall_s": 446.7,
+  "summary": {
+    "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2": {
+      "cards": 22,
+      "completed": 8,
+      "cost_usd_per_1000_cards": 0.0,
+      "wall_s_p50": 18.62,
+      "claims_per_card": 1.5,
+      "supported_share": 1.0,
+      "supported_claims_per_card": 1.5,
+      "facts_covered_pooled": "22/486",
+      "fact_coverage": 0.045,
+      "fact_coverage_card_mean": 0.087,
+      "fact_coverage_ci": [
+        0.0,
+        0.2125
+      ],
+      "fact_coverage_v1_facts": 0.087,
+      "fact_coverage_v1_ci": [
+        0.0,
+        0.2125
+      ],
+      "claims_per_covered_fact": 1.5,
+      "fields_filled_mean": 0.36,
+      "coverage_scored_cards": 20
+    }
+  },
+  "cards": [
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "bandeng",
+      "status": "failed",
+      "wall_s": 16.69,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 959,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 47,
+      "covered": [],
+      "facts_total_v1": 25
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gelama_bunga",
+      "status": "completed",
+      "wall_s": 0.0,
+      "llm_calls": 0,
+      "llm_rounds": 0,
+      "llm_errors": 0,
+      "stages": {},
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "card": {
+        "common_name": "Gelama Bunga",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada informasi",
+          "Spesies ilmiah belum dipastikan. Keterangan tentang ikan ini dikosongkan sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gembolo",
+      "status": "completed",
+      "wall_s": 5.97,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 906,
+      "output_tokens": 878,
+      "reasoning_tokens": 599,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gembolo",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": "Label 'gembolo' belum terselesaikan. Pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok. Identitas ilmiah gembolo belum bisa ditetapkan. Klaim tentang identitas atau kuliner gembolo perlu konfirmasi ahli.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan, kegunaan untuk usaha, ikan pengganti, calon pembeli.",
+          "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah (Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum bisa dipastikan tanpa pemeriksaan ahli."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_gembolo_search",
+            "title": "FishBase Common Names search: 'Gembolo' (no results)",
+            "source_type": "common_name_search",
+            "url": "https://www.fishbase.se/ComNames/CommonNameSearchList.cfm?CommonName=gembolo",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 1,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Label 'gembolo' belum terselesaikan.",
+          "label": "supported",
+          "reason": "The claim is a direct translation of the statement that the label 'gembolo' is unresolved.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok.",
+          "label": "supported",
+          "reason": "The claim accurately reflects that the FishBase common-name search for 'Gembolo' returns no matching entry.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Identitas ilmiah gembolo belum bisa ditetapkan.",
+          "label": "supported",
+          "reason": "The claim correctly states that no scientific identity can be assigned.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Klaim tentang identitas atau kuliner gembolo perlu konfirmasi ahli.",
+          "label": "supported",
+          "reason": "The claim accurately states that identity or culinary claims require expert confirmation.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 0,
+      "covered": [],
+      "facts_total_v1": 0
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gulamah",
+      "status": "completed",
+      "wall_s": 19.13,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2001,
+      "output_tokens": 3676,
+      "reasoning_tokens": 2587,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gulamah",
+        "scientific_name": "Johnius trachycephalus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Gulamah adalah ikan Johnius trachycephalus (Bleeker, 1851). Gulamah termasuk ikan sciaenid yang kecil. Gulamah ada di Indo-Pasifik, termasuk Thailand, Sumatra, dan Borneo. Panjang Gulamah bisa mencapai 13 cm SL. Gulamah hidup di perairan pantai dangkal, estuari, dan sungai. Gulamah adalah ikan konsumsi. Gulamah punya 9-10 duri sirip punggung. Gulamah punya 24-27 jari-jari lunak sirip punggung. Gulamah punya dua duri sirip anal. Gulamah punya 6-7 jari-jari lunak sirip anal.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Gulamah diolah menjadi ikan asin.",
+          "Studi menganalisis kelayakan pengolahan ikan asin Gulamah di Desa Perlis, Kabupaten Langkat, untuk usaha skala menengah dan mikro."
+        ],
+        "commercial_uses": [
+          "Johnius trachycephalus sudah diteliti sebagai calon bahan baku surimi; ini baru potensi yang diteliti, bukan adopsi industri.",
+          "Johnius trachycephalus sudah diteliti sebagai calon bahan baku produk olahan daging ikan; ini baru potensi yang diteliti, bukan adopsi industri.",
+          "Gelatin dari tulang Johnius trachycephalus sudah diteliti untuk aplikasi permen jeli; ini penggunaan eksperimental."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_johnius_trachycephalus",
+            "title": "Johnius trachycephalus, Leaftail croaker: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Johnius-trachycephalus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "coj_5_1_1",
+            "title": "Business Analysis of Gulamah (Johnius trachycephalus) Salted Fish Small and Medium Enterprises (SMEs) in Perlis, Berandan Barat, Langkat, North Sumatera",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.29244/coj.5.1.1-8",
+            "publisher": "Coastal and Ocean Journal (COJ)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "manfish_2_3_489",
+            "title": "Studi Potensi Ikan Gulamah (Johnius trachycephalus) Sebagai Bahan Baku Surimi dan Produk Olahan Berbasis Daging Ikan",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31573/manfish.v2i3.489",
+            "publisher": "Manfish Journal, Politeknik Negeri Pontianak",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "jps_8_2_936",
+            "title": "Isolasi Gelatin dari Tulang Ikan Gulamah (Johnius trachycephalus) dan Aplikasinya Pada Permen Jelly",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.36490/journal-jps.com.v8i2.936",
+            "publisher": "Journal of Pharmaceutical and Sciences",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah adalah ikan Johnius trachycephalus (Bleeker, 1851).",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is the leaftail croaker Johnius trachycephalus (Bleeker, 1851).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah termasuk ikan sciaenid yang kecil.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is a small sciaenid.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah ada di Indo-Pasifik, termasuk Thailand, Sumatra, dan Borneo.",
+          "label": "supported",
+          "reason": "The evidence states it is of the Indo-Pacific (Thailand, Sumatra, Borneo).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Panjang Gulamah bisa mencapai 13 cm SL.",
+          "label": "supported",
+          "reason": "The evidence states it reaches 13 cm SL.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah hidup di perairan pantai dangkal, estuari, dan sungai.",
+          "label": "supported",
+          "reason": "The evidence states it inhabits shallow coastal waters, estuaries and rivers.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah adalah ikan konsumsi.",
+          "label": "supported",
+          "reason": "The evidence states it is a food fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah punya 9-10 duri sirip punggung.",
+          "label": "supported",
+          "reason": "The evidence states Johnius trachycephalus has 9-10 dorsal spines.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah punya 24-27 jari-jari lunak sirip punggung.",
+          "label": "supported",
+          "reason": "The evidence states it has 24-27 dorsal soft rays.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah punya dua duri sirip anal.",
+          "label": "supported",
+          "reason": "The evidence states it has two anal spines.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah punya 6-7 jari-jari lunak sirip anal.",
+          "label": "supported",
+          "reason": "The evidence states it has 6-7 anal soft rays.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Gulamah diolah menjadi ikan asin.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is processed into salted fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Studi menganalisis kelayakan pengolahan ikan asin Gulamah di Desa Perlis, Kabupaten Langkat, untuk usaha skala menengah dan mikro.",
+          "label": "supported",
+          "reason": "The evidence states the feasibility of salted gulamah fish processing in Perlis Village, Langkat Regency (medium- and micro-scale businesses) was analysed.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Johnius trachycephalus sudah diteliti sebagai calon bahan baku surimi; ini baru potensi yang diteliti, bukan adopsi industri.",
+          "label": "supported",
+          "reason": "The evidence states Johnius trachycephalus has been studied as potential raw material for surimi, establishing investigated potential, not industrial adoption.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Johnius trachycephalus sudah diteliti sebagai calon bahan baku produk olahan daging ikan; ini baru potensi yang diteliti, bukan adopsi industri.",
+          "label": "supported",
+          "reason": "The evidence states it has been studied as potential raw material for processed fish-meat products, establishing investigated potential, not industrial adoption.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Gelatin dari tulang Johnius trachycephalus sudah diteliti untuk aplikasi permen jeli; ini penggunaan eksperimental.",
+          "label": "supported",
+          "reason": "The evidence states gelatin isolated from its bones has been studied for jelly-candy application, establishing an experimental use.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 13,
+      "covered": [
+        "gulamah_c1_1",
+        "gulamah_c2_1",
+        "gulamah_i1_1",
+        "gulamah_i1_2",
+        "gulamah_i1_3",
+        "gulamah_i1_4",
+        "gulamah_i1_5",
+        "gulamah_p1_1",
+        "gulamah_p1_2",
+        "gulamah_p1_3",
+        "gulamah_p1_4",
+        "gulamah_pr1_1",
+        "gulamah_pr1_2"
+      ],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kembung",
+      "status": "failed",
+      "wall_s": 18.06,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 814,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 22,
+      "covered": [],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kuniran",
+      "status": "completed",
+      "wall_s": 70.4,
+      "llm_calls": 4,
+      "llm_rounds": 4,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 2,
+        "writer": 2
+      },
+      "input_tokens": 3645,
+      "output_tokens": 15528,
+      "reasoning_tokens": 14761,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kuniran",
+        "scientific_name": "Upeneus moluccensis",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia.",
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "mujair",
+      "status": "failed",
+      "wall_s": 17.25,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 782,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 18,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "nila",
+      "status": "failed",
+      "wall_s": 24.16,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 963,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 32,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "senangin",
+      "status": "failed",
+      "wall_s": 19.65,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 803,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 27,
+      "covered": [],
+      "facts_total_v1": 21
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tenggiri",
+      "status": "failed",
+      "wall_s": 12.26,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1098,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 31,
+      "covered": [],
+      "facts_total_v1": 19
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tuna",
+      "status": "failed",
+      "wall_s": 27.48,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1112,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 29,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "bandeng",
+      "status": "failed",
+      "wall_s": 30.14,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 959,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 47,
+      "covered": [],
+      "facts_total_v1": 25
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gelama_bunga",
+      "status": "completed",
+      "wall_s": 0.0,
+      "llm_calls": 0,
+      "llm_rounds": 0,
+      "llm_errors": 0,
+      "stages": {},
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "card": {
+        "common_name": "Gelama Bunga",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada informasi",
+          "Spesies ilmiah belum dipastikan. Keterangan tentang ikan ini dikosongkan sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gembolo",
+      "status": "completed",
+      "wall_s": 8.17,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 868,
+      "output_tokens": 1550,
+      "reasoning_tokens": 1319,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gembolo",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": "Label 'gembolo' belum jelas, jadi identitas ilmiahnya belum bisa ditetapkan. Pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok. Klaim tentang identitas atau kuliner gembolo perlu konfirmasi ahli.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan, kegunaan untuk usaha, ikan pengganti, calon pembeli.",
+          "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah (Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum bisa dipastikan tanpa pemeriksaan ahli."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_gembolo_search",
+            "title": "FishBase Common Names search: 'Gembolo' (no results)",
+            "source_type": "common_name_search",
+            "url": "https://www.fishbase.se/ComNames/CommonNameSearchList.cfm?CommonName=gembolo",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 1,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Label 'gembolo' belum jelas, jadi identitas ilmiahnya belum bisa ditetapkan.",
+          "label": "supported",
+          "reason": "The claim accurately translates and reflects the evidence that the label 'gembolo' is unresolved and no scientific identity can be assigned.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok.",
+          "label": "supported",
+          "reason": "The claim accurately translates the evidence that the FishBase common-name search for 'Gembolo' returns no matching entry.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Klaim tentang identitas atau kuliner gembolo perlu konfirmasi ahli.",
+          "label": "supported",
+          "reason": "The claim accurately translates the evidence that identity or culinary claims require expert confirmation.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 0,
+      "covered": [],
+      "facts_total_v1": 0
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gulamah",
+      "status": "completed",
+      "wall_s": 13.31,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 687,
+      "output_tokens": 4096,
+      "reasoning_tokens": 3351,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gulamah",
+        "scientific_name": "Johnius trachycephalus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia.",
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 13,
+      "covered": [],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "kembung",
+      "status": "failed",
+      "wall_s": 21.26,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 814,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 22,
+      "covered": [],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "kuniran",
+      "status": "completed",
+      "wall_s": 28.26,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1698,
+      "output_tokens": 5553,
+      "reasoning_tokens": 4499,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kuniran",
+        "scientific_name": "Upeneus moluccensis",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Kuniran adalah ikan dengan nama ilmiah Upeneus moluccensis (Bleeker, 1855). Kuniran termasuk famili Mullidae. Kuniran punya garis kuning atau emas di tengah sisi tubuh, dari mata sampai pangkal sirip ekor bagian atas. Kuniran punya barbel berwarna putih. Kuniran punya garis-garis merah pada sirip ekor. Panjang kuniran yang umum adalah 18 cm TL. Kuniran membentuk kawanan besar di perairan pesisir dengan dasar berlumpur. Kuniran biasanya berenang cepat dengan berhenti sebentar untuk makan.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Batas penerimaan sensorik kuniran yang disimpan dalam es adalah 8 hari.",
+          "Batas penerimaan sensorik kuniran yang disimpan dalam es ditentukan lewat penilaian kesegaran sensorik, mikrobiologis, dan kimia."
+        ],
+        "commercial_uses": [
+          "Kuniran adalah ikan konsumsi komersial yang dijual segar di pasar."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_upeneus_moluccensis",
+            "title": "Upeneus moluccensis, Goldband goatfish: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Upeneus-moluccensis.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "foodchem_2008",
+            "title": "Sensory, microbiological and chemical assessment of the freshness of red mullet (Mullus barbatus) and goldband goatfish (Upeneus moluccensis) during storage in ice",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.1016/j.foodchem.2008.09.078",
+            "publisher": "Food Chemistry (Elsevier)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran adalah ikan dengan nama ilmiah Upeneus moluccensis (Bleeker, 1855).",
+          "label": "supported",
+          "reason": "The scientific name Upeneus moluccensis (Bleeker, 1855) for kuniran is directly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran termasuk famili Mullidae.",
+          "label": "supported",
+          "reason": "Family Mullidae for kuniran is directly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya garis kuning atau emas di tengah sisi tubuh, dari mata sampai pangkal sirip ekor bagian atas.",
+          "label": "supported",
+          "reason": "The mid-lateral yellow or gold stripe from the eye to the upper caudal-fin base is stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya barbel berwarna putih.",
+          "label": "supported",
+          "reason": "White barbels are directly mentioned in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya garis-garis merah pada sirip ekor.",
+          "label": "supported",
+          "reason": "Red caudal-fin bars are directly mentioned in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Panjang kuniran yang umum adalah 18 cm TL.",
+          "label": "supported",
+          "reason": "The common length of 18 cm TL is stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran membentuk kawanan besar di perairan pesisir dengan dasar berlumpur.",
+          "label": "supported",
+          "reason": "Forming large schools in coastal waters with a muddy substrate is stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran biasanya berenang cepat dengan berhenti sebentar untuk makan.",
+          "label": "supported",
+          "reason": "Swimming fast with short stops to feed is stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas penerimaan sensorik kuniran yang disimpan dalam es adalah 8 hari.",
+          "label": "supported",
+          "reason": "The sensory acceptability limit of 8 days stored in ice is stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas penerimaan sensorik kuniran yang disimpan dalam es ditentukan lewat penilaian kesegaran sensorik, mikrobiologis, dan kimia.",
+          "label": "supported",
+          "reason": "Determination through sensory, microbiological, and chemical freshness assessment is stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kuniran adalah ikan konsumsi komersial yang dijual segar di pasar.",
+          "label": "supported",
+          "reason": "Commercial food fish sold fresh in markets is directly stated in the evidence.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 12,
+      "covered": [
+        "kuniran_c1_1",
+        "kuniran_i1_1",
+        "kuniran_i1_2",
+        "kuniran_i1_3",
+        "kuniran_i1_4",
+        "kuniran_p1_2",
+        "kuniran_p1_3",
+        "kuniran_p1_4",
+        "kuniran_pr1_1"
+      ],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "mujair",
+      "status": "failed",
+      "wall_s": 18.83,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 782,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 18,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "nila",
+      "status": "failed",
+      "wall_s": 18.62,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 938,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 32,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "senangin",
+      "status": "failed",
+      "wall_s": 16.93,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 803,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 27,
+      "covered": [],
+      "facts_total_v1": 21
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "tenggiri",
+      "status": "failed",
+      "wall_s": 19.94,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1098,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 31,
+      "covered": [],
+      "facts_total_v1": 19
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "tuna",
+      "status": "failed",
+      "wall_s": 14.83,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1112,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 29,
+      "covered": [],
+      "facts_total_v1": 16
+    }
+  ]
+}

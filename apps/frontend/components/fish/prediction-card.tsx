@@ -5,28 +5,26 @@ import { Button } from '@/components/common/button'
 import { TickMeter } from '@/components/common/tick-meter'
 import type { IdentificationResult, SpeciesCandidate } from '@/lib/api/fish'
 import { confidenceBand, percent } from '@/lib/format'
-import { resolveSpecies } from '@/lib/species'
+import { speciesNameIn } from '@/lib/species'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 
 const NOT_LISTED = '__not_listed__'
-
-const VERDICT: Record<ReturnType<typeof confidenceBand>, string> = {
-  high: 'High',
-  medium: 'Medium',
-  low: 'Needs checking',
-}
 
 // Low confidence keeps Confirm disabled until the operator picks a candidate.
 export interface PredictionCardProps {
   result: IdentificationResult
   onConfirm: (speciesId: string) => void
   onSpeciesNotListed?: () => void
+  lang?: Lang
 }
 
 export function PredictionCard({
   result,
   onConfirm,
   onSpeciesNotListed,
+  lang = 'en',
 }: PredictionCardProps) {
+  const T = SHARED[lang].prediction
   const low = result.status === 'low_confidence_human_verification_required'
   const band = confidenceBand(result.prediction.confidence)
   const sorted = useMemo(
@@ -48,7 +46,7 @@ export function PredictionCard({
               band === 'high' ? 'text-ink' : 'text-state-warn',
             ].join(' ')}
           >
-            {VERDICT[band]}
+            {T[band]}
           </p>
         </div>
         <TickMeter value={result.prediction.confidence} />
@@ -56,11 +54,12 @@ export function PredictionCard({
 
       {low ? (
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-label text-ink">Choose the species</legend>
+          <legend className="text-label text-ink">{T.choose}</legend>
           {sorted.map((candidate) => (
             <CandidateRow
               key={candidate.species_id}
               candidate={candidate}
+              lang={lang}
               checked={selected === candidate.species_id}
               onChange={() => setSelected(candidate.species_id)}
             />
@@ -77,12 +76,12 @@ export function PredictionCard({
               }}
               className="size-4 accent-accent"
             />
-            <span className="text-body text-ink">Species not listed</span>
+            <span className="text-body text-ink">{T.notListed}</span>
           </label>
         </fieldset>
       ) : (
         <p className="text-h3 text-ink">
-          {resolveSpecies(result.prediction.normalized_label).commonName}
+          {speciesNameIn(lang, result.prediction.normalized_label)}
         </p>
       )}
 
@@ -94,13 +93,13 @@ export function PredictionCard({
           if (selected && selected !== NOT_LISTED) onConfirm(selected)
         }}
       >
-        Confirm
+        {T.confirm}
       </Button>
       {selected === NOT_LISTED && (
         // Not a dead end: the operator names the fish from the full list, or
         // goes back and retakes the photo.
         <Button size="lg" variant="secondary" block onClick={() => onSpeciesNotListed?.()}>
-          Choose from all species
+          {T.chooseAll}
         </Button>
       )}
     </section>
@@ -109,14 +108,16 @@ export function PredictionCard({
 
 function CandidateRow({
   candidate,
+  lang,
   checked,
   onChange,
 }: {
   candidate: SpeciesCandidate
+  lang: Lang
   checked: boolean
   onChange: () => void
 }) {
-  const name = resolveSpecies(candidate.normalized_label).commonName
+  const name = speciesNameIn(lang, candidate.normalized_label)
   return (
     <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-input)] border border-line px-3">
       <span className="flex items-center gap-3">

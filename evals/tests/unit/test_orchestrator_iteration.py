@@ -43,8 +43,8 @@ def test_expert_without_evidence_is_not_called():
     assert llm.calls == 0 and out.get("skipped")
 
 
-def test_expert_prompt_requires_english():
-    assert all("English" in prompt for prompt in orchestrator._EXPERT_PROMPTS.values())
+def test_expert_prompt_requires_indonesian():
+    assert all("everyday Indonesian" in prompt for prompt in orchestrator._EXPERT_PROMPTS.values())
 
 
 def test_no_groundable_claim_gives_a_limitation_card():
@@ -111,7 +111,7 @@ def test_substitute_claim_needs_substitute_evidence():
 
 def test_missing_evidence_is_named_on_the_card():
     text = orchestrator.missing_evidence_limitation([TASTE])
-    assert "substitute species" in text and "taste" not in text.split(":")[1].split(",")[0]
+    assert "ikan pengganti" in text and "rasa" not in text.split(":")[1].split(",")[0]
 
 
 def test_cache_key_follows_the_evidence():

@@ -13,6 +13,7 @@ from apps.main_api.contracts import (
 )
 from apps.main_api.db.models import FishSpecies, KnowledgeChunk, KnowledgeSource
 from apps.main_api.services.embeddings import E5_MODEL_NAME
+from apps.main_api.services.unresolved import UNRESOLVED_RANK, is_unresolved
 
 # Fixed bigint key ('Fish') for the transaction advisory lock: all Pelagis
 # ingests serialize on it, so concurrent mixed-model ingests cannot both pass.
@@ -20,7 +21,7 @@ PELAGIS_INGEST_ADVISORY_LOCK = 0x46697368
 
 TAXONOMY_STATUS_BY_LABEL = {
     "bandeng": "VERIFIED_TAXONOMY",
-    "gelama_bunga": "VERIFIED_TAXONOMY",
+    "gelama_bunga": "TAXONOMY_REVIEW_REQUIRED",
     "gembolo": "TAXONOMY_REVIEW_REQUIRED",
     "gulamah": "VERIFIED_TAXONOMY",
     "kembung": "VERIFIED_TAXONOMY",
@@ -37,7 +38,8 @@ def load_taxonomy_csv(path: Path) -> list[TaxonomySeed]:
 
     Non-empty cells are preserved verbatim (no stripping). Rejects unknown
     normalized labels and any file whose normalized label set is not exactly
-    the eleven supported labels.
+    the eleven supported labels. An unresolved label gets no scientific name,
+    whatever the file says.
     """
     with path.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
@@ -46,14 +48,15 @@ def load_taxonomy_csv(path: Path) -> list[TaxonomySeed]:
             normalized_label = row["normalized_label"]
             if normalized_label not in TAXONOMY_STATUS_BY_LABEL:
                 raise ValueError(f"unsupported normalized_label {normalized_label!r} in {path}")
+            unresolved = is_unresolved(normalized_label)
             rows.append(
                 TaxonomySeed(
                     raw_folder=row["raw_folder"],
                     raw_label=row["raw_label"],
                     normalized_label=normalized_label,
-                    scientific_name=row["scientific_name"].strip() or None,
+                    scientific_name=None if unresolved else row["scientific_name"].strip() or None,
                     common_name_id=row["common_name_id"],
-                    taxonomic_rank=row["taxonomic_rank"],
+                    taxonomic_rank=UNRESOLVED_RANK if unresolved else row["taxonomic_rank"],
                     confidence=row["confidence"],
                     source=row["source"],
                     notes=row["notes"] or None,

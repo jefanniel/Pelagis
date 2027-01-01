@@ -156,14 +156,12 @@ _ID = {"dan", "yang", "dengan", "untuk", "dari", "adalah", "ikan", "atau", "pada
 
 
 def language_leak(card: dict | None) -> bool | None:
-    """True when a card's prose is not English: it has more Indonesian than
-    English function words. The app is English-only and so is the prompt (W22).
-    Until the app went English-only this was ``english_leak``, the opposite
-    check; findings W22 re-scores the stored cards of artifacts that predate it."""
+    """True when a card's prose is not Indonesian: it has more English than
+    Indonesian function words. Buyers read Indonesian and the prompt asks for it (W22)."""
     words = _prose_words(card)
     if words is None:
         return None
-    return sum(w in _ID for w in words) > sum(w in _EN for w in words)
+    return sum(w in _EN for w in words) > sum(w in _ID for w in words)
 
 
 def _prose_words(card: dict | None) -> list[str] | None:

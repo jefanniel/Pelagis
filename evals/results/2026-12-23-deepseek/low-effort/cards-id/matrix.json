@@ -1,0 +1,1847 @@
+{
+  "label": "cards-id-deepseek-low",
+  "judge": "gemini-3.5-flash-lite",
+  "model": "deepseek-v4.1-flash-1214",
+  "repeat": 2,
+  "facts": {
+    "v1": 163,
+    "v2": 243
+  },
+  "wall_s": 567.3,
+  "summary": {
+    "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2": {
+      "cards": 22,
+      "completed": 15,
+      "cost_usd_per_1000_cards": 0.0,
+      "wall_s_p50": 20.16,
+      "claims_per_card": 3.95,
+      "supported_share": 1.0,
+      "supported_claims_per_card": 3.95,
+      "facts_covered_pooled": "114/486",
+      "fact_coverage": 0.235,
+      "fact_coverage_card_mean": 0.252,
+      "fact_coverage_ci": [
+        0.0926,
+        0.4263
+      ],
+      "fact_coverage_v1_facts": 0.244,
+      "fact_coverage_v1_ci": [
+        0.092,
+        0.4135
+      ],
+      "claims_per_covered_fact": 0.76,
+      "fields_filled_mean": 1.0,
+      "coverage_scored_cards": 20
+    }
+  },
+  "cards": [
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "bandeng",
+      "status": "completed",
+      "wall_s": 21.65,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2532,
+      "output_tokens": 4121,
+      "reasoning_tokens": 2685,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Bandeng",
+        "scientific_name": "Chanos chanos",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Bandeng adalah Chanos chanos (Fabricius, 1775), satu-satunya spesies di famili Chanidae (ordo Gonorynchiformes). Bandeng adalah spesies laut, air tawar, dan payau yang bersifat bentopelagis dan amfidromus di kawasan Indo-Pasifik Barat. Bandeng punya tubuh memanjang dan agak pipih, mulut kecil tanpa gigi, sirip dada berbentuk sabit, dan sirip ekor besar yang bercabang dalam.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Bandeng presto adalah produk bandeng yang diproses dengan tekanan dan terkenal dari Kabupaten Pati, salah satu produsen bandeng terbesar di Provinsi Jawa Tengah.",
+          "Artikel tersebut menggambarkan rantai pengolahan bandeng presto pada skala usaha kecil dan menengah.",
+          "Bandeng budidaya berukuran 200-400 g sebagian besar dipasarkan segar atau dingin, utuh atau tanpa tulang, beku, atau diolah (beku segar tanpa tulang, tanpa tulang dan tanpa sisik, diasap tanpa tulang).",
+          "Bentuk bernilai tambah bandeng termasuk diasap, dikeringkan, dimarinasi, difermentasi dengan nasi, serta dikalengkan atau dibotolkan."
+        ],
+        "commercial_uses": [
+          "Bandeng sangat komersial di perikanan tangkap maupun akuakultur.",
+          "Larva bandeng dikumpulkan dari sungai dan dibesarkan di kolam budidaya menjadi juvenil yang dipasarkan segar, diasap, dikalengkan, atau dibekukan.",
+          "Induk bandeng dapat dipelihara dan dipijahkan di penangkaran.",
+          "Produsen bandeng biasanya menjual lewat koperasi, broker, dealer, pengepul, atau grosir, bukan langsung ke konsumen, terutama melalui pasar lelang.",
+          "Bandeng diekspor dalam bentuk beku cepat, dikeringkan, dikalengkan, diasap, atau dimarinasi.",
+          "Pasar bandeng Indonesia mencakup ekspor produksi benih."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_chanos_chanos",
+            "title": "Chanos chanos, Milkfish: fisheries, aquaculture, gamefish, bait",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Chanos-chanos.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "marinade_4962",
+            "title": "Karakteristik Proses Pengolahan Bandeng (Chanos chanos) Presto Skala UMKM di Kecamatan Juwana, Kabupaten Pati",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31629/marinade.v5i02.4962",
+            "publisher": "Marinade (jurnal pengolahan produk perikanan)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_en_milkfish",
+            "title": "FAO Cultured Aquatic Species Fact Sheet: Chanos chanos (Milkfish)",
+            "source_type": "species_fact_sheet",
+            "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_milkfish.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng adalah Chanos chanos (Fabricius, 1775), satu-satunya spesies di famili Chanidae (ordo Gonorynchiformes).",
+          "label": "supported",
+          "reason": "All facts stated are directly supported by chunk_bandeng_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng adalah spesies laut, air tawar, dan payau yang bersifat bentopelagis dan amfidromus di kawasan Indo-Pasifik Barat.",
+          "label": "supported",
+          "reason": "All facts stated are directly supported by chunk_bandeng_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng punya tubuh memanjang dan agak pipih, mulut kecil tanpa gigi, sirip dada berbentuk sabit, dan sirip ekor besar yang bercabang dalam.",
+          "label": "supported",
+          "reason": "All physical characteristics stated are directly supported by chunk_bandeng_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bandeng presto adalah produk bandeng yang diproses dengan tekanan dan terkenal dari Kabupaten Pati, salah satu produsen bandeng terbesar di Provinsi Jawa Tengah.",
+          "label": "supported",
+          "reason": "All facts regarding bandeng presto and Pati Regency are directly supported by chunk_bandeng_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Artikel tersebut menggambarkan rantai pengolahan bandeng presto pada skala usaha kecil dan menengah.",
+          "label": "supported",
+          "reason": "The fact that the article characterises the bandeng presto processing chain at SME scale is directly supported by chunk_bandeng_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bandeng budidaya berukuran 200-400 g sebagian besar dipasarkan segar atau dingin, utuh atau tanpa tulang, beku, atau diolah (beku segar tanpa tulang, tanpa tulang dan tanpa sisik, diasap tanpa tulang).",
+          "label": "supported",
+          "reason": "All facts regarding farmed milkfish of 200-400 g and their processing forms are directly supported by chunk_bandeng_processing_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bentuk bernilai tambah bandeng termasuk diasap, dikeringkan, dimarinasi, difermentasi dengan nasi, serta dikalengkan atau dibotolkan.",
+          "label": "supported",
+          "reason": "All value-added forms listed are directly supported by chunk_bandeng_processing_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Bandeng sangat komersial di perikanan tangkap maupun akuakultur.",
+          "label": "supported",
+          "reason": "The commercial status in capture fisheries and aquaculture is directly supported by chunk_bandeng_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Larva bandeng dikumpulkan dari sungai dan dibesarkan di kolam budidaya menjadi juvenil yang dipasarkan segar, diasap, dikalengkan, atau dibekukan.",
+          "label": "supported",
+          "reason": "All details about larvae collection and juvenile marketing forms are directly supported by chunk_bandeng_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Induk bandeng dapat dipelihara dan dipijahkan di penangkaran.",
+          "label": "supported",
+          "reason": "The details about brood stock being raised and spawned in captivity are directly supported by chunk_bandeng_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Produsen bandeng biasanya menjual lewat koperasi, broker, dealer, pengepul, atau grosir, bukan langsung ke konsumen, terutama melalui pasar lelang.",
+          "label": "supported",
+          "reason": "All details regarding sales channels and auction markets are directly supported by chunk_bandeng_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Bandeng diekspor dalam bentuk beku cepat, dikeringkan, dikalengkan, diasap, atau dimarinasi.",
+          "label": "supported",
+          "reason": "All export forms listed are directly supported by chunk_bandeng_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Pasar bandeng Indonesia mencakup ekspor produksi benih.",
+          "label": "supported",
+          "reason": "The detail about Indonesia's milkfish market including seed production exports is directly supported by chunk_bandeng_commercial_002.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 47,
+      "covered": [
+        "bandeng_c1_1",
+        "bandeng_c1_2",
+        "bandeng_c1_3",
+        "bandeng_c1_4",
+        "bandeng_c1_5",
+        "bandeng_c1_6",
+        "bandeng_c1_7",
+        "bandeng_c1_8",
+        "bandeng_c2_1",
+        "bandeng_c2_2",
+        "bandeng_c2_3",
+        "bandeng_c2_4",
+        "bandeng_c2_5",
+        "bandeng_c2_6",
+        "bandeng_c2_7",
+        "bandeng_c2_8",
+        "bandeng_i1_1",
+        "bandeng_i1_2",
+        "bandeng_i1_3",
+        "bandeng_i1_4",
+        "bandeng_i1_5",
+        "bandeng_i1_6",
+        "bandeng_p1_1",
+        "bandeng_p1_2",
+        "bandeng_p1_3",
+        "bandeng_p1_4",
+        "bandeng_pr1_1",
+        "bandeng_pr1_2",
+        "bandeng_pr1_3",
+        "bandeng_pr2_1",
+        "bandeng_pr2_10",
+        "bandeng_pr2_11",
+        "bandeng_pr2_2",
+        "bandeng_pr2_3",
+        "bandeng_pr2_4",
+        "bandeng_pr2_5",
+        "bandeng_pr2_6",
+        "bandeng_pr2_7",
+        "bandeng_pr2_8",
+        "bandeng_pr2_9"
+      ],
+      "facts_total_v1": 25
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gelama_bunga",
+      "status": "completed",
+      "wall_s": 0.0,
+      "llm_calls": 0,
+      "llm_rounds": 0,
+      "llm_errors": 0,
+      "stages": {},
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "card": {
+        "common_name": "Gelama Bunga",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada informasi",
+          "Spesies ilmiah belum dipastikan. Keterangan tentang ikan ini dikosongkan sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gembolo",
+      "status": "completed",
+      "wall_s": 12.42,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 868,
+      "output_tokens": 920,
+      "reasoning_tokens": 691,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gembolo",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": "Label 'gembolo' belum jelas; pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok. Identitas ilmiah gembolo belum bisa ditetapkan. Klaim tentang identitas atau kuliner gembolo perlu konfirmasi ahli.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan, kegunaan untuk usaha, ikan pengganti, calon pembeli.",
+          "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah (Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum bisa dipastikan tanpa pemeriksaan ahli."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_gembolo_search",
+            "title": "FishBase Common Names search: 'Gembolo' (no results)",
+            "source_type": "common_name_search",
+            "url": "https://www.fishbase.se/ComNames/CommonNameSearchList.cfm?CommonName=gembolo",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 1,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Label 'gembolo' belum jelas; pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok.",
+          "label": "supported",
+          "reason": "The claim accurately translates the finding that the label 'gembolo' is unresolved and the FishBase search returns no matching entry.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Identitas ilmiah gembolo belum bisa ditetapkan.",
+          "label": "supported",
+          "reason": "The claim accurately reflects that no scientific identity can be assigned.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Klaim tentang identitas atau kuliner gembolo perlu konfirmasi ahli.",
+          "label": "supported",
+          "reason": "The claim accurately states that identity or culinary claims require expert confirmation.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 0,
+      "covered": [],
+      "facts_total_v1": 0
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gulamah",
+      "status": "completed",
+      "wall_s": 16.75,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2000,
+      "output_tokens": 3287,
+      "reasoning_tokens": 2140,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gulamah",
+        "scientific_name": "Johnius trachycephalus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Gulamah adalah Johnius trachycephalus (Bleeker, 1851). Gulamah termasuk ikan sciaenid kecil dari kawasan Indo-Pasifik. Gulamah tercatat di Thailand, Sumatra, dan Borneo. Panjang Gulamah mencapai 13 cm SL. Gulamah hidup di perairan pantai dangkal, estuari, dan sungai. Gulamah merupakan ikan konsumsi. Johnius trachycephalus memiliki 9-10 duri sirip punggung. Johnius trachycephalus memiliki 24-27 jari-jari lunak sirip punggung. Johnius trachycephalus memiliki dua duri sirip anal. Johnius trachycephalus memiliki 6-7 jari-jari lunak sirip anal.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Gulamah (Johnius trachycephalus) diolah menjadi ikan asin.",
+          "Analisis meneliti kelayakan pengolahan ikan asin Gulamah di Desa Perlis, Kabupaten Langkat, untuk usaha skala menengah dan mikro."
+        ],
+        "commercial_uses": [
+          "Johnius trachycephalus telah diteliti sebagai bahan baku potensial untuk surimi dan produk olahan daging ikan; ini baru potensi yang diteliti, bukan adopsi industri.",
+          "Gelatin yang diisolasi dari tulang Johnius trachycephalus telah diteliti untuk aplikasi permen jelly; ini penggunaan eksperimental."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_johnius_trachycephalus",
+            "title": "Johnius trachycephalus, Leaftail croaker: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Johnius-trachycephalus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "coj_5_1_1",
+            "title": "Business Analysis of Gulamah (Johnius trachycephalus) Salted Fish Small and Medium Enterprises (SMEs) in Perlis, Berandan Barat, Langkat, North Sumatera",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.29244/coj.5.1.1-8",
+            "publisher": "Coastal and Ocean Journal (COJ)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "manfish_2_3_489",
+            "title": "Studi Potensi Ikan Gulamah (Johnius trachycephalus) Sebagai Bahan Baku Surimi dan Produk Olahan Berbasis Daging Ikan",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31573/manfish.v2i3.489",
+            "publisher": "Manfish Journal, Politeknik Negeri Pontianak",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "jps_8_2_936",
+            "title": "Isolasi Gelatin dari Tulang Ikan Gulamah (Johnius trachycephalus) dan Aplikasinya Pada Permen Jelly",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.36490/journal-jps.com.v8i2.936",
+            "publisher": "Journal of Pharmaceutical and Sciences",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah adalah Johnius trachycephalus (Bleeker, 1851).",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is the leaftail croaker Johnius trachycephalus (Bleeker, 1851).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah termasuk ikan sciaenid kecil dari kawasan Indo-Pasifik.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is a small sciaenid of the Indo-Pacific.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah tercatat di Thailand, Sumatra, dan Borneo.",
+          "label": "supported",
+          "reason": "The evidence lists Thailand, Sumatra, and Borneo as its location.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Panjang Gulamah mencapai 13 cm SL.",
+          "label": "supported",
+          "reason": "The evidence states it reaches 13 cm SL.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah hidup di perairan pantai dangkal, estuari, dan sungai.",
+          "label": "supported",
+          "reason": "The evidence states it inhabits shallow coastal waters, estuaries, and rivers.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah merupakan ikan konsumsi.",
+          "label": "supported",
+          "reason": "The evidence states it is a food fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Johnius trachycephalus memiliki 9-10 duri sirip punggung.",
+          "label": "supported",
+          "reason": "The evidence states it has 9-10 dorsal spines.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Johnius trachycephalus memiliki 24-27 jari-jari lunak sirip punggung.",
+          "label": "supported",
+          "reason": "The evidence states it has 24-27 dorsal soft rays.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Johnius trachycephalus memiliki dua duri sirip anal.",
+          "label": "supported",
+          "reason": "The evidence states it has two anal spines.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Johnius trachycephalus memiliki 6-7 jari-jari lunak sirip anal.",
+          "label": "supported",
+          "reason": "The evidence states it has 6-7 anal soft rays.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Gulamah (Johnius trachycephalus) diolah menjadi ikan asin.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah (Johnius trachycephalus) is processed into salted fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Analisis meneliti kelayakan pengolahan ikan asin Gulamah di Desa Perlis, Kabupaten Langkat, untuk usaha skala menengah dan mikro.",
+          "label": "supported",
+          "reason": "The evidence states the feasibility of salted gulamah fish processing in Perlis Village, Langkat Regency (medium- and micro-scale businesses) was analysed.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Johnius trachycephalus telah diteliti sebagai bahan baku potensial untuk surimi dan produk olahan daging ikan; ini baru potensi yang diteliti, bukan adopsi industri.",
+          "label": "supported",
+          "reason": "The evidence states Johnius trachycephalus has been studied as potential raw material for surimi and processed fish-meat products, establishing investigated potential, not industrial adoption.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Gelatin yang diisolasi dari tulang Johnius trachycephalus telah diteliti untuk aplikasi permen jelly; ini penggunaan eksperimental.",
+          "label": "supported",
+          "reason": "The evidence states gelatin isolated from its bones has been studied for jelly-candy application, establishing an experimental use.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 13,
+      "covered": [
+        "gulamah_c1_1",
+        "gulamah_c2_1",
+        "gulamah_i1_1",
+        "gulamah_i1_2",
+        "gulamah_i1_3",
+        "gulamah_i1_4",
+        "gulamah_i1_5",
+        "gulamah_p1_1",
+        "gulamah_p1_2",
+        "gulamah_p1_3",
+        "gulamah_p1_4",
+        "gulamah_pr1_1",
+        "gulamah_pr1_2"
+      ],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kembung",
+      "status": "completed",
+      "wall_s": 18.01,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 814,
+      "output_tokens": 4096,
+      "reasoning_tokens": 3143,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kembung",
+        "scientific_name": "Rastrelliger faughni",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia.",
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 22,
+      "covered": [],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kuniran",
+      "status": "completed",
+      "wall_s": 43.75,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1725,
+      "output_tokens": 5734,
+      "reasoning_tokens": 4800,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kuniran",
+        "scientific_name": "Upeneus moluccensis",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Kuniran termasuk famili Mullidae. Nama ilmiah kuniran adalah Upeneus moluccensis (Bleeker, 1855). Ciri khas kuniran adalah garis kuning atau emas di tengah sisi, dari mata sampai pangkal sirip ekor atas. Kuniran punya barbel putih. Kuniran punya garis merah di sirip ekor. Panjang umum kuniran 18 cm TL. Kuniran membentuk kawanan besar di perairan pesisir dengan dasar berlumpur. Kuniran biasanya berenang cepat dengan berhenti sebentar untuk makan.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Batas penerimaan sensorik kuniran yang disimpan dalam es adalah 8 hari.",
+          "Batas penerimaan sensorik 8 hari untuk kuniran ditentukan melalui penilaian kesegaran sensorik, mikrobiologis, dan kimia."
+        ],
+        "commercial_uses": [
+          "Kuniran adalah ikan konsumsi komersial.",
+          "Kuniran dijual segar di pasar."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_upeneus_moluccensis",
+            "title": "Upeneus moluccensis, Goldband goatfish: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Upeneus-moluccensis.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "foodchem_2008",
+            "title": "Sensory, microbiological and chemical assessment of the freshness of red mullet (Mullus barbatus) and goldband goatfish (Upeneus moluccensis) during storage in ice",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.1016/j.foodchem.2008.09.078",
+            "publisher": "Food Chemistry (Elsevier)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran termasuk famili Mullidae.",
+          "label": "supported",
+          "reason": "The evidence explicitly states that kuniran (Upeneus moluccensis) belongs to the family Mullidae.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Nama ilmiah kuniran adalah Upeneus moluccensis (Bleeker, 1855).",
+          "label": "supported",
+          "reason": "The evidence states that kuniran is Upeneus moluccensis (Bleeker, 1855).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ciri khas kuniran adalah garis kuning atau emas di tengah sisi, dari mata sampai pangkal sirip ekor atas.",
+          "label": "supported",
+          "reason": "The evidence states it is distinguished by a mid-lateral yellow or gold stripe from the eye to the upper caudal-fin base.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya barbel putih.",
+          "label": "supported",
+          "reason": "The evidence states it has white barbels.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya garis merah di sirip ekor.",
+          "label": "supported",
+          "reason": "The evidence states it has red caudal-fin bars.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Panjang umum kuniran 18 cm TL.",
+          "label": "supported",
+          "reason": "The evidence states the common length is 18 cm TL.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran membentuk kawanan besar di perairan pesisir dengan dasar berlumpur.",
+          "label": "supported",
+          "reason": "The evidence states they form large schools in coastal waters with a muddy substrate.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran biasanya berenang cepat dengan berhenti sebentar untuk makan.",
+          "label": "supported",
+          "reason": "The evidence states they usually swim fast with short stops to feed.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas penerimaan sensorik kuniran yang disimpan dalam es adalah 8 hari.",
+          "label": "supported",
+          "reason": "The evidence states the sensory acceptability limit of goldband goatfish stored in ice is 8 days.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas penerimaan sensorik 8 hari untuk kuniran ditentukan melalui penilaian kesegaran sensorik, mikrobiologis, dan kimia.",
+          "label": "supported",
+          "reason": "The evidence states this limit is determined through sensory, microbiological and chemical freshness assessment.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kuniran adalah ikan konsumsi komersial.",
+          "label": "supported",
+          "reason": "The evidence states it is a commercial food fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kuniran dijual segar di pasar.",
+          "label": "supported",
+          "reason": "The evidence states it is sold fresh in markets.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 12,
+      "covered": [
+        "kuniran_c1_1",
+        "kuniran_i1_1",
+        "kuniran_i1_2",
+        "kuniran_i1_3",
+        "kuniran_i1_4",
+        "kuniran_p1_2",
+        "kuniran_p1_3",
+        "kuniran_p1_4",
+        "kuniran_pr1_1"
+      ],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "mujair",
+      "status": "failed",
+      "wall_s": 33.12,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 782,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 18,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "nila",
+      "status": "completed",
+      "wall_s": 19.06,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 963,
+      "output_tokens": 4096,
+      "reasoning_tokens": 3592,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Nila",
+        "scientific_name": "Oreochromis niloticus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 32,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "senangin",
+      "status": "completed",
+      "wall_s": 22.51,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2010,
+      "output_tokens": 4178,
+      "reasoning_tokens": 3056,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Senangin",
+        "scientific_name": "Eleutheronema tetradactylum",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Senangin adalah ikan Eleutheronema tetradactylum (Shaw, 1804) dari famili Polynemidae. Senangin punya empat filamen pektoral yang bebas. Senangin adalah spesies pelagis-neritik Indo-Pasifik yang bisa hidup di laut, air tawar, dan air payau. Selaput sirip pektoral Senangin berwarna kuning terang saat hidup. Filamen pektoral Senangin berwarna putih.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Senangin dipasarkan dalam bentuk segar, beku, dikeringkan, atau diasinkan."
+        ],
+        "commercial_uses": [
+          "Senangin termasuk salah satu spesies perikanan terpenting untuk Kuwait, India, Thailand, Vietnam, Malaysia, Singapura, dan Indonesia.",
+          "Senangin terutama ditangkap dengan jaring insang, kadang dengan trawl.",
+          "Senangin juga merupakan ikan olahraga penting di perairan Australia."
+        ],
+        "similar_or_substitute_species": [
+          "Senangin (Eleutheronema tetradactylum) tidak diketahui ada di Asia Timur.",
+          "Di Asia Timur, Senangin digantikan oleh Eleutheronema rhadinum, spesies kerabat yang mirip."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_eleutheronema_tetradactylum",
+            "title": "Eleutheronema tetradactylum, Fourfinger threadfin: fisheries, aquaculture",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Eleutheronema-tetradactylum.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_threadfins_2004",
+            "title": "Threadfins of the World (Family Polynemidae), FAO Species Catalogue for Fishery Purposes No. 3 (Motomura, 2004), Eleutheronema accounts",
+            "source_type": "species_catalogue",
+            "url": "https://www.fao.org/4/y5398e/y5398e03.pdf",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Senangin adalah ikan Eleutheronema tetradactylum (Shaw, 1804) dari famili Polynemidae.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Senangin punya empat filamen pektoral yang bebas.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Senangin adalah spesies pelagis-neritik Indo-Pasifik yang bisa hidup di laut, air tawar, dan air payau.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Selaput sirip pektoral Senangin berwarna kuning terang saat hidup.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Filamen pektoral Senangin berwarna putih.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Senangin dipasarkan dalam bentuk segar, beku, dikeringkan, atau diasinkan.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Senangin termasuk salah satu spesies perikanan terpenting untuk Kuwait, India, Thailand, Vietnam, Malaysia, Singapura, dan Indonesia.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Senangin terutama ditangkap dengan jaring insang, kadang dengan trawl.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Senangin juga merupakan ikan olahraga penting di perairan Australia.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Senangin (Eleutheronema tetradactylum) tidak diketahui ada di Asia Timur.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_substitutes_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Di Asia Timur, Senangin digantikan oleh Eleutheronema rhadinum, spesies kerabat yang mirip.",
+          "label": "supported",
+          "reason": "Claim is fully supported by chunk_senangin_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 27,
+      "covered": [
+        "senangin_c1_4",
+        "senangin_c1_5",
+        "senangin_c1_6",
+        "senangin_c2_1",
+        "senangin_c2_2",
+        "senangin_c2_3",
+        "senangin_c2_4",
+        "senangin_i1_1",
+        "senangin_i1_2",
+        "senangin_i1_3",
+        "senangin_i1_4",
+        "senangin_i1_5",
+        "senangin_p1_4",
+        "senangin_p1_5",
+        "senangin_pr1_1",
+        "senangin_pr1_2",
+        "senangin_pr1_3",
+        "senangin_pr1_4",
+        "senangin_s1_1",
+        "senangin_s1_2"
+      ],
+      "facts_total_v1": 21
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tenggiri",
+      "status": "completed",
+      "wall_s": 18.57,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1098,
+      "output_tokens": 4096,
+      "reasoning_tokens": 3286,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Tenggiri",
+        "scientific_name": "Scomberomorus commerson",
+        "taxonomy_status": "MEDIUM_CONFIDENCE_LABEL_AMBIGUITY",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia.",
+          "Nama pasar 'tenggiri' juga dipakai untuk Scomberomorus guttatus. Kartu ini mengikuti spesies yang paling umum disebut tenggiri, Scomberomorus commerson."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 31,
+      "covered": [],
+      "facts_total_v1": 19
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tuna",
+      "status": "completed",
+      "wall_s": 20.16,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1112,
+      "output_tokens": 4096,
+      "reasoning_tokens": 3417,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Tuna",
+        "scientific_name": "Thunnus spp.",
+        "taxonomy_status": "MIXED_TAXONOMY",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia.",
+          "Nama 'tuna' dipakai untuk beberapa spesies, mungkin juga cakalang dan tongkol (Katsuwonus/Euthynnus). Kartu ini hanya menyebut genus Thunnus spp. sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 29,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "bandeng",
+      "status": "failed",
+      "wall_s": 21.86,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 959,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 47,
+      "covered": [],
+      "facts_total_v1": 25
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gelama_bunga",
+      "status": "completed",
+      "wall_s": 0.0,
+      "llm_calls": 0,
+      "llm_rounds": 0,
+      "llm_errors": 0,
+      "stages": {},
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "card": {
+        "common_name": "Gelama Bunga",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada informasi",
+          "Spesies ilmiah belum dipastikan. Keterangan tentang ikan ini dikosongkan sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gembolo",
+      "status": "completed",
+      "wall_s": 15.37,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 903,
+      "output_tokens": 1635,
+      "reasoning_tokens": 1360,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gembolo",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": "Label 'gembolo' belum terselesaikan. Pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok. Identitas ilmiah gembolo belum bisa ditetapkan. Klaim soal identitas gembolo perlu konfirmasi ahli.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan, kegunaan untuk usaha, ikan pengganti, calon pembeli.",
+          "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah (Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum bisa dipastikan tanpa pemeriksaan ahli."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_gembolo_search",
+            "title": "FishBase Common Names search: 'Gembolo' (no results)",
+            "source_type": "common_name_search",
+            "url": "https://www.fishbase.se/ComNames/CommonNameSearchList.cfm?CommonName=gembolo",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 1,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Label 'gembolo' belum terselesaikan.",
+          "label": "supported",
+          "reason": "The claim accurately states that the label 'gembolo' is unresolved, matching the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Pencarian nama umum 'Gembolo' di FishBase tidak menemukan entri yang cocok.",
+          "label": "supported",
+          "reason": "The claim accurately translates the evidence regarding the FishBase common-name search returning no matching entry.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Identitas ilmiah gembolo belum bisa ditetapkan.",
+          "label": "supported",
+          "reason": "The claim correctly reflects that no scientific identity can be assigned.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Klaim soal identitas gembolo perlu konfirmasi ahli.",
+          "label": "supported",
+          "reason": "The claim accurately states that identity claims require expert confirmation.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 0,
+      "covered": [],
+      "facts_total_v1": 0
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gulamah",
+      "status": "completed",
+      "wall_s": 21.34,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2141,
+      "output_tokens": 4485,
+      "reasoning_tokens": 3300,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gulamah",
+        "scientific_name": "Johnius trachycephalus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Gulamah adalah Johnius trachycephalus (Bleeker, 1851). Gulamah termasuk ikan sciaenid kecil. Gulamah ditemukan di Indo-Pasifik, termasuk Thailand, Sumatra, dan Borneo. Panjang Gulamah mencapai 13 cm SL. Gulamah hidup di perairan pesisir dangkal, estuari, dan sungai. Gulamah adalah ikan konsumsi. Gulamah memiliki 9-10 duri dorsal. Gulamah memiliki 24-27 jari lunak dorsal. Gulamah memiliki dua duri anal. Gulamah memiliki 6-7 jari lunak anal.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Gulamah (Johnius trachycephalus) diolah menjadi ikan asin.",
+          "Kelayakan pengolahan ikan asin Gulamah di Desa Perlis, Kabupaten Langkat, untuk usaha skala menengah dan mikro telah dianalisis."
+        ],
+        "commercial_uses": [
+          "Gulamah (Johnius trachycephalus) telah diteliti sebagai bahan baku potensial untuk surimi.",
+          "Gulamah (Johnius trachycephalus) telah diteliti sebagai bahan baku potensial untuk produk olahan daging ikan.",
+          "Status penggunaan Gulamah untuk surimi dan produk olahan daging ikan baru sebatas potensi yang diteliti, belum adopsi industri.",
+          "Gelatin dari tulang Gulamah (Johnius trachycephalus) telah diteliti untuk aplikasi permen jeli.",
+          "Penggunaan gelatin tulang Gulamah untuk permen jeli masih eksperimental."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_johnius_trachycephalus",
+            "title": "Johnius trachycephalus, Leaftail croaker: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Johnius-trachycephalus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "coj_5_1_1",
+            "title": "Business Analysis of Gulamah (Johnius trachycephalus) Salted Fish Small and Medium Enterprises (SMEs) in Perlis, Berandan Barat, Langkat, North Sumatera",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.29244/coj.5.1.1-8",
+            "publisher": "Coastal and Ocean Journal (COJ)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "manfish_2_3_489",
+            "title": "Studi Potensi Ikan Gulamah (Johnius trachycephalus) Sebagai Bahan Baku Surimi dan Produk Olahan Berbasis Daging Ikan",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31573/manfish.v2i3.489",
+            "publisher": "Manfish Journal, Politeknik Negeri Pontianak",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "jps_8_2_936",
+            "title": "Isolasi Gelatin dari Tulang Ikan Gulamah (Johnius trachycephalus) dan Aplikasinya Pada Permen Jelly",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.36490/journal-jps.com.v8i2.936",
+            "publisher": "Journal of Pharmaceutical and Sciences",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah adalah Johnius trachycephalus (Bleeker, 1851).",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is Johnius trachycephalus (Bleeker, 1851).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah termasuk ikan sciaenid kecil.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is a small sciaenid.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah ditemukan di Indo-Pasifik, termasuk Thailand, Sumatra, dan Borneo.",
+          "label": "supported",
+          "reason": "The evidence states it is of the Indo-Pacific (Thailand, Sumatra, Borneo).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Panjang Gulamah mencapai 13 cm SL.",
+          "label": "supported",
+          "reason": "The evidence states it reaches 13 cm SL.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah hidup di perairan pesisir dangkal, estuari, dan sungai.",
+          "label": "supported",
+          "reason": "The evidence states it inhabits shallow coastal waters, estuaries and rivers.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah adalah ikan konsumsi.",
+          "label": "supported",
+          "reason": "The evidence states it is a food fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah memiliki 9-10 duri dorsal.",
+          "label": "supported",
+          "reason": "The evidence states Johnius trachycephalus has 9-10 dorsal spines.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah memiliki 24-27 jari lunak dorsal.",
+          "label": "supported",
+          "reason": "The evidence states it has 24-27 dorsal soft rays.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah memiliki dua duri anal.",
+          "label": "supported",
+          "reason": "The evidence states it has two anal spines.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah memiliki 6-7 jari lunak anal.",
+          "label": "supported",
+          "reason": "The evidence states it has 6-7 anal soft rays.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Gulamah (Johnius trachycephalus) diolah menjadi ikan asin.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is processed into salted fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Kelayakan pengolahan ikan asin Gulamah di Desa Perlis, Kabupaten Langkat, untuk usaha skala menengah dan mikro telah dianalisis.",
+          "label": "supported",
+          "reason": "The evidence states the feasibility of salted gulamah fish processing in Perlis Village, Langkat Regency (medium- and micro-scale businesses) was analysed.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Gulamah (Johnius trachycephalus) telah diteliti sebagai bahan baku potensial untuk surimi.",
+          "label": "supported",
+          "reason": "The evidence states it has been studied as potential raw material for surimi.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Gulamah (Johnius trachycephalus) telah diteliti sebagai bahan baku potensial untuk produk olahan daging ikan.",
+          "label": "supported",
+          "reason": "The evidence states it has been studied as potential raw material for processed fish-meat products.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Status penggunaan Gulamah untuk surimi dan produk olahan daging ikan baru sebatas potensi yang diteliti, belum adopsi industri.",
+          "label": "supported",
+          "reason": "The evidence states this establishes investigated potential, not industrial adoption.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Gelatin dari tulang Gulamah (Johnius trachycephalus) telah diteliti untuk aplikasi permen jeli.",
+          "label": "supported",
+          "reason": "The evidence states gelatin isolated from its bones has been studied for jelly-candy application.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Penggunaan gelatin tulang Gulamah untuk permen jeli masih eksperimental.",
+          "label": "supported",
+          "reason": "The evidence establishes this as an experimental use.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 13,
+      "covered": [
+        "gulamah_c1_1",
+        "gulamah_c2_1",
+        "gulamah_i1_1",
+        "gulamah_i1_2",
+        "gulamah_i1_3",
+        "gulamah_i1_4",
+        "gulamah_i1_5",
+        "gulamah_p1_1",
+        "gulamah_p1_2",
+        "gulamah_p1_3",
+        "gulamah_p1_4",
+        "gulamah_pr1_1",
+        "gulamah_pr1_2"
+      ],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "kembung",
+      "status": "failed",
+      "wall_s": 58.81,
+      "llm_calls": 3,
+      "llm_rounds": 3,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 2,
+        "writer": 1
+      },
+      "input_tokens": 3720,
+      "output_tokens": 12061,
+      "reasoning_tokens": 10804,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 22,
+      "covered": [],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "kuniran",
+      "status": "completed",
+      "wall_s": 60.65,
+      "llm_calls": 3,
+      "llm_rounds": 3,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 2
+      },
+      "input_tokens": 2799,
+      "output_tokens": 10505,
+      "reasoning_tokens": 9132,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kuniran",
+        "scientific_name": "Upeneus moluccensis",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada keterangan yang bisa dipastikan dari sumber yang tersedia.",
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "mujair",
+      "status": "failed",
+      "wall_s": 19.08,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 782,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 18,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "nila",
+      "status": "failed",
+      "wall_s": 21.4,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 963,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4092,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 32,
+      "covered": [],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "senangin",
+      "status": "completed",
+      "wall_s": 21.56,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2124,
+      "output_tokens": 5162,
+      "reasoning_tokens": 3865,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Senangin",
+        "scientific_name": "Eleutheronema tetradactylum",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Senangin adalah ikan Eleutheronema tetradactylum (Shaw, 1804) dari famili Polynemidae (threadfin). Ciri pembeda Senangin adalah empat filamen pektoral yang bebas. Senangin termasuk ikan pelagis-neritik. Panjang umum Senangin sekitar 50 cm TL. Saat hidup, membran sirip pektoral Senangin berwarna kuning cerah. Pada spesimen Senangin yang besar, membran sirip pektoralnya berwarna kuning kusam. Filamen pektoral Senangin berwarna putih.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Senangin dipasarkan dalam bentuk segar, beku, dikeringkan, atau diasinkan."
+        ],
+        "commercial_uses": [
+          "Senangin (Eleutheronema tetradactylum) adalah salah satu spesies perikanan terpenting bagi Kuwait, India, Thailand, Vietnam, Malaysia, Singapura, dan Indonesia.",
+          "Senangin terutama ditangkap dengan jaring insang dan kadang-kadang dengan trawl.",
+          "Senangin juga merupakan ikan olahraga yang penting di perairan Australia."
+        ],
+        "similar_or_substitute_species": [
+          "Senangin (Eleutheronema tetradactylum) tidak diketahui ada di Asia Timur.",
+          "Di Asia Timur, Senangin digantikan oleh Eleutheronema rhadinum, spesies threadfin endemik yang mirip."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_eleutheronema_tetradactylum",
+            "title": "Eleutheronema tetradactylum, Fourfinger threadfin: fisheries, aquaculture",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Eleutheronema-tetradactylum.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_threadfins_2004",
+            "title": "Threadfins of the World (Family Polynemidae), FAO Species Catalogue for Fishery Purposes No. 3 (Motomura, 2004), Eleutheronema accounts",
+            "source_type": "species_catalogue",
+            "url": "https://www.fao.org/4/y5398e/y5398e03.pdf",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Senangin adalah ikan Eleutheronema tetradactylum (Shaw, 1804) dari famili Polynemidae (threadfin).",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ciri pembeda Senangin adalah empat filamen pektoral yang bebas.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Senangin termasuk ikan pelagis-neritik.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Panjang umum Senangin sekitar 50 cm TL.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Saat hidup, membran sirip pektoral Senangin berwarna kuning cerah.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Pada spesimen Senangin yang besar, membran sirip pektoralnya berwarna kuning kusam.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Filamen pektoral Senangin berwarna putih.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Senangin dipasarkan dalam bentuk segar, beku, dikeringkan, atau diasinkan.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Senangin (Eleutheronema tetradactylum) adalah salah satu spesies perikanan terpenting bagi Kuwait, India, Thailand, Vietnam, Malaysia, Singapura, dan Indonesia.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_commercial_002 (with identity linked via chunk_senangin_identity_001).",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Senangin terutama ditangkap dengan jaring insang dan kadang-kadang dengan trawl.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Senangin juga merupakan ikan olahraga yang penting di perairan Australia.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Senangin (Eleutheronema tetradactylum) tidak diketahui ada di Asia Timur.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_substitutes_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Di Asia Timur, Senangin digantikan oleh Eleutheronema rhadinum, spesies threadfin endemik yang mirip.",
+          "label": "supported",
+          "reason": "Stated directly in chunk_senangin_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 27,
+      "covered": [
+        "senangin_c1_4",
+        "senangin_c1_5",
+        "senangin_c1_6",
+        "senangin_c2_1",
+        "senangin_c2_2",
+        "senangin_c2_3",
+        "senangin_c2_4",
+        "senangin_i1_1",
+        "senangin_i1_2",
+        "senangin_i1_5",
+        "senangin_p1_3",
+        "senangin_p1_4",
+        "senangin_p1_5",
+        "senangin_pr1_1",
+        "senangin_pr1_2",
+        "senangin_pr1_3",
+        "senangin_pr1_4",
+        "senangin_s1_1",
+        "senangin_s1_2"
+      ],
+      "facts_total_v1": 21
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "tenggiri",
+      "status": "failed",
+      "wall_s": 16.95,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1098,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 31,
+      "covered": [],
+      "facts_total_v1": 19
+    },
+    {
+      "arch": "writer_critic",
+      "model": "deepseek-v4.1-flash-1214",
+      "effort": "default",
+      "repeat": 1,
+      "species": "tuna",
+      "status": "failed",
+      "wall_s": 18.93,
+      "llm_calls": 1,
+      "llm_rounds": 1,
+      "llm_errors": 0,
+      "stages": {
+        "writer": 1
+      },
+      "input_tokens": 1112,
+      "output_tokens": 4096,
+      "reasoning_tokens": 4096,
+      "cost_usd": 0.0,
+      "card": null,
+      "error": "knowledge generation failed",
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:deepseek-v4.1-flash-1214+corpus_v2",
+      "judged": [],
+      "facts_total": 29,
+      "covered": [],
+      "facts_total_v1": 16
+    }
+  ]
+}

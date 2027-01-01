@@ -24,7 +24,7 @@ MUARA_ANGKE = LandingPointRecord(id="lp_muara_angke", name="PPI Muara Angke", la
 CILACAP = LandingPointRecord(id="lp_cilacap", name="TPI Cilacap", latitude=-7.732, longitude=109.015)
 POINTS = {point.id: point for point in (MUARA_ANGKE, CILACAP)}
 
-# Shaped like the English cards the generator now writes.
+# Shaped like the English cards published before the switch to Indonesian.
 TENGGIRI_CARD = {
     "taste": "Savory and not too oily.",
     "texture": "Firm with fine fibers and white flesh.",
@@ -104,6 +104,20 @@ def test_a_multi_word_choice_needs_every_word():
 def test_negated_characteristic_does_not_match_the_lot():
     result = match_lot(_lot(TENGGIRI_CARD), _prefs(chars=["oily"]), MUARA_ANGKE)
     assert not _reason(result, "characteristics").met
+
+
+def test_indonesian_card_matches_the_saved_chips():
+    card = {
+        "taste": "Gurih dan tidak terlalu berminyak.",
+        "texture": "Padat, berserat halus, dagingnya putih.",
+        "processing_methods": ["Ikan asap", "Bakso ikan"],
+    }
+    result = match_lot(
+        _lot(card), _prefs(uses=["smoked", "fish balls", "fried"], chars=["savory", "white flesh", "oily"]), MUARA_ANGKE
+    )
+    assert matching_choices(["smoked", "fish balls", "fried"], match_terms(_uses(_lot(card)))) == ["smoked", "fish balls"]
+    assert matching_choices(["savory", "white flesh", "oily"], match_terms(_chars(_lot(card)))) == ["savory", "white flesh"]
+    assert _reason(result, "intended_use").met and _reason(result, "characteristics").met
 
 
 def test_card_wording_matches_english_chips():

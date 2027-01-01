@@ -4,10 +4,10 @@
 #   cv        CUDA torch plus the cv extra, no E5
 FROM python:3.12-slim
 
+# Which requirements/*.txt to install, and the index its torch build comes from:
+#   api (with the gemini extra) and cv use CPU torch, cv-gpu uses cu126.
+ARG REQUIREMENTS=api
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
-ARG TORCH_PACKAGES=torch
-# gemini: the agent's fallback provider (langchain-google-genai). The CV image overrides this with cv.
-ARG EXTRAS=gemini
 ARG BAKE_E5=1
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -18,16 +18,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# torch first, from its own index: the default PyPI wheel is the multi-GB CUDA build.
-RUN pip install --index-url "$TORCH_INDEX" $TORCH_PACKAGES
-
-# Dependencies from pyproject.toml alone, so a source change does not reinstall them.
+# Exact versions with hashes, written by scripts/lock_requirements.sh. Copied before
+# the source, so a source change does not reinstall them. The pin names the torch build
+# (2.16.0+cpu), so pip cannot pick the multi-GB CUDA wheel from PyPI instead.
 COPY pyproject.toml .
-RUN python -c "import tomllib; p = tomllib.load(open('pyproject.toml', 'rb'))['project']; \
-extras = [e for e in '$EXTRAS'.split(',') if e]; \
-deps = p['dependencies'] + [d for e in extras for d in p['optional-dependencies'][e]]; \
-open('/tmp/requirements.txt', 'w').write('\n'.join(deps))" \
- && pip install -r /tmp/requirements.txt
+COPY requirements ./requirements
+RUN pip install --require-hashes --extra-index-url "$TORCH_INDEX" -r "requirements/$REQUIREMENTS.txt"
 
 # LocalE5Embedder loads with local_files_only=True, so the weights must be in the cache.
 RUN if [ "$BAKE_E5" = "1" ]; then \

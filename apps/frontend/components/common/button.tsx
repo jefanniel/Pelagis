@@ -1,16 +1,17 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { CircleNotch } from '@phosphor-icons/react/dist/ssr'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'outline' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-ink hover:brightness-105',
+  primary: 'primary-fill hover:brightness-110',
   secondary:
     'border border-line-strong text-ink hover:bg-bg-sunken hover:border-ink-faint',
+  outline: 'border border-accent-bright text-accent-bright hover:bg-accent/10',
   ghost: 'text-ink hover:bg-bg-sunken',
   danger:
-    'border border-state-error text-state-error hover:bg-state-error hover:text-white',
+    'border border-state-error text-state-error hover:border-danger hover:bg-danger hover:text-white',
 }
 
 const SIZE: Record<Size, string> = {
@@ -23,6 +24,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
   size?: Size
   loading?: boolean
+  /** Read out while loading; pass it on pages that are not in English. */
+  loadingLabel?: string
   /** Stretches to the container. Default for primary actions on phones. */
   block?: boolean
   icon?: ReactNode
@@ -32,6 +35,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   loading = false,
+  loadingLabel = 'Loading',
   block = false,
   icon,
   className = '',
@@ -73,7 +77,7 @@ export function Button({
       {loading && (
         <span className="absolute inset-0 grid place-items-center">
           <CircleNotch className="size-4 animate-spin" aria-hidden />
-          <span className="sr-only">Loading</span>
+          <span className="sr-only">{loadingLabel}</span>
         </span>
       )}
     </button>

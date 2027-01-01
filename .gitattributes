@@ -1,0 +1,57 @@
+* text=auto eol=lf
+
+# Windows scripts need CRLF.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.bmp binary
+*.tif binary
+*.tiff binary
+
+# Fonts
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+
+# Archives and documents
+*.zip binary
+*.gz binary
+*.tar binary
+*.7z binary
+*.pdf binary
+*.xlsx binary
+*.docx binary
+*.pptx binary
+
+# Model files and arrays
+*.pt binary
+*.pth binary
+*.ckpt binary
+*.onnx binary
+*.safetensors binary
+*.bin binary
+*.h5 binary
+*.tflite binary
+*.pkl binary
+*.joblib binary
+*.npy binary
+*.npz binary
+
+# Locked by a SHA-256 of their exact bytes (the .lock files next to them and
+# evaluation/cv/results/*/run.json). Never convert their line endings.
+evals/protocol/claims_gold.csv -text
+evals/protocol/facts_gold.csv -text
+evaluation/cv/protocol/field_folds.csv -text
+evaluation/cv/protocol/fish_gate_exclusions.csv -text
+evaluation/cv/protocol/screening.csv -text

@@ -22,6 +22,7 @@ export interface SheetProps {
    * for something with a fixed shape of its own such as a printable card.
    */
   variant?: 'sheet' | 'modal'
+  closeLabel?: string
 }
 
 export function Sheet({
@@ -32,6 +33,7 @@ export function Sheet({
   children,
   actions,
   variant = 'sheet',
+  closeLabel = 'Close',
 }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -87,7 +89,7 @@ export function Sheet({
         // transition, since the attribute outlives the open prop.
         'hidden justify-center open:flex md:items-center',
         variant === 'modal' ? 'items-center' : 'items-end',
-        'backdrop:bg-abyss-950/55',
+        'backdrop:bg-black/70',
       ].join(' ')}
     >
       <div
@@ -101,7 +103,7 @@ export function Sheet({
           if (!open) ref.current?.close()
         }}
         className={[
-          'flex flex-col bg-surface shadow-[var(--shadow-e3)]',
+          'flex flex-col border border-line bg-surface shadow-[var(--shadow-e3)]',
           'transition-transform duration-300 ease-[var(--ease-out-quint)]',
           variant === 'modal'
             ? 'w-auto max-w-[96vw] rounded-[var(--radius-card)]'
@@ -118,7 +120,7 @@ export function Sheet({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={closeLabel}
               className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-bg-sunken hover:text-ink active:scale-[0.98]"
             >
               <X className="size-5" aria-hidden />

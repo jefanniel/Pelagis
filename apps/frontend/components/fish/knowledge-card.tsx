@@ -10,27 +10,31 @@ import {
   Waves,
 } from '@phosphor-icons/react/dist/ssr'
 import type { IconProps } from '@phosphor-icons/react'
+import { isUnresolved } from '@/lib/species'
 import { TaxonomyQualifier } from '@/components/fish/taxonomy-qualifier'
 import { SourceList } from '@/components/fish/source-list'
 import type { KnowledgeCard } from '@/lib/api/fish'
 import { normaliseDashes } from '@/lib/format'
 import { formatProtein, proteinFor } from '@/lib/nutrition'
+import { SHARED, type Lang } from '@/lib/strings/shared'
 
 // The verified surface. ReviewsRatings stays a sibling, never a child.
 export interface KnowledgeCardViewProps {
   card: KnowledgeCard
   /** Normalized CV label, so MIXED_TAXONOMY on tuna can name the genus. */
   label: string
+  /** Headings and labels. The card itself is generated in Indonesian either way. */
+  lang?: Lang
 }
 
-// Cards built wholly from the reference notes carry this limitation (in English,
-// or in the Indonesian it was first written in): the demo seed's, and a lot
+// Cards built wholly from the reference notes carry this limitation (in
+// Indonesian, or in English on older snapshots): the demo seed's, and a lot
 // published while card generation was unavailable. SAMPLE_CARD_LIMITATION in
 // apps/main_api/services/reference_cards.py.
 const SAMPLE_CARD = /sample data|data contoh|fixture/i
 // A published card whose empty fields were filled from Pelagis's reference
 // notes says so; apps/main_api/services/reference_cards.py.
-const REFERENCE_NOTES = /reference notes/i
+const REFERENCE_NOTES = /catatan rujukan|reference notes/i
 
 type Provenance = 'verified' | 'sample' | 'reference' | 'unavailable'
 
@@ -46,26 +50,23 @@ export function cardProvenance(card: KnowledgeCard): Provenance {
   return 'unavailable'
 }
 
-const HEADER: Record<Provenance, string> = {
-  verified: 'Verified knowledge',
-  sample: 'Sample card',
-  reference: 'Pelagis reference notes',
-  unavailable: 'Knowledge not yet available',
-}
-
 /**
  * The fish at a glance, one labelled row per fact, as in the Fish Knowledge
  * Card the team uses for buyers. Every row but protein comes from the
  * generated, source-cited card; protein comes from a food-composition table and
  * names that table under its value.
  */
-export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
+export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardViewProps) {
+  const T = SHARED[lang].card
+  // Card text is Indonesian, so only an English page has to mark it.
+  const textLang = lang === 'en' ? 'id' : undefined
   const protein = proteinFor(label)
+  const unresolved = isUnresolved(label)
   const provenance = cardProvenance(card)
   const HeaderIcon = provenance === 'verified' ? ShieldCheck : Info
 
   return (
-    <article className="rounded-2xl bg-surface px-5 py-5">
+    <article className="rounded-[var(--radius-card)] bg-surface px-5 py-5">
       <header
         className={[
           'text-body-sm mb-4 inline-flex items-center gap-1.5',
@@ -73,29 +74,33 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
         ].join(' ')}
       >
         <HeaderIcon className="size-4" weight={provenance === 'verified' ? 'fill' : 'regular'} aria-hidden />
-        {HEADER[provenance]}
+        {T[provenance]}
       </header>
 
       <div className="flex flex-col gap-5">
-        {card.scientific_name && (
-          <p className="text-body max-w-[65ch] text-ink-muted italic">
-            {display(card.scientific_name)}
-          </p>
+        {unresolved ? (
+          <p className="text-body text-ink-muted">{SHARED[lang].species.unresolved}</p>
+        ) : (
+          card.scientific_name && (
+            <p className="text-body max-w-[65ch] text-ink-muted italic">
+              {display(card.scientific_name)}
+            </p>
+          )
         )}
 
-        <TaxonomyQualifier status={card.taxonomy_status} label={label} />
+        <TaxonomyQualifier status={card.taxonomy_status} label={label} lang={lang} />
 
         <dl className="flex flex-col gap-2">
-          <FactRow icon={ForkKnife} label="Taste" value={card.taste} />
-          <FactRow icon={Waves} label="Texture" value={card.texture} />
-          <FactRow icon={CookingPot} label="Suitable for" value={joined(card.processing_methods)} />
-          <FactRow icon={ArrowsClockwise} label="Substitutes" value={joined(card.similar_or_substitute_species)} />
-          <FactRow icon={ShoppingCart} label="Potential buyers" value={joined(card.potential_buyer_segments)} />
+          <FactRow icon={ForkKnife} label={T.taste} value={card.taste} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={Waves} label={T.texture} value={card.texture} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={CookingPot} label={T.suitableFor} value={joined(card.processing_methods)} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={ArrowsClockwise} label={T.substitutes} value={joined(card.similar_or_substitute_species)} empty={T.noEvidence} lang={textLang} />
+          <FactRow icon={ShoppingCart} label={T.buyers} value={joined(card.potential_buyer_segments)} empty={T.noEvidence} lang={textLang} />
           <FactRow
             icon={Barbell}
-            label="Protein per 100 g"
-            value={protein ? formatProtein(protein) : null}
-            empty="No sourced data yet"
+            label={T.protein}
+            value={protein ? formatProtein(protein, lang) : null}
+            empty={T.noProtein}
             note={
               protein && (
                 <>
@@ -103,7 +108,7 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
                     {protein.source}
                   </a>
                   , {protein.item}
-                  {protein.match === 'genus' && ' (another species in the same genus)'}
+                  {protein.match === 'genus' && T.sameGenus}
                 </>
               )
             }
@@ -111,19 +116,21 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
         </dl>
 
         {card.physical_characteristics && (
-          <Field heading="Physical traits" body={card.physical_characteristics} />
+          <Field heading={T.physicalTraits} body={card.physical_characteristics} lang={textLang} />
         )}
-        <ChipList heading="Commercial uses" items={card.commercial_uses} />
+        <ChipList heading={T.commercialUses} items={card.commercial_uses} lang={textLang} />
 
         {card.limitations.length > 0 && (
           <section aria-labelledby="knowledge-limitations">
             <h3 id="knowledge-limitations" className="text-label mb-2 text-ink">
-              Limitations
+              {T.limitations}
             </h3>
-            <ul className="text-body-sm flex flex-col gap-2 text-ink-muted">
+            <ul lang={textLang} className="text-body-sm flex flex-col gap-2 text-ink-muted">
               {card.limitations.map((item) => (
                 <li key={item}>{display(item)}</li>
               ))}
+              {/* The stored card knows nothing about protein, which this page adds with its own source. */}
+              {provenance === 'sample' && protein && <li lang={lang}>{T.onlyProtein}</li>}
             </ul>
           </section>
         )}
@@ -131,9 +138,9 @@ export function KnowledgeCardView({ card, label }: KnowledgeCardViewProps) {
         {card.sources.length > 0 && (
           <section aria-labelledby="knowledge-sources">
             <h3 id="knowledge-sources" className="text-label mb-2 text-ink">
-              Sources
+              {T.sources}
             </h3>
-            <SourceList sources={card.sources} />
+            <SourceList sources={card.sources} lang={lang} />
           </section>
         )}
       </div>
@@ -145,24 +152,27 @@ function FactRow({
   icon: Icon,
   label,
   value,
-  empty = 'No verified evidence yet',
+  empty,
   note,
+  lang,
 }: {
   icon: ComponentType<IconProps>
   label: string
   value: string | null
-  empty?: string
+  empty: string
   note?: React.ReactNode
+  /** Language of the value, where it differs from the page. */
+  lang?: string
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-line px-3 py-2.5">
+    <div className="flex items-start gap-3 rounded-[var(--radius-input)] border border-line px-3 py-2.5">
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg-sunken text-ink" aria-hidden>
         <Icon size={18} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4">
         <dt className="text-label shrink-0 text-ink sm:w-36">{label}</dt>
         <dd className="min-w-0 flex-1">
-          <p className={value ? 'text-body text-ink' : 'text-body-sm text-ink-muted'}>
+          <p lang={value ? lang : undefined} className={value ? 'text-body text-ink' : 'text-body-sm text-ink-muted'}>
             {value ? display(value) : empty}
           </p>
           {note && <p className="text-body-sm mt-0.5 text-ink-muted">{note}</p>}
@@ -172,21 +182,21 @@ function FactRow({
   )
 }
 
-function Field({ heading, body }: { heading: string; body: string }) {
+function Field({ heading, body, lang }: { heading: string; body: string; lang?: string }) {
   return (
     <section>
       <h3 className="text-label mb-1 text-ink">{heading}</h3>
-      <p className="text-body max-w-[65ch] text-ink-muted">{display(body)}</p>
+      <p lang={lang} className="text-body max-w-[65ch] text-ink-muted">{display(body)}</p>
     </section>
   )
 }
 
-function ChipList({ heading, items }: { heading: string; items: string[] }) {
+function ChipList({ heading, items, lang }: { heading: string; items: string[]; lang?: string }) {
   if (items.length === 0) return null
   return (
     <section>
       <h3 className="text-label mb-2 text-ink">{heading}</h3>
-      <ul className="text-body-sm flex flex-col gap-1 text-ink-muted">
+      <ul lang={lang} className="text-body-sm flex flex-col gap-1 text-ink-muted">
         {items.map((item) => (
           <li key={item}>{display(item)}</li>
         ))}

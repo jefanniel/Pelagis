@@ -1,0 +1,2937 @@
+{
+  "label": "cards-id-gemini-writer",
+  "judge": "gemini-3.5-flash-lite",
+  "model": "gemini-3.5-flash-lite",
+  "repeat": 2,
+  "facts": {
+    "v1": 163,
+    "v2": 243
+  },
+  "wall_s": 727.0,
+  "summary": {
+    "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2": {
+      "cards": 22,
+      "completed": 22,
+      "cost_usd_per_1000_cards": 0.0,
+      "wall_s_p50": 18.68,
+      "claims_per_card": 6.09,
+      "supported_share": 1.0,
+      "supported_claims_per_card": 6.09,
+      "facts_covered_pooled": "338/486",
+      "fact_coverage": 0.695,
+      "fact_coverage_card_mean": 0.684,
+      "fact_coverage_ci": [
+        0.5648,
+        0.7922
+      ],
+      "fact_coverage_v1_facts": 0.659,
+      "fact_coverage_v1_ci": [
+        0.5338,
+        0.7773
+      ],
+      "claims_per_covered_fact": 0.4,
+      "fields_filled_mean": 2.91,
+      "coverage_scored_cards": 20
+    }
+  },
+  "cards": [
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "bandeng",
+      "status": "completed",
+      "wall_s": 11.06,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2324,
+      "output_tokens": 1544,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Bandeng",
+        "scientific_name": "Chanos chanos",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Bandeng adalah Chanos chanos (Fabricius, 1775), satu-satunya spesies dalam famili Chanidae (ordo Gonorynchiformes), dan merupakan spesies benthopelagic serta amphidromous yang hidup di air laut, tawar, dan payau di wilayah Indo-West Pacific. Bandeng memiliki bentuk tubuh yang memanjang dan agak pipih dengan mulut kecil tanpa gigi, sirip dada melengkung seperti sabit, dan sirip ekor yang besar serta bercabang dalam. Bandeng berwarna hijau zaitun di bagian punggung dengan sisi lambung berwarna perak, dan ikan dewasa bisa tumbuh hingga panjang standar (SL) 180 cm dan berat 14 kg.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Bandeng presto merupakan produk terkenal dari Kabupaten Pati yang merupakan salah satu produsen bandeng terbesar di Provinsi Jawa Tengah, dengan rantai pengolahan skala usaha kecil dan menengah.",
+          "Bandeng hasil budidaya berukuran 200-400 gram dipasarkan sebagian besar dalam keadaan segar atau didinginkan, utuh atau dibuang durinya, dibekukan, atau diolah.",
+          "Bentuk nilai tambah bandeng meliputi bandeng asap, dikeringkan, dimarinasi, difermentasi dengan nasi, serta dikalengkan atau dibotolkan."
+        ],
+        "commercial_uses": [
+          "Produsen bandeng biasanya menjual melalui koperasi, broker, dealer, pengepul, atau pedagang grosir alih-alih langsung ke konsumen, sebagian besar melalui pasar lelang.",
+          "Bandeng diekspor dalam keadaan dibekukan cepat, dikeringkan, dikalengkan, diasap, atau dimarinasi, dan pasar bandeng di Indonesia mencakup ekspor produksi benih."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_chanos_chanos",
+            "title": "Chanos chanos, Milkfish: fisheries, aquaculture, gamefish, bait",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Chanos-chanos.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "marinade_4962",
+            "title": "Karakteristik Proses Pengolahan Bandeng (Chanos chanos) Presto Skala UMKM di Kecamatan Juwana, Kabupaten Pati",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31629/marinade.v5i02.4962",
+            "publisher": "Marinade (jurnal pengolahan produk perikanan)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_en_milkfish",
+            "title": "FAO Cultured Aquatic Species Fact Sheet: Chanos chanos (Milkfish)",
+            "source_type": "species_fact_sheet",
+            "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_milkfish.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng adalah Chanos chanos (Fabricius, 1775), satu-satunya spesies dalam famili Chanidae (ordo Gonorynchiformes), dan merupakan spesies benthopelagic serta amphidromous yang hidup di air laut, tawar, dan payau di wilayah Indo-West Pacific.",
+          "label": "supported",
+          "reason": "Every fact in the claim is directly stated in the evidence (chunk_bandeng_identity_001).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng memiliki bentuk tubuh yang memanjang dan agak pipih dengan mulut kecil tanpa gigi, sirip dada melengkung seperti sabit, dan sirip ekor yang besar serta bercabang dalam.",
+          "label": "supported",
+          "reason": "Every morphological detail is directly stated in the evidence (chunk_bandeng_physical_001).",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng berwarna hijau zaitun di bagian punggung dengan sisi lambung berwarna perak, dan ikan dewasa bisa tumbuh hingga panjang standar (SL) 180 cm dan berat 14 kg.",
+          "label": "supported",
+          "reason": "Coloration and adult size metrics are directly stated in the evidence (chunk_bandeng_physical_001).",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bandeng presto merupakan produk terkenal dari Kabupaten Pati yang merupakan salah satu produsen bandeng terbesar di Provinsi Jawa Tengah, dengan rantai pengolahan skala usaha kecil dan menengah.",
+          "label": "supported",
+          "reason": "All facts regarding bandeng presto, Pati Regency, Central Java, and SME-scale processing are stated in the evidence (chunk_bandeng_processing_001).",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bandeng hasil budidaya berukuran 200-400 gram dipasarkan sebagian besar dalam keadaan segar atau didinginkan, utuh atau dibuang durinya, dibekukan, atau diolah.",
+          "label": "supported",
+          "reason": "Farmed milkfish size and marketing methods are directly stated in the evidence (chunk_bandeng_processing_002).",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bentuk nilai tambah bandeng meliputi bandeng asap, dikeringkan, dimarinasi, difermentasi dengan nasi, serta dikalengkan atau dibotolkan.",
+          "label": "supported",
+          "reason": "Value-added forms are directly stated in the evidence (chunk_bandeng_processing_002).",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Produsen bandeng biasanya menjual melalui koperasi, broker, dealer, pengepul, atau pedagang grosir alih-alih langsung ke konsumen, sebagian besar melalui pasar lelang.",
+          "label": "supported",
+          "reason": "Sales channels and auction markets are directly stated in the evidence (chunk_bandeng_commercial_002).",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Bandeng diekspor dalam keadaan dibekukan cepat, dikeringkan, dikalengkan, diasap, atau dimarinasi, dan pasar bandeng di Indonesia mencakup ekspor produksi benih.",
+          "label": "supported",
+          "reason": "Export forms and seed production exports for Indonesia are directly stated in the evidence (chunk_bandeng_commercial_002).",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 47,
+      "covered": [
+        "bandeng_c2_1",
+        "bandeng_c2_2",
+        "bandeng_c2_3",
+        "bandeng_c2_4",
+        "bandeng_c2_5",
+        "bandeng_c2_6",
+        "bandeng_c2_7",
+        "bandeng_c2_8",
+        "bandeng_i1_1",
+        "bandeng_i1_2",
+        "bandeng_i1_3",
+        "bandeng_i1_4",
+        "bandeng_i1_5",
+        "bandeng_i1_6",
+        "bandeng_p1_1",
+        "bandeng_p1_2",
+        "bandeng_p1_3",
+        "bandeng_p1_4",
+        "bandeng_p1_5",
+        "bandeng_p1_6",
+        "bandeng_p1_7",
+        "bandeng_pr1_1",
+        "bandeng_pr1_2",
+        "bandeng_pr1_3",
+        "bandeng_pr2_1",
+        "bandeng_pr2_10",
+        "bandeng_pr2_11",
+        "bandeng_pr2_2",
+        "bandeng_pr2_3",
+        "bandeng_pr2_4",
+        "bandeng_pr2_7",
+        "bandeng_pr2_8",
+        "bandeng_pr2_9"
+      ],
+      "facts_total_v1": 25
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gelama_bunga",
+      "status": "completed",
+      "wall_s": 0.0,
+      "llm_calls": 0,
+      "llm_rounds": 0,
+      "llm_errors": 0,
+      "stages": {},
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "card": {
+        "common_name": "Gelama Bunga",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada informasi",
+          "Spesies ilmiah belum dipastikan. Keterangan tentang ikan ini dikosongkan sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gembolo",
+      "status": "completed",
+      "wall_s": 18.68,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 710,
+      "output_tokens": 124,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gembolo",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": "Label 'gembolo' belum jelas; pencarian nama umum FishBase untuk 'gembolo' tidak menghasilkan entri yang cocok, sehingga identitas ilmiah tidak dapat ditetapkan dan klaim identitas atau kuliner memerlukan konfirmasi ahli.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan, kegunaan untuk usaha, ikan pengganti, calon pembeli.",
+          "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah (Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum bisa dipastikan tanpa pemeriksaan ahli."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_gembolo_search",
+            "title": "FishBase Common Names search: 'Gembolo' (no results)",
+            "source_type": "common_name_search",
+            "url": "https://www.fishbase.se/ComNames/CommonNameSearchList.cfm?CommonName=gembolo",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 1,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Label 'gembolo' belum jelas; pencarian nama umum FishBase untuk 'gembolo' tidak menghasilkan entri yang cocok, sehingga identitas ilmiah tidak dapat ditetapkan dan klaim identitas atau kuliner memerlukan konfirmasi ahli.",
+          "label": "supported",
+          "reason": "The claim is an exact translation of the evidence chunk into Indonesian, matching every detail.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 0,
+      "covered": [],
+      "facts_total_v1": 0
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "gulamah",
+      "status": "completed",
+      "wall_s": 17.86,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1560,
+      "output_tokens": 558,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gulamah",
+        "scientific_name": "Johnius trachycephalus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Gulamah (Johnius trachycephalus) adalah ikan berukuran kecil yang panjangnya bisa mencapai 13 cm SL. Gulamah (Johnius trachycephalus) hidup di perairan pantai yang dangkal, muara, dan sungai. Johnius trachycephalus memiliki 9-10 duri punggung, 24-27 jari-jari lunak punggung, dua duri sirip dubur, dan 6-7 jari-jari lunak sirip dubur.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Gulamah (Johnius trachycephalus) diolah menjadi ikan asin."
+        ],
+        "commercial_uses": [
+          "Johnius trachycephalus telah diteliti sebagai bahan baku potensial untuk surimi dan produk daging ikan olahan.",
+          "Gelatin yang diambil dari tulang Johnius trachycephalus telah diteliti untuk digunakan pada permen jeli."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_johnius_trachycephalus",
+            "title": "Johnius trachycephalus, Leaftail croaker: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Johnius-trachycephalus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "coj_5_1_1",
+            "title": "Business Analysis of Gulamah (Johnius trachycephalus) Salted Fish Small and Medium Enterprises (SMEs) in Perlis, Berandan Barat, Langkat, North Sumatera",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.29244/coj.5.1.1-8",
+            "publisher": "Coastal and Ocean Journal (COJ)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "manfish_2_3_489",
+            "title": "Studi Potensi Ikan Gulamah (Johnius trachycephalus) Sebagai Bahan Baku Surimi dan Produk Olahan Berbasis Daging Ikan",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31573/manfish.v2i3.489",
+            "publisher": "Manfish Journal, Politeknik Negeri Pontianak",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "jps_8_2_936",
+            "title": "Isolasi Gelatin dari Tulang Ikan Gulamah (Johnius trachycephalus) dan Aplikasinya Pada Permen Jelly",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.36490/journal-jps.com.v8i2.936",
+            "publisher": "Journal of Pharmaceutical and Sciences",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah (Johnius trachycephalus) adalah ikan berukuran kecil yang panjangnya bisa mencapai 13 cm SL.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah is a small sciaenid reaching 13 cm SL.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah (Johnius trachycephalus) hidup di perairan pantai yang dangkal, muara, dan sungai.",
+          "label": "supported",
+          "reason": "The evidence states it inhabits shallow coastal waters, estuaries and rivers.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Johnius trachycephalus memiliki 9-10 duri punggung, 24-27 jari-jari lunak punggung, dua duri sirip dubur, dan 6-7 jari-jari lunak sirip dubur.",
+          "label": "supported",
+          "reason": "The evidence states it has 9-10 dorsal spines, 24-27 dorsal soft rays, two anal spines, and 6-7 anal soft rays.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Gulamah (Johnius trachycephalus) diolah menjadi ikan asin.",
+          "label": "supported",
+          "reason": "The evidence states Gulamah (Johnius trachycephalus) is processed into salted fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Johnius trachycephalus telah diteliti sebagai bahan baku potensial untuk surimi dan produk daging ikan olahan.",
+          "label": "supported",
+          "reason": "The evidence states Johnius trachycephalus has been studied as potential raw material for surimi and processed fish-meat products.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Gelatin yang diambil dari tulang Johnius trachycephalus telah diteliti untuk digunakan pada permen jeli.",
+          "label": "supported",
+          "reason": "The evidence states gelatin isolated from Johnius trachycephalus bones has been studied for jelly-candy application.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 13,
+      "covered": [
+        "gulamah_c1_1",
+        "gulamah_c2_1",
+        "gulamah_i1_1",
+        "gulamah_i1_3",
+        "gulamah_i1_4",
+        "gulamah_p1_1",
+        "gulamah_p1_2",
+        "gulamah_p1_3",
+        "gulamah_p1_4",
+        "gulamah_pr1_1"
+      ],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kembung",
+      "status": "completed",
+      "wall_s": 18.95,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1796,
+      "output_tokens": 994,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kembung",
+        "scientific_name": "Rastrelliger faughni",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Kembung (Rastrelliger faughni) punya tanda hitam di belakang pangkal sirip dada dan perut berwarna perak kekuningan. Ikan ini punya bentuk badan yang agak tinggi, kepala yang lebih panjang dibanding tinggi badan, serta tapis insang yang sangat panjang dan kelihatan waktu mulutnya dibuka. Di bagian atas badannya ada garis-garis gelap membujur yang tipis, yang warnanya kelihatan keemasan kalau ikannya masih segar. Ikan ini punya 2 sampai 6 bintik besar di pangkal sirip punggung pertama dan punya gelembung renang.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [
+          "Nama Kembung di Indonesia juga dipakai untuk Indian mackerel (Rastrelliger kanagurta), yaitu jenis ikan yang mirip dan berasal dari genus yang sama.",
+          "Kembung (Rastrelliger faughni) ditangkap bersamaan dengan jenis Rastrelliger lainnya, statistik hasil tangkapannya tidak dilaporkan secara terpisah, dan beberapa nama lokal dari dua jenis Rastrelliger lain mungkin juga dipakai untuk R. faughni."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_rastrelliger_faughni",
+            "title": "Rastrelliger faughni, Island mackerel: fisheries, gamefish",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Rastrelliger-faughni.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_scombrids_1983",
+            "title": "FAO Species Catalogue Vol. 2. Scombrids of the World (Collette & Nauen, 1983), FAO Fisheries Synopsis No. 125",
+            "source_type": "species_catalogue",
+            "url": "https://www.vliz.be/imisdocs/publications/307984.pdf",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 2,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Kembung (Rastrelliger faughni) punya tanda hitam di belakang pangkal sirip dada dan perut berwarna perak kekuningan.",
+          "label": "supported",
+          "reason": "The claim accurately states that R. faughni has a black blotch behind the pectoral fin base and a yellowish silver belly, as supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ikan ini punya bentuk badan yang agak tinggi, kepala yang lebih panjang dibanding tinggi badan, serta tapis insang yang sangat panjang dan kelihatan waktu mulutnya dibuka.",
+          "label": "supported",
+          "reason": "The claim correctly describes the moderately deep body, head longer than body depth, and very long gillrakers visible when the mouth is open, matching the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Di bagian atas badannya ada garis-garis gelap membujur yang tipis, yang warnanya kelihatan keemasan kalau ikannya masih segar.",
+          "label": "supported",
+          "reason": "The claim accurately translates the presence of narrow dark longitudinal bands on the upper body that are golden in fresh specimens.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ikan ini punya 2 sampai 6 bintik besar di pangkal sirip punggung pertama dan punya gelembung renang.",
+          "label": "supported",
+          "reason": "The claim correctly states the presence of 2 to 6 large spots at the base of the first dorsal fin and a swim bladder, as mentioned in the physical characteristics.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Nama Kembung di Indonesia juga dipakai untuk Indian mackerel (Rastrelliger kanagurta), yaitu jenis ikan yang mirip dan berasal dari genus yang sama.",
+          "label": "supported",
+          "reason": "The claim accurately reflects that 'Kembung' is a local name for Rastrelliger kanagurta (Indian mackerel), a similar species of the same genus.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Kembung (Rastrelliger faughni) ditangkap bersamaan dengan jenis Rastrelliger lainnya, statistik hasil tangkapannya tidak dilaporkan secara terpisah, dan beberapa nama lokal dari dua jenis Rastrelliger lain mungkin juga dipakai untuk R. faughni.",
+          "label": "supported",
+          "reason": "The claim accurately restates that island mackerel is caught with other Rastrelliger species without separate statistics, and that local names of the other two species may apply to R. faughni.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 22,
+      "covered": [
+        "kembung_i1_4",
+        "kembung_i1_5",
+        "kembung_p1_3",
+        "kembung_p1_4",
+        "kembung_p1_5",
+        "kembung_p2_1",
+        "kembung_p2_2",
+        "kembung_p2_3",
+        "kembung_s1_1",
+        "kembung_s1_2",
+        "kembung_s1_3",
+        "kembung_s1_4"
+      ],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "kuniran",
+      "status": "completed",
+      "wall_s": 20.05,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1343,
+      "output_tokens": 701,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kuniran",
+        "scientific_name": "Upeneus moluccensis",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Kuniran punya garis kuning atau emas di tengah badan dari mata sampai pangkal sirip ekor bagian atas, sungut putih, dan garis-garis merah pada sirip ekor. Kuniran hidup bergerombol dalam jumlah besar di perairan pantai berdasar lumpur dan biasanya berenang cepat dengan berhenti sebentar-sebentar untuk makan.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Batas kelayakan uji rasa untuk Kuniran yang disimpan dalam es adalah selama 8 hari."
+        ],
+        "commercial_uses": [
+          "Kuniran adalah ikan pangan komersial yang dijual segar di pasaran.",
+          "Kuniran juga dimanfaatkan untuk tepung ikan dan telurnya bernilai tinggi."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_upeneus_moluccensis",
+            "title": "Upeneus moluccensis, Goldband goatfish: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Upeneus-moluccensis.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "foodchem_2008",
+            "title": "Sensory, microbiological and chemical assessment of the freshness of red mullet (Mullus barbatus) and goldband goatfish (Upeneus moluccensis) during storage in ice",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.1016/j.foodchem.2008.09.078",
+            "publisher": "Food Chemistry (Elsevier)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran punya garis kuning atau emas di tengah badan dari mata sampai pangkal sirip ekor bagian atas, sungut putih, dan garis-garis merah pada sirip ekor.",
+          "label": "supported",
+          "reason": "All physical characteristics (yellow stripe from eye to upper caudal fin, white barbels, red caudal fin bars) are directly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran hidup bergerombol dalam jumlah besar di perairan pantai berdasar lumpur dan biasanya berenang cepat dengan berhenti sebentar-sebentar untuk makan.",
+          "label": "supported",
+          "reason": "All behavioral and habitat characteristics (large schools in coastal waters with muddy substrate, fast swimming with short stops to feed) are directly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas kelayakan uji rasa untuk Kuniran yang disimpan dalam es adalah selama 8 hari.",
+          "label": "supported",
+          "reason": "The 8-day sensory acceptability limit in ice for Kuniran (goldband goatfish) is explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kuniran adalah ikan pangan komersial yang dijual segar di pasaran.",
+          "label": "supported",
+          "reason": "The commercial food use and sale of fresh Kuniran in markets are directly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Kuniran juga dimanfaatkan untuk tepung ikan dan telurnya bernilai tinggi.",
+          "label": "supported",
+          "reason": "The use for fish meal and the valuation of its roe are directly stated in the evidence.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 12,
+      "covered": [
+        "kuniran_c1_1",
+        "kuniran_c1_2",
+        "kuniran_c1_3",
+        "kuniran_i1_1",
+        "kuniran_i1_2",
+        "kuniran_i1_3",
+        "kuniran_i1_4",
+        "kuniran_p1_1",
+        "kuniran_p1_2",
+        "kuniran_p1_3",
+        "kuniran_p1_4",
+        "kuniran_pr1_1"
+      ],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "mujair",
+      "status": "completed",
+      "wall_s": 16.1,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1794,
+      "output_tokens": 807,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Mujair",
+        "scientific_name": "Oreochromis mossambicus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Mujair dengan nama ilmiah Oreochromis mossambicus (Peters, 1852) dari famili Cichlidae (subfamili Pseudocrenilabrinae) adalah ikan air tawar atau payau benthopelagic yang sangat euryhaline, mengerami telur di mulut, dan banyak dimasukkan untuk akuakultur serta sering mengalahkan spesies lokal saat lepas ke alam liar. Populasi Oreochromis mossambicus di Gascoyne-Lyons dilaporkan sangat kerdil, matang pada panjang standar rata-rata 9 cm dibandingkan sekitar 18 cm pada populasi lainnya, dan sifat ini khusus untuk populasi tersebut.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Oreochromis mossambicus diolah menjadi daging lumat (mince) ikan dan burger, yang kualitasnya dievaluasi saat disimpan beku pada suhu -18C hingga 75 hari."
+        ],
+        "commercial_uses": [
+          "Oreochromis mossambicus mendukung perikanan dataran banjir artisanal yang penting di Sungai Sepik, Papua Nugini, dan menyumbang sekitar separuh dari perkiraan hasil tangkapan tahunan."
+        ],
+        "similar_or_substitute_species": [
+          "Oreochromis mossambicus adalah tilapia yang paling banyak disebarkan di seluruh dunia pada tahun 1940-an dan 1950-an, sementara Nile tilapia (O. niloticus) yang digambarkan FAO lebih diminati disebarkan dari tahun 1960-an hingga 1980-an."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [],
+        "sources": [
+          {
+            "source_id": "fishbase_oreochromis_mossambicus",
+            "title": "Oreochromis mossambicus, Mozambique tilapia: fisheries, aquaculture, gamefish, aquarium",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Oreochromis-mossambicus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_y5728e",
+            "title": "Tilapias as Alien Aquatics in Asia and the Pacific: A Review",
+            "source_type": "fisheries_technical_paper",
+            "url": "https://www.fao.org/4/y5728e/y5728e05.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "jbau_86202",
+            "title": "Quality evaluation of fish burger from tilapia (Oreochromis mossambicus) during frozen storage (-18°C)",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.5455/JBAU.86202",
+            "publisher": "Journal of Bangladesh Agricultural University",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_en_niletilapia",
+            "title": "FAO Cultured Aquatic Species Fact Sheet: Oreochromis niloticus (Nile tilapia)",
+            "source_type": "species_fact_sheet",
+            "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_niletilapia.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Mujair dengan nama ilmiah Oreochromis mossambicus (Peters, 1852) dari famili Cichlidae (subfamili Pseudocrenilabrinae) adalah ikan air tawar atau payau benthopelagic yang sangat euryhaline, mengerami telur di mulut, dan banyak dimasukkan untuk akuakultur serta sering mengalahkan spesies lokal saat lepas ke alam liar.",
+          "label": "supported",
+          "reason": "Every fact in the claim is directly stated in chunk_mujair_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Populasi Oreochromis mossambicus di Gascoyne-Lyons dilaporkan sangat kerdil, matang pada panjang standar rata-rata 9 cm dibandingkan sekitar 18 cm pada populasi lainnya, dan sifat ini khusus untuk populasi tersebut.",
+          "label": "supported",
+          "reason": "Every fact in the claim is directly stated in chunk_mujair_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Oreochromis mossambicus diolah menjadi daging lumat (mince) ikan dan burger, yang kualitasnya dievaluasi saat disimpan beku pada suhu -18C hingga 75 hari.",
+          "label": "supported",
+          "reason": "Every fact in the claim is directly stated in chunk_mujair_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Oreochromis mossambicus mendukung perikanan dataran banjir artisanal yang penting di Sungai Sepik, Papua Nugini, dan menyumbang sekitar separuh dari perkiraan hasil tangkapan tahunan.",
+          "label": "supported",
+          "reason": "Every fact in the claim is directly stated in chunk_mujair_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Oreochromis mossambicus adalah tilapia yang paling banyak disebarkan di seluruh dunia pada tahun 1940-an dan 1950-an, sementara Nile tilapia (O. niloticus) yang digambarkan FAO lebih diminati disebarkan dari tahun 1960-an hingga 1980-an.",
+          "label": "supported",
+          "reason": "Every fact in the claim is directly stated in chunk_mujair_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 18,
+      "covered": [
+        "mujair_c1_1",
+        "mujair_c1_2",
+        "mujair_i1_1",
+        "mujair_i1_2",
+        "mujair_i1_3",
+        "mujair_i1_4",
+        "mujair_i1_5",
+        "mujair_i1_6",
+        "mujair_p1_1",
+        "mujair_pr1_1",
+        "mujair_pr1_2",
+        "mujair_pr1_3",
+        "mujair_s1_1",
+        "mujair_s1_2"
+      ],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "nila",
+      "status": "completed",
+      "wall_s": 22.28,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2262,
+      "output_tokens": 1756,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Nila",
+        "scientific_name": "Oreochromis niloticus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Nila adalah ikan tilapia berbadan besar dan agak tinggi dengan kepala yang relatif kecil. Ciri khas yang paling membedakan dari Nila adalah garis-garis vertikal yang teratur di seluruh bagian sirip ekor pada setiap tahap kehidupannya. Nila dapat mencapai panjang standar 60 cm dan berat 4,3 kg.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Nila dapat diolah menjadi fillet tanpa kulit.",
+          "FAO melaporkan hasil fillet tanpa kulit sebesar 33 persen untuk ikan dengan faktor kondisi 3,11.",
+          "Tilapia diangkut dalam keadaan hidup ke pabrik pengolahan, dimatikan di dalam air es, lalu diproses secara manual atau mekanis.",
+          "Ikan tilapia utuh atau yang sudah dibersihkan jeroannya masih tersedia."
+        ],
+        "commercial_uses": [
+          "Tilapia adalah kelompok ikan budidaya terpenting kedua setelah ikan mas (carps) dan merupakan ikan budidaya yang paling banyak diternakkan.",
+          "Produksi global tilapia diproyeksikan meningkat dari 1,5 juta ton pada tahun 2003 menjadi 2,5 juta ton pada tahun 2010, dengan nilai penjualan di atas USD 5 miliar, yang sebagian besar disumbangkan oleh Nila."
+        ],
+        "similar_or_substitute_species": [
+          "Beberapa spesies tilapia dibudidayakan secara komersial dengan Nila sebagai spesies yang paling dominan.",
+          "FAO mendeskripsikan tilapia sangat cocok untuk menggantikan ikan mas (carp) sebagai makanan laut pokok di Tiongkok."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [],
+        "sources": [
+          {
+            "source_id": "fishbase_oreochromis_niloticus",
+            "title": "Oreochromis niloticus, Nile tilapia: fisheries, aquaculture",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Oreochromis-niloticus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_en_niletilapia",
+            "title": "FAO Cultured Aquatic Species Fact Sheet: Oreochromis niloticus (Nile tilapia)",
+            "source_type": "species_fact_sheet",
+            "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_niletilapia.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Nila adalah ikan tilapia berbadan besar dan agak tinggi dengan kepala yang relatif kecil.",
+          "label": "supported",
+          "reason": "The evidence states that Nile tilapia is a large deep-bodied tilapia with a relatively small head, and Nila is the Nile tilapia.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ciri khas yang paling membedakan dari Nila adalah garis-garis vertikal yang teratur di seluruh bagian sirip ekor pada setiap tahap kehidupannya.",
+          "label": "supported",
+          "reason": "The evidence states its most distinguishing characteristic is regular vertical stripes throughout the depth of the caudal fin at all life stages, and Nila is the Nile tilapia.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Nila dapat mencapai panjang standar 60 cm dan berat 4,3 kg.",
+          "label": "supported",
+          "reason": "The evidence states it reaches 60 cm SL and 4.3 kg, and Nila is the Nile tilapia.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Nila dapat diolah menjadi fillet tanpa kulit.",
+          "label": "supported",
+          "reason": "The evidence states Nile tilapia can be processed into skinless fillets.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "FAO melaporkan hasil fillet tanpa kulit sebesar 33 persen untuk ikan dengan faktor kondisi 3,11.",
+          "label": "supported",
+          "reason": "The evidence states FAO reports a 33 percent skinless-fillet yield for fish with a condition factor of 3.11.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Tilapia diangkut dalam keadaan hidup ke pabrik pengolahan, dimatikan di dalam air es, lalu diproses secara manual atau mekanis.",
+          "label": "supported",
+          "reason": "The evidence states tilapia are hauled live to processing plants, killed in ice water and processed manually or mechanically.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Ikan tilapia utuh atau yang sudah dibersihkan jeroannya masih tersedia.",
+          "label": "supported",
+          "reason": "The evidence states whole or gutted tilapia are still available.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Tilapia adalah kelompok ikan budidaya terpenting kedua setelah ikan mas (carps) dan merupakan ikan budidaya yang paling banyak diternakkan.",
+          "label": "supported",
+          "reason": "The evidence states Tilapia is the second most important group of farmed fish after carps and the most widely grown of any farmed fish.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Produksi global tilapia diproyeksikan meningkat dari 1,5 juta ton pada tahun 2003 menjadi 2,5 juta ton pada tahun 2010, dengan nilai penjualan di atas USD 5 miliar, yang sebagian besar disumbangkan oleh Nila.",
+          "label": "supported",
+          "reason": "The evidence states global tilapia production was projected to increase from 1.5 million tonnes in 2003 to 2.5 million tonnes by 2010, with a sales value above USD 5 billion, most of it attributed to Nile tilapia.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Beberapa spesies tilapia dibudidayakan secara komersial dengan Nila sebagai spesies yang paling dominan.",
+          "label": "supported",
+          "reason": "The evidence states several tilapia species are cultured commercially, with Nile tilapia the predominant one.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "FAO mendeskripsikan tilapia sangat cocok untuk menggantikan ikan mas (carp) sebagai makanan laut pokok di Tiongkok.",
+          "label": "supported",
+          "reason": "The evidence states FAO describes tilapia as ideally suited to replace carp as the staple of Chinese seafood.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 32,
+      "covered": [
+        "nila_c1_1",
+        "nila_c1_2",
+        "nila_c1_3",
+        "nila_c1_4",
+        "nila_i1_2",
+        "nila_p1_1",
+        "nila_p1_2",
+        "nila_p1_3",
+        "nila_p1_4",
+        "nila_p1_5",
+        "nila_pr1_1",
+        "nila_pr1_2",
+        "nila_pr2_1",
+        "nila_pr2_10",
+        "nila_pr2_2",
+        "nila_pr2_3",
+        "nila_s1_1",
+        "nila_s1_2"
+      ],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "senangin",
+      "status": "completed",
+      "wall_s": 14.84,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2049,
+      "output_tokens": 1351,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Senangin",
+        "scientific_name": "Eleutheronema tetradactylum",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Senangin atau Eleutheronema tetradactylum punya empat filamen dada yang bebas. Spesies pelagik-neritik Indo-Pasifik ini bisa hidup di laut, air tawar, dan air payau. Ikan ini bisa tumbuh sampai panjang 200 cm TL dan berat 145 kg, dengan panjang umum 50 cm TL. Selaput sirip dadanya berwarna kuning cerah saat hidup (kuning agak gelap pada spesimen besar) dan filamen dadanya berwarna putih. Spesies ini merupakan hermaphrodit protandrous.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Eleutheronema tetradactylum dijual dalam keadaan segar, dibekukan, dikeringkan, atau diasinkan."
+        ],
+        "commercial_uses": [
+          "Fourfinger threadfin adalah ikan konsumsi yang bernilai komersial tinggi dan sudah dibudidayakan secara komersial.",
+          "Ikan ini dipasarkan dalam bentuk segar, dibekukan, serta dikeringkan atau diasinkan.",
+          "Eleutheronema tetradactylum adalah salah satu spesies perikanan yang paling penting di Kuwait, India, Thailand, Viet Nam, Malaysia, Singapura, dan Indonesia.",
+          "Ikan ini terutama ditangkap dengan jaring insang (gill net), kadang-kadang dengan pukat (trawl), dan juga menjadi ikan olahraga (sport fish) yang penting di perairan Australia."
+        ],
+        "similar_or_substitute_species": [
+          "Eleutheronema tetradactylum tidak ditemukan di Asia Timur, yang mana di sana digantikan oleh kerabat endemiknya yaitu Eleutheronema rhadinum, spesies threadfin yang serupa."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_eleutheronema_tetradactylum",
+            "title": "Eleutheronema tetradactylum, Fourfinger threadfin: fisheries, aquaculture",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Eleutheronema-tetradactylum.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_threadfins_2004",
+            "title": "Threadfins of the World (Family Polynemidae), FAO Species Catalogue for Fishery Purposes No. 3 (Motomura, 2004), Eleutheronema accounts",
+            "source_type": "species_catalogue",
+            "url": "https://www.fao.org/4/y5398e/y5398e03.pdf",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Senangin atau Eleutheronema tetradactylum punya empat filamen dada yang bebas.",
+          "label": "supported",
+          "reason": "All details about the four free pectoral filaments for Eleutheronema tetradactylum (Senangin) are fully supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Spesies pelagik-neritik Indo-Pasifik ini bisa hidup di laut, air tawar, dan air payau.",
+          "label": "supported",
+          "reason": "The description as an Indo-Pacific marine, freshwater, and brackish pelagic-neritic species is directly supported by chunk_senangin_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ikan ini bisa tumbuh sampai panjang 200 cm TL dan berat 145 kg, dengan panjang umum 50 cm TL.",
+          "label": "supported",
+          "reason": "The dimensions (200 cm TL, 145 kg, common length 50 cm TL) are explicitly stated in chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Selaput sirip dadanya berwarna kuning cerah saat hidup (kuning agak gelap pada spesimen besar) dan filamen dadanya berwarna putih.",
+          "label": "supported",
+          "reason": "The pectoral fin membrane colors (vivid yellow, dusky yellow in large) and white filaments are directly stated in chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Spesies ini merupakan hermaphrodit protandrous.",
+          "label": "supported",
+          "reason": "The fact that it is a protandrous hermaphrodite is explicitly stated in chunk_senangin_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Eleutheronema tetradactylum dijual dalam keadaan segar, dibekukan, dikeringkan, atau diasinkan.",
+          "label": "supported",
+          "reason": "The marketing forms (fresh, frozen, dried, or salted) are directly supported by chunk_senangin_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Fourfinger threadfin adalah ikan konsumsi yang bernilai komersial tinggi dan sudah dibudidayakan secara komersial.",
+          "label": "supported",
+          "reason": "Being a highly commercial food fish with commercial aquaculture is explicitly stated in chunk_senangin_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Ikan ini dipasarkan dalam bentuk segar, dibekukan, serta dikeringkan atau diasinkan.",
+          "label": "supported",
+          "reason": "Being marketed fresh, frozen, and dried or salted is explicitly stated in chunk_senangin_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Eleutheronema tetradactylum adalah salah satu spesies perikanan yang paling penting di Kuwait, India, Thailand, Viet Nam, Malaysia, Singapura, dan Indonesia.",
+          "label": "supported",
+          "reason": "The list of countries where it is an important fisheries species matches chunk_senangin_commercial_002 precisely.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Ikan ini terutama ditangkap dengan jaring insang (gill net), kadang-kadang dengan pukat (trawl), dan juga menjadi ikan olahraga (sport fish) yang penting di perairan Australia.",
+          "label": "supported",
+          "reason": "Fishing methods (gill net, trawl) and importance as a sport fish in Australia are directly supported by chunk_senangin_commercial_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Eleutheronema tetradactylum tidak ditemukan di Asia Timur, yang mana di sana digantikan oleh kerabat endemiknya yaitu Eleutheronema rhadinum, spesies threadfin yang serupa.",
+          "label": "supported",
+          "reason": "The absence in East Asia and replacement by Eleutheronema rhadinum are directly supported by chunk_senangin_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 27,
+      "covered": [
+        "senangin_c1_1",
+        "senangin_c1_2",
+        "senangin_c1_4",
+        "senangin_c1_5",
+        "senangin_c1_6",
+        "senangin_c2_1",
+        "senangin_c2_2",
+        "senangin_c2_3",
+        "senangin_c2_4",
+        "senangin_i1_2",
+        "senangin_i1_3",
+        "senangin_i1_4",
+        "senangin_i1_5",
+        "senangin_p1_1",
+        "senangin_p1_2",
+        "senangin_p1_3",
+        "senangin_p1_4",
+        "senangin_p1_5",
+        "senangin_p1_6",
+        "senangin_pr1_1",
+        "senangin_pr1_2",
+        "senangin_pr1_3",
+        "senangin_pr1_4",
+        "senangin_s1_1",
+        "senangin_s1_2"
+      ],
+      "facts_total_v1": 21
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tenggiri",
+      "status": "completed",
+      "wall_s": 19.27,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2047,
+      "output_tokens": 778,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Tenggiri",
+        "scientific_name": "Scomberomorus commerson",
+        "taxonomy_status": "MEDIUM_CONFIDENCE_LABEL_AMBIGUITY",
+        "physical_characteristics": "Scomberomorus commerson, salah satu spesies kandidat dalam label tenggiri yang ambigu, memiliki 15-18 duri punggung.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Di pasaran Australia, S. commerson (salah satu spesies kandidat dalam label tenggiri) dijual terutama sebagai potongan cutlet dan steak, biasanya tanpa kulit, dengan rata-rata hasil daging 40%.",
+          "S. commerson dipasarkan terutama dalam keadaan segar, selain itu juga dikeringkan dan diasinkan, umumnya dibuat menjadi bakso ikan, serta dibekukan, diasap, atau dikalengkan; racun yang mirip ciguatoxin yang larut dalam lemak telah ditemukan pada daging spesimen dari pantai timur Queensland, Australia."
+        ],
+        "commercial_uses": [
+          "Scomberomorus commerson, salah satu spesies kandidat dalam label tenggiri yang ambigu, dipasarkan terutama dalam keadaan segar dan juga dikeringkan-diasinkan, dibekukan, diasap, serta dikalengkan."
+        ],
+        "similar_or_substitute_species": [
+          "Sydney Fish Market mencantumkan makerel lainnya, bonito, marlin bergaris, ikan pedang, dan tuna sebagai alternatif pengganti Spanish mackerel (S. commerson, salah satu spesies kandidat dalam label tenggiri)."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Nama pasar 'tenggiri' juga dipakai untuk Scomberomorus guttatus. Kartu ini mengikuti spesies yang paling umum disebut tenggiri, Scomberomorus commerson."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_scomberomorus_commerson",
+            "title": "Scomberomorus commerson, Narrow-barred Spanish mackerel: fisheries, gamefish",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Scomberomorus-commerson.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "sfm_spanish_mackerel",
+            "title": "Spanish Mackerel (Scomberomorus commerson): species information",
+            "source_type": "seafood_market_guide",
+            "url": "https://www.sydneyfishmarket.com.au/species/spanish-mackerel/",
+            "publisher": "Sydney Fish Market",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Scomberomorus commerson, salah satu spesies kandidat dalam label tenggiri yang ambigu, memiliki 15-18 duri punggung.",
+          "label": "supported",
+          "reason": "All facts (S. commerson as candidate species for tenggiri, 15-18 dorsal spines) are directly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Di pasaran Australia, S. commerson (salah satu spesies kandidat dalam label tenggiri) dijual terutama sebagai potongan cutlet dan steak, biasanya tanpa kulit, dengan rata-rata hasil daging 40%.",
+          "label": "supported",
+          "reason": "All facts regarding Australian market forms (cutlets/steaks, usually skinned, 40% yield) and species identity are stated in the cited evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "S. commerson dipasarkan terutama dalam keadaan segar, selain itu juga dikeringkan dan diasinkan, umumnya dibuat menjadi bakso ikan, serta dibekukan, diasap, atau dikalengkan; racun yang mirip ciguatoxin yang larut dalam lemak telah ditemukan pada daging spesimen dari pantai timur Queensland, Australia.",
+          "label": "supported",
+          "reason": "All processing methods, fish ball usage, and lipid-soluble ciguatoxin-like toxin in specimens from east coast Queensland are stated in chunk_tenggiri_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Scomberomorus commerson, salah satu spesies kandidat dalam label tenggiri yang ambigu, dipasarkan terutama dalam keadaan segar dan juga dikeringkan-diasinkan, dibekukan, diasap, serta dikalengkan.",
+          "label": "supported",
+          "reason": "All marketing forms and the ambiguous tenggiri label context are directly stated in chunk_tenggiri_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Sydney Fish Market mencantumkan makerel lainnya, bonito, marlin bergaris, ikan pedang, dan tuna sebagai alternatif pengganti Spanish mackerel (S. commerson, salah satu spesies kandidat dalam label tenggiri).",
+          "label": "supported",
+          "reason": "All substitutes and species context are directly stated in chunk_tenggiri_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 31,
+      "covered": [
+        "tenggiri_c1_1",
+        "tenggiri_c1_2",
+        "tenggiri_c1_3",
+        "tenggiri_c1_4",
+        "tenggiri_c1_5",
+        "tenggiri_p1_1",
+        "tenggiri_pr1_1",
+        "tenggiri_pr1_2",
+        "tenggiri_pr2_1",
+        "tenggiri_pr2_2",
+        "tenggiri_pr2_3",
+        "tenggiri_s1_1",
+        "tenggiri_s1_2",
+        "tenggiri_s1_3",
+        "tenggiri_s1_4",
+        "tenggiri_s1_5"
+      ],
+      "facts_total_v1": 19
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 0,
+      "species": "tuna",
+      "status": "completed",
+      "wall_s": 21.27,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2279,
+      "output_tokens": 1177,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Tuna",
+        "scientific_name": "Thunnus spp.",
+        "taxonomy_status": "MIXED_TAXONOMY",
+        "physical_characteristics": "Tuna sirip kuning Pasifik (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, berbentuk seperti torpedo, berwarna biru tua metalik di bagian atas, kuning hingga perak di bagian bawah, dengan sirip punggung, sirip dubur, dan sirip kecil berwarna kuning cerah.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam bentuk segar, beku, dalam kaleng, dan diasap, serta dihargai untuk sashimi.",
+          "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna, biasanya dijual sebagai steik, potongan lintang (cutlet), atau diiris sebagai sashimi, dengan hasil daging rata-rata 70-75%; hanya ikan berstandar sashimi yang boleh disajikan mentah atau setengah matang (rare).",
+          "Albacore (Thunnus alalunga), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam keadaan segar, diasap, dibekukan dalam-dalam (deep-frozen), atau dalam kaleng."
+        ],
+        "commercial_uses": [
+          "Katalog Scombrids FAO adalah inventaris referensi untuk perikanan tuna dan tongkol/makarel: katalog ini mencakup ke-49 spesies scombrid yang dikenal dengan informasi yang luas mengenai habitat, biologi, dan perikanan."
+        ],
+        "similar_or_substitute_species": [
+          "Sydney Fish Market mencantumkan salmon Atlantik, marlin, makarel, ikan pedang (swordfish), tuna lainnya, dan yellowtail kingfish sebagai alternatif untuk tuna sirip kuning (Thunnus albacares, salah satu spesies dalam label tuna)."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Nama 'tuna' dipakai untuk beberapa spesies, mungkin juga cakalang dan tongkol (Katsuwonus/Euthynnus). Kartu ini hanya menyebut genus Thunnus spp. sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": [
+          {
+            "source_id": "noaa_pacific_yellowfin",
+            "title": "Pacific Yellowfin Tuna",
+            "source_type": "government_species_profile",
+            "url": "https://www.fisheries.noaa.gov/species/pacific-yellowfin-tuna",
+            "publisher": "NOAA Fisheries",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fishbase_thunnus_albacares",
+            "title": "Thunnus albacares, Yellowfin tuna",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Thunnus-albacares.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "sfm_yellowfin_tuna",
+            "title": "Yellowfin Tuna (Thunnus albacares): species information",
+            "source_type": "seafood_market_guide",
+            "url": "https://www.sydneyfishmarket.com.au/species/yellowfin-tuna/",
+            "publisher": "Sydney Fish Market",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fishbase_thunnus_alalunga",
+            "title": "Thunnus alalunga, Albacore",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Thunnus-alalunga.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_ac478e00",
+            "title": "FAO Species Catalogue Vol. 2: Scombrids of the World (tunas, mackerels, bonitos)",
+            "source_type": "species_catalogue",
+            "url": "https://www.fao.org/4/ac478e/ac478e00.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Tuna sirip kuning Pasifik (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, berbentuk seperti torpedo, berwarna biru tua metalik di bagian atas, kuning hingga perak di bagian bawah, dengan sirip punggung, sirip dubur, dan sirip kecil berwarna kuning cerah.",
+          "label": "supported",
+          "reason": "All details about Pacific yellowfin tuna (Thunnus albacares) match chunk_tuna_physical_001 directly.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam bentuk segar, beku, dalam kaleng, dan diasap, serta dihargai untuk sashimi.",
+          "label": "supported",
+          "reason": "All marketing and value details for yellowfin tuna match chunk_tuna_processing_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna, biasanya dijual sebagai steik, potongan lintang (cutlet), atau diiris sebagai sashimi, dengan hasil daging rata-rata 70-75%; hanya ikan berstandar sashimi yang boleh disajikan mentah atau setengah matang (rare).",
+          "label": "supported",
+          "reason": "All cutting, yield, and serving details for yellowfin tuna match chunk_tuna_processing_003.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Albacore (Thunnus alalunga), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam keadaan segar, diasap, dibekukan dalam-dalam (deep-frozen), atau dalam kaleng.",
+          "label": "supported",
+          "reason": "All processing and marketing details for Albacore match chunk_tuna_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Katalog Scombrids FAO adalah inventaris referensi untuk perikanan tuna dan tongkol/makarel: katalog ini mencakup ke-49 spesies scombrid yang dikenal dengan informasi yang luas mengenai habitat, biologi, dan perikanan.",
+          "label": "supported",
+          "reason": "All facts about the FAO Scombrids catalogue match chunk_tuna_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Sydney Fish Market mencantumkan salmon Atlantik, marlin, makarel, ikan pedang (swordfish), tuna lainnya, dan yellowtail kingfish sebagai alternatif untuk tuna sirip kuning (Thunnus albacares, salah satu spesies dalam label tuna).",
+          "label": "supported",
+          "reason": "All substitute species listed for yellowfin tuna match chunk_tuna_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 29,
+      "covered": [
+        "tuna_i1_2",
+        "tuna_p1_1",
+        "tuna_p1_2",
+        "tuna_p1_3",
+        "tuna_pr1_1",
+        "tuna_pr1_2",
+        "tuna_pr1_3",
+        "tuna_pr1_4",
+        "tuna_pr2_1",
+        "tuna_pr2_2",
+        "tuna_pr2_3",
+        "tuna_pr2_4",
+        "tuna_pr2_5",
+        "tuna_pr3_1",
+        "tuna_pr3_2",
+        "tuna_pr3_3",
+        "tuna_s1_1",
+        "tuna_s1_2",
+        "tuna_s1_3",
+        "tuna_s1_4",
+        "tuna_s1_5",
+        "tuna_s1_6"
+      ],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "bandeng",
+      "status": "completed",
+      "wall_s": 17.77,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2255,
+      "output_tokens": 1191,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Bandeng",
+        "scientific_name": "Chanos chanos",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Bandeng adalah Chanos chanos (Fabricius, 1775), satu-satunya spesies dalam famili Chanidae (ordo Gonorynchiformes), yang merupakan spesies benthopelagic laut, air tawar, dan payau serta amfidromus dari Indo-Pasifik Barat. Bandeng memiliki tubuh yang memanjang, agak pipih dengan mulut kecil tanpa gigi, sirip dada melengkung seperti sabit, dan sirip ekor besar yang sangat bercabang; berwarna hijau zaitun di bagian punggung dengan sisi tubuh keperakan; orang dewasa dapat mencapai panjang standar 180 cm dan berat 14 kg.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Bandeng presto adalah produk terkenal dari Kabupaten Pati, salah satu produsen bandeng terbesar di Provinsi Jawa Tengah, dengan rantai pengolahan pada skala usaha kecil dan menengah.",
+          "Bandeng budidaya berukuran 200-400 g dipasarkan sebagian besar dalam keadaan segar atau didinginkan, utuh atau dibuang durinya, dibekukan, atau diproses (segar dibekukan tanpa duri, tanpa duri dan tanpa sisik, diasap tanpa duri), sedangkan bentuk bernilai tambah meliputi bandeng asap, kering, dimarinasi, fermentasi beras, serta dikalengkan atau dibotolkan, dan beberapa perusahaan Filipina menghasilkan potongan bagian perut dan punggung beku berkualitas tinggi."
+        ],
+        "commercial_uses": [
+          "Produsen bandeng biasanya menjual melalui koperasi, broker, dealer, pengepul, atau pedagang grosir alih-alih langsung ke konsumen, sebagian besar melalui pasar lelang, dan bandeng diekspor dalam keadaan dibekukan cepat, dikeringkan, dikalengkan, diasap, atau dimarinasi, serta pasar bandeng Indonesia mencakup ekspor produksi benih."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_chanos_chanos",
+            "title": "Chanos chanos, Milkfish: fisheries, aquaculture, gamefish, bait",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Chanos-chanos.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "marinade_4962",
+            "title": "Karakteristik Proses Pengolahan Bandeng (Chanos chanos) Presto Skala UMKM di Kecamatan Juwana, Kabupaten Pati",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31629/marinade.v5i02.4962",
+            "publisher": "Marinade (jurnal pengolahan produk perikanan)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_en_milkfish",
+            "title": "FAO Cultured Aquatic Species Fact Sheet: Chanos chanos (Milkfish)",
+            "source_type": "species_fact_sheet",
+            "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_milkfish.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng adalah Chanos chanos (Fabricius, 1775), satu-satunya spesies dalam famili Chanidae (ordo Gonorynchiformes), yang merupakan spesies benthopelagic laut, air tawar, dan payau serta amfidromus dari Indo-Pasifik Barat.",
+          "label": "supported",
+          "reason": "The claim accurately translates the identity evidence for Bandeng (Chanos chanos) into Indonesian, matching all details.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Bandeng memiliki tubuh yang memanjang, agak pipih dengan mulut kecil tanpa gigi, sirip dada melengkung seperti sabit, dan sirip ekor besar yang sangat bercabang; berwarna hijau zaitun di bagian punggung dengan sisi tubuh keperakan; orang dewasa dapat mencapai panjang standar 180 cm dan berat 14 kg.",
+          "label": "supported",
+          "reason": "The claim accurately translates the physical characteristics of milkfish from the evidence into Indonesian.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bandeng presto adalah produk terkenal dari Kabupaten Pati, salah satu produsen bandeng terbesar di Provinsi Jawa Tengah, dengan rantai pengolahan pada skala usaha kecil dan menengah.",
+          "label": "supported",
+          "reason": "The claim is an accurate Indonesian translation of the processing methods and origin details found in chunk_bandeng_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Bandeng budidaya berukuran 200-400 g dipasarkan sebagian besar dalam keadaan segar atau didinginkan, utuh atau dibuang durinya, dibekukan, atau diproses (segar dibekukan tanpa duri, tanpa duri dan tanpa sisik, diasap tanpa duri), sedangkan bentuk bernilai tambah meliputi bandeng asap, kering, dimarinasi, fermentasi beras, serta dikalengkan atau dibotolkan, dan beberapa perusahaan Filipina menghasilkan potongan bagian perut dan punggung beku berkualitas tinggi.",
+          "label": "supported",
+          "reason": "The claim accurately translates the processing and marketing details of farmed milkfish from chunk_bandeng_processing_002 into Indonesian.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Produsen bandeng biasanya menjual melalui koperasi, broker, dealer, pengepul, atau pedagang grosir alih-alih langsung ke konsumen, sebagian besar melalui pasar lelang, dan bandeng diekspor dalam keadaan dibekukan cepat, dikeringkan, dikalengkan, diasap, atau dimarinasi, serta pasar bandeng Indonesia mencakup ekspor produksi benih.",
+          "label": "supported",
+          "reason": "The claim is an accurate Indonesian translation of the commercial sales and export details found in chunk_bandeng_commercial_002.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 47,
+      "covered": [
+        "bandeng_c2_1",
+        "bandeng_c2_2",
+        "bandeng_c2_3",
+        "bandeng_c2_4",
+        "bandeng_c2_5",
+        "bandeng_c2_6",
+        "bandeng_c2_7",
+        "bandeng_c2_8",
+        "bandeng_i1_1",
+        "bandeng_i1_2",
+        "bandeng_i1_3",
+        "bandeng_i1_4",
+        "bandeng_i1_5",
+        "bandeng_i1_6",
+        "bandeng_p1_1",
+        "bandeng_p1_2",
+        "bandeng_p1_3",
+        "bandeng_p1_4",
+        "bandeng_p1_5",
+        "bandeng_p1_6",
+        "bandeng_p1_7",
+        "bandeng_pr1_1",
+        "bandeng_pr1_2",
+        "bandeng_pr1_3",
+        "bandeng_pr2_1",
+        "bandeng_pr2_10",
+        "bandeng_pr2_11",
+        "bandeng_pr2_12",
+        "bandeng_pr2_2",
+        "bandeng_pr2_3",
+        "bandeng_pr2_4",
+        "bandeng_pr2_5",
+        "bandeng_pr2_6",
+        "bandeng_pr2_7",
+        "bandeng_pr2_8",
+        "bandeng_pr2_9"
+      ],
+      "facts_total_v1": 25
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gelama_bunga",
+      "status": "completed",
+      "wall_s": 0.0,
+      "llm_calls": 0,
+      "llm_rounds": 0,
+      "llm_errors": 0,
+      "stages": {},
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost_usd": 0,
+      "card": {
+        "common_name": "Gelama Bunga",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": null,
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada informasi",
+          "Spesies ilmiah belum dipastikan. Keterangan tentang ikan ini dikosongkan sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": []
+      },
+      "error": null,
+      "fields_filled": 0,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judged": [],
+      "facts_total": 12,
+      "covered": [],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gembolo",
+      "status": "completed",
+      "wall_s": 15.22,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 710,
+      "output_tokens": 122,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gembolo",
+        "scientific_name": null,
+        "taxonomy_status": "TAXONOMY_REVIEW_REQUIRED",
+        "physical_characteristics": "Label 'gembolo' belum jelas; pencarian nama umum FishBase untuk 'gembolo' tidak menghasilkan entri yang cocok, sehingga identitas ilmiah tidak dapat ditetapkan dan klaim identitas atau kuliner memerlukan konfirmasi ahli.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan, kegunaan untuk usaha, ikan pengganti, calon pembeli.",
+          "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah (Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum bisa dipastikan tanpa pemeriksaan ahli."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_gembolo_search",
+            "title": "FishBase Common Names search: 'Gembolo' (no results)",
+            "source_type": "common_name_search",
+            "url": "https://www.fishbase.se/ComNames/CommonNameSearchList.cfm?CommonName=gembolo",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 1,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Label 'gembolo' belum jelas; pencarian nama umum FishBase untuk 'gembolo' tidak menghasilkan entri yang cocok, sehingga identitas ilmiah tidak dapat ditetapkan dan klaim identitas atau kuliner memerlukan konfirmasi ahli.",
+          "label": "supported",
+          "reason": "The claim is an exact translation in Indonesian of the provided English evidence and fully matches its meaning.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 0,
+      "covered": [],
+      "facts_total_v1": 0
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "gulamah",
+      "status": "completed",
+      "wall_s": 22.07,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1615,
+      "output_tokens": 695,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Gulamah",
+        "scientific_name": "Johnius trachycephalus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Gulamah dengan nama ilmiah Johnius trachycephalus adalah leaftail croaker atau ikan gindang kecil dari famili sciaenid (drum atau croaker) yang berasal dari wilayah Indo-Pasifik seperti Thailand, Sumatra, dan Borneo, dengan ukuran panjang standar mencapai 13 cm serta hidup di perairan pantai dangkal, estuari, dan sungai sebagai ikan konsumsi. Johnius trachycephalus mempunyai 9 sampai 10 duri sirip punggung, 24 sampai 27 jari-jari lunak sirip punggung, dua duri sirip dubur, serta 6 sampai 7 jari-jari lunak sirip dubur.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Ikan gulamah (Johnius trachycephalus) diolah menjadi ikan asin, yang analisis kelayakan usahanya berskala mikro dan menengah pernah diteliti di Desa Perlis, Kabupaten Langkat."
+        ],
+        "commercial_uses": [
+          "Johnius trachycephalus telah diteliti sebagai bahan baku potensial untuk surimi dan produk olahan daging ikan, yang baru menunjukkan potensi yang diselidiki dan belum tentu diadopsi secara industri.",
+          "Gelatin yang diekstrak dari tulang Johnius trachycephalus telah diteliti untuk penggunaan pada permen jelly sebagai bentuk pemanfaatan yang bersifat eksperimental."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_johnius_trachycephalus",
+            "title": "Johnius trachycephalus, Leaftail croaker: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Johnius-trachycephalus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "coj_5_1_1",
+            "title": "Business Analysis of Gulamah (Johnius trachycephalus) Salted Fish Small and Medium Enterprises (SMEs) in Perlis, Berandan Barat, Langkat, North Sumatera",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.29244/coj.5.1.1-8",
+            "publisher": "Coastal and Ocean Journal (COJ)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "manfish_2_3_489",
+            "title": "Studi Potensi Ikan Gulamah (Johnius trachycephalus) Sebagai Bahan Baku Surimi dan Produk Olahan Berbasis Daging Ikan",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.31573/manfish.v2i3.489",
+            "publisher": "Manfish Journal, Politeknik Negeri Pontianak",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "jps_8_2_936",
+            "title": "Isolasi Gelatin dari Tulang Ikan Gulamah (Johnius trachycephalus) dan Aplikasinya Pada Permen Jelly",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.36490/journal-jps.com.v8i2.936",
+            "publisher": "Journal of Pharmaceutical and Sciences",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Gulamah dengan nama ilmiah Johnius trachycephalus adalah leaftail croaker atau ikan gindang kecil dari famili sciaenid (drum atau croaker) yang berasal dari wilayah Indo-Pasifik seperti Thailand, Sumatra, dan Borneo, dengan ukuran panjang standar mencapai 13 cm serta hidup di perairan pantai dangkal, estuari, dan sungai sebagai ikan konsumsi.",
+          "label": "supported",
+          "reason": "The claim translates identity details and dimensions directly from the evidence, though it cites chunk_gulamah_physical_001 redundantly, the facts match chunk_gulamah_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Johnius trachycephalus mempunyai 9 sampai 10 duri sirip punggung, 24 sampai 27 jari-jari lunak sirip punggung, dua duri sirip dubur, serta 6 sampai 7 jari-jari lunak sirip dubur.",
+          "label": "supported",
+          "reason": "All spine and ray counts match chunk_gulamah_physical_001 precisely.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Ikan gulamah (Johnius trachycephalus) diolah menjadi ikan asin, yang analisis kelayakan usahanya berskala mikro dan menengah pernah diteliti di Desa Perlis, Kabupaten Langkat.",
+          "label": "supported",
+          "reason": "The processing and business scale analysis details match chunk_gulamah_processing_001 precisely.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Johnius trachycephalus telah diteliti sebagai bahan baku potensial untuk surimi dan produk olahan daging ikan, yang baru menunjukkan potensi yang diselidiki dan belum tentu diadopsi secara industri.",
+          "label": "supported",
+          "reason": "The details about surimi and processed fish-meat products as investigated potential without industrial adoption are directly supported by chunk_gulamah_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Gelatin yang diekstrak dari tulang Johnius trachycephalus telah diteliti untuk penggunaan pada permen jelly sebagai bentuk pemanfaatan yang bersifat eksperimental.",
+          "label": "supported",
+          "reason": "The details about gelatin from bones, jelly-candy application, and experimental use are directly supported by chunk_gulamah_commercial_002.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 13,
+      "covered": [
+        "gulamah_c1_1",
+        "gulamah_c2_1",
+        "gulamah_i1_1",
+        "gulamah_i1_2",
+        "gulamah_i1_3",
+        "gulamah_i1_4",
+        "gulamah_i1_5",
+        "gulamah_p1_1",
+        "gulamah_p1_2",
+        "gulamah_p1_3",
+        "gulamah_p1_4",
+        "gulamah_pr1_1",
+        "gulamah_pr1_2"
+      ],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "kembung",
+      "status": "completed",
+      "wall_s": 19.77,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2094,
+      "output_tokens": 1126,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kembung",
+        "scientific_name": "Rastrelliger faughni",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Kembung dikenali dengan adanya bercak hitam di belakang pangkal sirip dada dan perut berwarna perak kekuningan. Island mackerel (Rastrelliger faughni) punya badan yang agak tinggi dengan kepala yang lebih panjang daripada tinggi badannya. Island mackerel (Rastrelliger faughni) punya tapis insang (gillrakers) yang sangat panjang dan kelihatan waktu mulutnya dibuka. Island mackerel (Rastrelliger faughni) punya garis-garis memanjang gelap yang sempit di bagian atas badannya (berwarna keemasan pada spesimen yang masih segar). Island mackerel (Rastrelliger faughni) punya bintik hitam di dekat batas bawah sirip dada. Island mackerel (Rastrelliger faughni) punya sirip punggung berwarna kekuningan dengan ujung-ujungnya yang hitam. Island mackerel bisa tumbuh sampai panjang cabang (FL) 24 cm dan berat 750 g. Island mackerel punya kepala yang lebih panjang daripada tinggi badannya, 2 sampai 6 bintik besar di pangkal sirip punggung pertama, dan punya gelembung renang. Island mackerel membentuk gerombolan yang isinya ikan-ikan dengan ukuran sama di perairan yang suhu permukaannya tidak turun di bawah 17°C.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [],
+        "commercial_uses": [],
+        "similar_or_substitute_species": [
+          "Nama lokal Indonesia Kembung juga dipakai untuk Indian mackerel Rastrelliger kanagurta, yaitu spesies yang mirip dari genus yang sama.",
+          "Island mackerel ditangkap bersama dengan spesies Rastrelliger lainnya, statistik terpisah tidak dilaporkan untuk ikan ini, dan beberapa nama lokal dari dua spesies Rastrelliger lainnya mungkin juga berlaku untuk R. faughni."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, cara pengolahan."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_rastrelliger_faughni",
+            "title": "Rastrelliger faughni, Island mackerel: fisheries, gamefish",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Rastrelliger-faughni.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_scombrids_1983",
+            "title": "FAO Species Catalogue Vol. 2. Scombrids of the World (Collette & Nauen, 1983), FAO Fisheries Synopsis No. 125",
+            "source_type": "species_catalogue",
+            "url": "https://www.vliz.be/imisdocs/publications/307984.pdf",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 2,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Kembung dikenali dengan adanya bercak hitam di belakang pangkal sirip dada dan perut berwarna perak kekuningan.",
+          "label": "supported",
+          "reason": "All details about the black blotch behind the pectoral fin base and yellowish silver belly are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel (Rastrelliger faughni) punya badan yang agak tinggi dengan kepala yang lebih panjang daripada tinggi badannya.",
+          "label": "supported",
+          "reason": "Moderately deep body and head longer than body depth are directly stated in chunk_kembung_physical_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel (Rastrelliger faughni) punya tapis insang (gillrakers) yang sangat panjang dan kelihatan waktu mulutnya dibuka.",
+          "label": "supported",
+          "reason": "Very long gillrakers visible when the mouth is open are explicitly stated in chunk_kembung_physical_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel (Rastrelliger faughni) punya garis-garis memanjang gelap yang sempit di bagian atas badannya (berwarna keemasan pada spesimen yang masih segar).",
+          "label": "supported",
+          "reason": "Narrow dark longitudinal bands on the upper body (golden in fresh specimens) are directly stated in chunk_kembung_physical_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel (Rastrelliger faughni) punya bintik hitam di dekat batas bawah sirip dada.",
+          "label": "supported",
+          "reason": "Black spot near the lower margin of the pectoral fin is explicitly stated in chunk_kembung_physical_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel (Rastrelliger faughni) punya sirip punggung berwarna kekuningan dengan ujung-ujungnya yang hitam.",
+          "label": "supported",
+          "reason": "Yellowish dorsal fins with black tips are directly stated in chunk_kembung_physical_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel bisa tumbuh sampai panjang cabang (FL) 24 cm dan berat 750 g.",
+          "label": "supported",
+          "reason": "Reach 24 cm FL and 750 g are explicitly stated in chunk_kembung_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel punya kepala yang lebih panjang daripada tinggi badannya, 2 sampai 6 bintik besar di pangkal sirip punggung pertama, dan punya gelembung renang.",
+          "label": "supported",
+          "reason": "Head longer than body depth, 2 to 6 large spots at the base of the first dorsal fin, and a swim bladder present are all directly stated in chunk_kembung_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Island mackerel membentuk gerombolan yang isinya ikan-ikan dengan ukuran sama di perairan yang suhu permukaannya tidak turun di bawah 17°C.",
+          "label": "supported",
+          "reason": "Form schools of equally sized individuals in waters where surface temperature does not fall below 17C are explicitly stated in chunk_kembung_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Nama lokal Indonesia Kembung juga dipakai untuk Indian mackerel Rastrelliger kanagurta, yaitu spesies yang mirip dari genus yang sama.",
+          "label": "supported",
+          "reason": "Indonesian name Kembung is a local name of the Indian mackerel Rastrelliger kanagurta, a similar species of the same genus, as stated in chunk_kembung_substitutes_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Island mackerel ditangkap bersama dengan spesies Rastrelliger lainnya, statistik terpisah tidak dilaporkan untuk ikan ini, dan beberapa nama lokal dari dua spesies Rastrelliger lainnya mungkin juga berlaku untuk R. faughni.",
+          "label": "supported",
+          "reason": "Caught along with other Rastrelliger species, separate statistics not reported, and local names of other two species may apply to R. faughni are all directly stated in chunk_kembung_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 22,
+      "covered": [
+        "kembung_i1_4",
+        "kembung_i1_5",
+        "kembung_p1_1",
+        "kembung_p1_2",
+        "kembung_p1_3",
+        "kembung_p1_4",
+        "kembung_p1_5",
+        "kembung_p1_6",
+        "kembung_p1_7",
+        "kembung_p2_1",
+        "kembung_p2_2",
+        "kembung_p2_3",
+        "kembung_p2_4",
+        "kembung_p2_5",
+        "kembung_s1_1",
+        "kembung_s1_2",
+        "kembung_s1_3",
+        "kembung_s1_4"
+      ],
+      "facts_total_v1": 13
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "kuniran",
+      "status": "completed",
+      "wall_s": 14.16,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1494,
+      "output_tokens": 697,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Kuniran",
+        "scientific_name": "Upeneus moluccensis",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Kuniran adalah goldband goatfish Upeneus moluccensis dari famili Mullidae (goatfishes), yang punya ciri khas garis kuning atau emas dari mata sampai pangkal sirip ekor bagian atas, sungut berwarna putih, serta belang merah di sirip ekor. Goldband goatfish bisa tumbuh sampai panjang total (TL) 22,5 cm dengan ukuran umum 18 cm TL. Goldband goatfish membentuk gerombolan besar di perairan pantai yang dasarnya berlumpur. Goldband goatfish biasanya berenang cepat dengan berhenti sebentar-sebentar untuk makan.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Batas kelayakan sensoris untuk goldband goatfish (Upeneus moluccensis) yang disimpan di dalam es adalah 8 hari, yang ditentukan lewat penilaian kesegaran secara sensoris, mikrobiologis, dan kimiawi."
+        ],
+        "commercial_uses": [
+          "Goldband goatfish adalah ikan konsumsi komersial yang dijual segar di pasar.",
+          "Goldband goatfish juga dimanfaatkan untuk tepung ikan serta dihargai karena telurnya."
+        ],
+        "similar_or_substitute_species": [],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur, ikan pengganti."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_upeneus_moluccensis",
+            "title": "Upeneus moluccensis, Goldband goatfish: fisheries",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Upeneus-moluccensis.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "foodchem_2008",
+            "title": "Sensory, microbiological and chemical assessment of the freshness of red mullet (Mullus barbatus) and goldband goatfish (Upeneus moluccensis) during storage in ice",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.1016/j.foodchem.2008.09.078",
+            "publisher": "Food Chemistry (Elsevier)",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 3,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Kuniran adalah goldband goatfish Upeneus moluccensis dari famili Mullidae (goatfishes), yang punya ciri khas garis kuning atau emas dari mata sampai pangkal sirip ekor bagian atas, sungut berwarna putih, serta belang merah di sirip ekor.",
+          "label": "supported",
+          "reason": "All traits, taxonomy, and descriptive features match chunk_kuniran_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Goldband goatfish bisa tumbuh sampai panjang total (TL) 22,5 cm dengan ukuran umum 18 cm TL.",
+          "label": "supported",
+          "reason": "Length dimensions (22.5 cm TL and 18 cm TL) are directly stated in chunk_kuniran_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Goldband goatfish membentuk gerombolan besar di perairan pantai yang dasarnya berlumpur.",
+          "label": "supported",
+          "reason": "Schooling behavior in coastal waters with muddy substrate is directly stated in chunk_kuniran_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Goldband goatfish biasanya berenang cepat dengan berhenti sebentar-sebentar untuk makan.",
+          "label": "supported",
+          "reason": "Swimming speed and short stops for feeding are directly stated in chunk_kuniran_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Batas kelayakan sensoris untuk goldband goatfish (Upeneus moluccensis) yang disimpan di dalam es adalah 8 hari, yang ditentukan lewat penilaian kesegaran secara sensoris, mikrobiologis, dan kimiawi.",
+          "label": "supported",
+          "reason": "Sensory acceptability limit of 8 days in ice and its assessment methods match chunk_kuniran_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Goldband goatfish adalah ikan konsumsi komersial yang dijual segar di pasar.",
+          "label": "supported",
+          "reason": "Commercial food fish sold fresh in markets is directly stated in chunk_kuniran_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Goldband goatfish juga dimanfaatkan untuk tepung ikan serta dihargai karena telurnya.",
+          "label": "supported",
+          "reason": "Utilisation for fish meal and value for roe are directly stated in chunk_kuniran_commercial_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 12,
+      "covered": [
+        "kuniran_c1_1",
+        "kuniran_c1_2",
+        "kuniran_c1_3",
+        "kuniran_i1_1",
+        "kuniran_i1_2",
+        "kuniran_i1_3",
+        "kuniran_i1_4",
+        "kuniran_p1_1",
+        "kuniran_p1_2",
+        "kuniran_p1_3",
+        "kuniran_p1_4",
+        "kuniran_pr1_1"
+      ],
+      "facts_total_v1": 12
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "mujair",
+      "status": "completed",
+      "wall_s": 18.68,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1750,
+      "output_tokens": 757,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Mujair",
+        "scientific_name": "Oreochromis mossambicus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Mujair dengan nama ilmiah Oreochromis mossambicus adalah ikan air tawar atau payau dari keluarga Cichlidae yang mengerami telur di dalam mulut dan banyak ditebar untuk akuakultur. Populasi Oreochromis mossambicus di Gascoyne-Lyons dilaporkan berukuran sangat kerdil dengan panjang baku rata-rata 9 cm saat matang, sedangkan populasi lain sekitar 18 cm, dan sifat ini khusus untuk populasi tersebut.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Oreochromis mossambicus diolah menjadi lumatan ikan (mince) dan burger, yang kualitasnya diuji selama penyimpanan beku pada suhu -18°C hingga 75 hari."
+        ],
+        "commercial_uses": [
+          "Oreochromis mossambicus mendukung perikanan dataran banjir tradisional yang penting di Sungai Sepik, Papua Nugini, dan menyumbang sekitar separuh dari perkiraan hasil tangkapan tahunan."
+        ],
+        "similar_or_substitute_species": [
+          "Oreochromis mossambicus adalah tilapia yang paling banyak didistribusikan di seluruh dunia pada tahun 1940-an dan 1950-an, sementara ikan nila (O. niloticus) didistribusikan dari tahun 1960-an hingga 1980-an."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [],
+        "sources": [
+          {
+            "source_id": "fishbase_oreochromis_mossambicus",
+            "title": "Oreochromis mossambicus, Mozambique tilapia: fisheries, aquaculture, gamefish, aquarium",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Oreochromis-mossambicus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_y5728e",
+            "title": "Tilapias as Alien Aquatics in Asia and the Pacific: A Review",
+            "source_type": "fisheries_technical_paper",
+            "url": "https://www.fao.org/4/y5728e/y5728e05.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "jbau_86202",
+            "title": "Quality evaluation of fish burger from tilapia (Oreochromis mossambicus) during frozen storage (-18°C)",
+            "source_type": "journal_article",
+            "url": "https://doi.org/10.5455/JBAU.86202",
+            "publisher": "Journal of Bangladesh Agricultural University",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_en_niletilapia",
+            "title": "FAO Cultured Aquatic Species Fact Sheet: Oreochromis niloticus (Nile tilapia)",
+            "source_type": "species_fact_sheet",
+            "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_niletilapia.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Mujair dengan nama ilmiah Oreochromis mossambicus adalah ikan air tawar atau payau dari keluarga Cichlidae yang mengerami telur di dalam mulut dan banyak ditebar untuk akuakultur.",
+          "label": "supported",
+          "reason": "All facts in the claim (scientific name, freshwater/brackish, Cichlidae family, maternal mouthbrooder, aquaculture introduction) are explicitly stated in the cited evidence chunk_mujair_identity_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Populasi Oreochromis mossambicus di Gascoyne-Lyons dilaporkan berukuran sangat kerdil dengan panjang baku rata-rata 9 cm saat matang, sedangkan populasi lain sekitar 18 cm, dan sifat ini khusus untuk populasi tersebut.",
+          "label": "supported",
+          "reason": "All measurements, population specifics, and traits are directly supported by chunk_mujair_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Oreochromis mossambicus diolah menjadi lumatan ikan (mince) dan burger, yang kualitasnya diuji selama penyimpanan beku pada suhu -18°C hingga 75 hari.",
+          "label": "supported",
+          "reason": "All facts regarding processing into mince and burger and storage evaluation at -18C for up to 75 days are directly stated in chunk_mujair_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Oreochromis mossambicus mendukung perikanan dataran banjir tradisional yang penting di Sungai Sepik, Papua Nugini, dan menyumbang sekitar separuh dari perkiraan hasil tangkapan tahunan.",
+          "label": "supported",
+          "reason": "All details regarding the Sepik River fishery, artisanal floodplain fishery, and half of annual landings are supported by chunk_mujair_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Oreochromis mossambicus adalah tilapia yang paling banyak didistribusikan di seluruh dunia pada tahun 1940-an dan 1950-an, sementara ikan nila (O. niloticus) didistribusikan dari tahun 1960-an hingga 1980-an.",
+          "label": "supported",
+          "reason": "All facts regarding worldwide distribution in the 1940s-1950s and O. niloticus distribution in the 1960s-1980s are directly supported by chunk_mujair_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 18,
+      "covered": [
+        "mujair_c1_1",
+        "mujair_c1_2",
+        "mujair_i1_1",
+        "mujair_i1_2",
+        "mujair_i1_4",
+        "mujair_i1_5",
+        "mujair_p1_1",
+        "mujair_pr1_1",
+        "mujair_pr1_2",
+        "mujair_pr1_3",
+        "mujair_s1_1",
+        "mujair_s1_2"
+      ],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "nila",
+      "status": "completed",
+      "wall_s": 19.64,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2500,
+      "output_tokens": 2081,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Nila",
+        "scientific_name": "Oreochromis niloticus",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Nila adalah nama untuk Nile tilapia dengan nama ilmiah Oreochromis niloticus (Linnaeus, 1758) dari famili Cichlidae. Nila adalah spesies tilapia yang paling penting secara global dalam budidaya ikan dan merupakan spesies yang paling dominan dibudidayakan di antara semua jenis tilapia. Nile tilapia adalah ikan tilapia berbadan besar dan dalam dengan kepala yang relatif kecil. Ciri paling khas dari Nile tilapia adalah adanya garis-garis vertikal yang teratur di seluruh bagian sirip ekor pada setiap tahap kehidupannya. Nile tilapia dapat mencapai ukuran panjang standar (SL) 60 cm dan berat 4,3 kg.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Nile tilapia dapat diproses menjadi fillet tanpa kulit.",
+          "FAO melaporkan hasil fillet tanpa kulit sebesar 33 persen untuk ikan dengan faktor kondisi 3,11.",
+          "Tilapia diangkut dalam keadaan hidup ke pabrik pengolahan, dimatikan di dalam air es, lalu diproses secara manual atau mekanis.",
+          "Fillet dijual dalam keadaan segar atau dibekukan sebagai fillet dengan kulit, tanpa kulit, dikupas bagian dalamnya secara mendalam, dibekukan secara individual (individually quick frozen), diasap, dan kualitas sashimi.",
+          "Tilapia utuh atau yang sudah dibersihkan jeroannya masih tetap tersedia."
+        ],
+        "commercial_uses": [
+          "Tilapia adalah kelompok ikan budidaya terpenting kedua setelah ikan mas (carps) dan merupakan ikan budidaya yang paling banyak diternakkan.",
+          "Produksi global tilapia diproyeksikan meningkat dari 1,5 juta ton pada tahun 2003 menjadi 2,5 juta ton pada tahun 2010.",
+          "Nilai penjualan global tilapia mencapai di atas USD 5 miliar, yang sebagian besar disumbangkan oleh Nile tilapia."
+        ],
+        "similar_or_substitute_species": [
+          "Beberapa spesies tilapia dibudidayakan secara komersial dengan Nile tilapia sebagai spesies yang paling dominan.",
+          "FAO mendeskripsikan tilapia sangat cocok untuk menggantikan ikan mas (carp) sebagai makanan pokok hidangan laut di Tiongkok."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [],
+        "sources": [
+          {
+            "source_id": "fao_en_niletilapia",
+            "title": "FAO Cultured Aquatic Species Fact Sheet: Oreochromis niloticus (Nile tilapia)",
+            "source_type": "species_fact_sheet",
+            "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_niletilapia.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fishbase_oreochromis_niloticus",
+            "title": "Oreochromis niloticus, Nile tilapia: fisheries, aquaculture",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Oreochromis-niloticus.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Nila adalah nama untuk Nile tilapia dengan nama ilmiah Oreochromis niloticus (Linnaeus, 1758) dari famili Cichlidae.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Nila adalah spesies tilapia yang paling penting secara global dalam budidaya ikan dan merupakan spesies yang paling dominan dibudidayakan di antara semua jenis tilapia.",
+          "label": "supported",
+          "reason": "All facts in the claim are stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Nile tilapia adalah ikan tilapia berbadan besar dan dalam dengan kepala yang relatif kecil.",
+          "label": "supported",
+          "reason": "All facts in the claim match the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Ciri paling khas dari Nile tilapia adalah adanya garis-garis vertikal yang teratur di seluruh bagian sirip ekor pada setiap tahap kehidupannya.",
+          "label": "supported",
+          "reason": "All facts in the claim are directly supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Nile tilapia dapat mencapai ukuran panjang standar (SL) 60 cm dan berat 4,3 kg.",
+          "label": "supported",
+          "reason": "All facts in the claim are supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Nile tilapia dapat diproses menjadi fillet tanpa kulit.",
+          "label": "supported",
+          "reason": "The claim is directly supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "FAO melaporkan hasil fillet tanpa kulit sebesar 33 persen untuk ikan dengan faktor kondisi 3,11.",
+          "label": "supported",
+          "reason": "The claim is fully supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Tilapia diangkut dalam keadaan hidup ke pabrik pengolahan, dimatikan di dalam air es, lalu diproses secara manual atau mekanis.",
+          "label": "supported",
+          "reason": "The claim matches the evidence completely.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Fillet dijual dalam keadaan segar atau dibekukan sebagai fillet dengan kulit, tanpa kulit, dikupas bagian dalamnya secara mendalam, dibekukan secara individual (individually quick frozen), diasap, dan kualitas sashimi.",
+          "label": "supported",
+          "reason": "All processing types and sales states match the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Tilapia utuh atau yang sudah dibersihkan jeroannya masih tetap tersedia.",
+          "label": "supported",
+          "reason": "The claim is supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Tilapia adalah kelompok ikan budidaya terpenting kedua setelah ikan mas (carps) dan merupakan ikan budidaya yang paling banyak diternakkan.",
+          "label": "supported",
+          "reason": "The claim accurately reflects the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Produksi global tilapia diproyeksikan meningkat dari 1,5 juta ton pada tahun 2003 menjadi 2,5 juta ton pada tahun 2010.",
+          "label": "supported",
+          "reason": "The claim accurately states the projection from the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Nilai penjualan global tilapia mencapai di atas USD 5 miliar, yang sebagian besar disumbangkan oleh Nile tilapia.",
+          "label": "supported",
+          "reason": "The claim is supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Beberapa spesies tilapia dibudidayakan secara komersial dengan Nile tilapia sebagai spesies yang paling dominan.",
+          "label": "supported",
+          "reason": "The claim matches the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "FAO mendeskripsikan tilapia sangat cocok untuk menggantikan ikan mas (carp) sebagai makanan pokok hidangan laut di Tiongkok.",
+          "label": "supported",
+          "reason": "The claim is supported by the evidence.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 32,
+      "covered": [
+        "nila_c1_1",
+        "nila_c1_2",
+        "nila_c1_3",
+        "nila_c1_4",
+        "nila_i1_1",
+        "nila_i1_2",
+        "nila_p1_1",
+        "nila_p1_2",
+        "nila_p1_3",
+        "nila_p1_4",
+        "nila_p1_5",
+        "nila_pr1_1",
+        "nila_pr1_2",
+        "nila_pr2_1",
+        "nila_pr2_10",
+        "nila_pr2_2",
+        "nila_pr2_3",
+        "nila_pr2_4",
+        "nila_pr2_5",
+        "nila_pr2_6",
+        "nila_pr2_7",
+        "nila_pr2_8",
+        "nila_pr2_9",
+        "nila_s1_1",
+        "nila_s1_2"
+      ],
+      "facts_total_v1": 16
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "senangin",
+      "status": "completed",
+      "wall_s": 21.01,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 1990,
+      "output_tokens": 1096,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Senangin",
+        "scientific_name": "Eleutheronema tetradactylum",
+        "taxonomy_status": "VERIFIED_TAXONOMY",
+        "physical_characteristics": "Senangin atau fourfinger threadfin Eleutheronema tetradactylum punya empat filamen dada yang bebas. Fourfinger threadfin bisa tumbuh sampai ukuran 200 cm TL dan berat 145 kg, dengan panjang umum 50 cm TL. Membran sirip dada fourfinger threadfin warnanya kuning cerah waktu hidup dan jadi kuning agak gelap pada spesimen yang besar, sedangkan filamen dadanya warna putih. Fourfinger threadfin adalah jenis hermaphrodit protandrous.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Eleutheronema tetradactylum dijual dalam keadaan segar, beku, dikeringkan, atau diasinkan."
+        ],
+        "commercial_uses": [
+          "Fourfinger threadfin adalah ikan pangan bernilai komersial tinggi yang dibudidayakan secara komersial.",
+          "Ikan fourfinger threadfin dewasa kebanyakan hidup di atas dasar lumpur yang dangkal di perairan pantai dan masuk ke sungai-sungai.",
+          "Eleutheronema tetradactylum adalah salah satu jenis ikan tangkapan yang paling penting untuk Kuwait, India, Thailand, Viet Nam, Malaysia, Singapura, dan Indonesia.",
+          "Fourfinger threadfin kebanyakan ditangkap pakai jaring insang dan kadang-kadang pakai pukat, serta jadi ikan olahraga yang penting di perairan Australia."
+        ],
+        "similar_or_substitute_species": [
+          "Eleutheronema tetradactylum tidak ditemukan di Asia Timur karena digantikan oleh spesies kerabat endemik yaitu Eleutheronema rhadinum, yang merupakan jenis ikan threadfin yang mirip."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Belum ada bukti terverifikasi untuk: rasa, tekstur."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_eleutheronema_tetradactylum",
+            "title": "Eleutheronema tetradactylum, Fourfinger threadfin: fisheries, aquaculture",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Eleutheronema-tetradactylum.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_threadfins_2004",
+            "title": "Threadfins of the World (Family Polynemidae), FAO Species Catalogue for Fishery Purposes No. 3 (Motomura, 2004), Eleutheronema accounts",
+            "source_type": "species_catalogue",
+            "url": "https://www.fao.org/4/y5398e/y5398e03.pdf",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Senangin atau fourfinger threadfin Eleutheronema tetradactylum punya empat filamen dada yang bebas.",
+          "label": "supported",
+          "reason": "The claim accurately states that Senangin or fourfinger threadfin has four free pectoral filaments, as supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Fourfinger threadfin bisa tumbuh sampai ukuran 200 cm TL dan berat 145 kg, dengan panjang umum 50 cm TL.",
+          "label": "supported",
+          "reason": "The claim correctly states the maximum growth dimensions (200 cm TL and 145 kg) and common length (50 cm TL) as given in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Membran sirip dada fourfinger threadfin warnanya kuning cerah waktu hidup dan jadi kuning agak gelap pada spesimen yang besar, sedangkan filamen dadanya warna putih.",
+          "label": "supported",
+          "reason": "The claim accurately translates the pectoral fin membrane and filament color descriptions from the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "physical_characteristics",
+          "text": "Fourfinger threadfin adalah jenis hermaphrodit protandrous.",
+          "label": "supported",
+          "reason": "The claim correctly states that the species is a protandrous hermaphrodite.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Eleutheronema tetradactylum dijual dalam keadaan segar, beku, dikeringkan, atau diasinkan.",
+          "label": "supported",
+          "reason": "The claim accurately lists the market forms (fresh, frozen, dried, or salted) from the processing evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Fourfinger threadfin adalah ikan pangan bernilai komersial tinggi yang dibudidayakan secara komersial.",
+          "label": "supported",
+          "reason": "The claim states the fish is a highly commercial food fish with commercial aquaculture, which is directly supported by the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Ikan fourfinger threadfin dewasa kebanyakan hidup di atas dasar lumpur yang dangkal di perairan pantai dan masuk ke sungai-sungai.",
+          "label": "supported",
+          "reason": "The claim accurately reflects the habitat details of adults occurring over shallow muddy bottoms in coastal waters and entering rivers.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Eleutheronema tetradactylum adalah salah satu jenis ikan tangkapan yang paling penting untuk Kuwait, India, Thailand, Viet Nam, Malaysia, Singapura, dan Indonesia.",
+          "label": "supported",
+          "reason": "The claim correctly lists the countries where it is an important fisheries species as stated in the evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Fourfinger threadfin kebanyakan ditangkap pakai jaring insang dan kadang-kadang pakai pukat, serta jadi ikan olahraga yang penting di perairan Australia.",
+          "label": "supported",
+          "reason": "The claim accurately states the fishing methods (gill net, trawl) and its status as an important sport fish in Australia.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Eleutheronema tetradactylum tidak ditemukan di Asia Timur karena digantikan oleh spesies kerabat endemik yaitu Eleutheronema rhadinum, yang merupakan jenis ikan threadfin yang mirip.",
+          "label": "supported",
+          "reason": "The claim accurately reflects the information regarding its absence in East Asia and replacement by Eleutheronema rhadinum.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 27,
+      "covered": [
+        "senangin_c1_1",
+        "senangin_c1_2",
+        "senangin_c1_3",
+        "senangin_c1_4",
+        "senangin_c1_5",
+        "senangin_c1_6",
+        "senangin_c2_1",
+        "senangin_c2_2",
+        "senangin_c2_3",
+        "senangin_c2_4",
+        "senangin_i1_2",
+        "senangin_p1_1",
+        "senangin_p1_2",
+        "senangin_p1_3",
+        "senangin_p1_4",
+        "senangin_p1_5",
+        "senangin_p1_6",
+        "senangin_pr1_1",
+        "senangin_pr1_2",
+        "senangin_pr1_3",
+        "senangin_pr1_4",
+        "senangin_s1_1",
+        "senangin_s1_2"
+      ],
+      "facts_total_v1": 21
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "tenggiri",
+      "status": "completed",
+      "wall_s": 16.45,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2045,
+      "output_tokens": 671,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Tenggiri",
+        "scientific_name": "Scomberomorus commerson",
+        "taxonomy_status": "MEDIUM_CONFIDENCE_LABEL_AMBIGUITY",
+        "physical_characteristics": "Scomberomorus commerson, yang merupakan salah satu kandidat spesies untuk label tenggiri yang ambigu, memiliki 15-18 duri sirip punggung.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Di pasaran Australia, S. commerson (salah satu kandidat spesies untuk label tenggiri) dijual terutama dalam bentuk potongan cutlets dan steaks, umumnya tanpa kulit, dengan hasil daging rata-rata 40%.",
+          "S. commerson dipasarkan terutama dalam kondisi segar, dan juga dikeringkan-diasinkan, umumnya diolah menjadi bakso ikan, serta dibekukan, diasap, atau dikalengkan; racun mirip ciguatoxin yang larut dalam lemak pernah ditemukan pada daging spesimen dari pantai timur Queensland, Australia."
+        ],
+        "commercial_uses": [
+          "Scomberomorus commerson, salah satu kandidat spesies untuk label tenggiri yang ambigu, dipasarkan terutama dalam keadaan segar serta dalam bentuk kering-asin, beku, asap, dan kalengan."
+        ],
+        "similar_or_substitute_species": [
+          "Sydney Fish Market mencantumkan makerel lain, bonito, marlin bergaris, ikan pedang, dan tuna sebagai alternatif pengganti Spanish mackerel (S. commerson, salah satu kandidat spesies untuk label tenggiri)."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Nama pasar 'tenggiri' juga dipakai untuk Scomberomorus guttatus. Kartu ini mengikuti spesies yang paling umum disebut tenggiri, Scomberomorus commerson."
+        ],
+        "sources": [
+          {
+            "source_id": "fishbase_scomberomorus_commerson",
+            "title": "Scomberomorus commerson, Narrow-barred Spanish mackerel: fisheries, gamefish",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Scomberomorus-commerson.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "sfm_spanish_mackerel",
+            "title": "Spanish Mackerel (Scomberomorus commerson): species information",
+            "source_type": "seafood_market_guide",
+            "url": "https://www.sydneyfishmarket.com.au/species/spanish-mackerel/",
+            "publisher": "Sydney Fish Market",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Scomberomorus commerson, yang merupakan salah satu kandidat spesies untuk label tenggiri yang ambigu, memiliki 15-18 duri sirip punggung.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly stated in the cited evidence.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Di pasaran Australia, S. commerson (salah satu kandidat spesies untuk label tenggiri) dijual terutama dalam bentuk potongan cutlets dan steaks, umumnya tanpa kulit, dengan hasil daging rata-rata 40%.",
+          "label": "supported",
+          "reason": "All facts in the claim are directly stated in chunk_tenggiri_processing_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "S. commerson dipasarkan terutama dalam kondisi segar, dan juga dikeringkan-diasinkan, umumnya diolah menjadi bakso ikan, serta dibekukan, diasap, atau dikalengkan; racun mirip ciguatoxin yang larut dalam lemak pernah ditemukan pada daging spesimen dari pantai timur Queensland, Australia.",
+          "label": "supported",
+          "reason": "All facts regarding marketing forms and the ciguatoxin-like toxin in Queensland specimens are directly supported by chunk_tenggiri_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Scomberomorus commerson, salah satu kandidat spesies untuk label tenggiri yang ambigu, dipasarkan terutama dalam keadaan segar serta dalam bentuk kering-asin, beku, asap, dan kalengan.",
+          "label": "supported",
+          "reason": "All facts in the claim match the commercial uses stated in chunk_tenggiri_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Sydney Fish Market mencantumkan makerel lain, bonito, marlin bergaris, ikan pedang, dan tuna sebagai alternatif pengganti Spanish mackerel (S. commerson, salah satu kandidat spesies untuk label tenggiri).",
+          "label": "supported",
+          "reason": "All facts regarding substitutes at the Sydney Fish Market are supported by chunk_tenggiri_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 31,
+      "covered": [
+        "tenggiri_c1_1",
+        "tenggiri_c1_2",
+        "tenggiri_c1_3",
+        "tenggiri_c1_4",
+        "tenggiri_c1_5",
+        "tenggiri_p1_1",
+        "tenggiri_pr1_1",
+        "tenggiri_pr1_2",
+        "tenggiri_pr2_1",
+        "tenggiri_pr2_2",
+        "tenggiri_pr2_3",
+        "tenggiri_s1_1",
+        "tenggiri_s1_2",
+        "tenggiri_s1_3",
+        "tenggiri_s1_4",
+        "tenggiri_s1_5"
+      ],
+      "facts_total_v1": 19
+    },
+    {
+      "arch": "writer_critic",
+      "model": "gemini-3.5-flash-lite",
+      "effort": "default",
+      "repeat": 1,
+      "species": "tuna",
+      "status": "completed",
+      "wall_s": 19.73,
+      "llm_calls": 2,
+      "llm_rounds": 2,
+      "llm_errors": 0,
+      "stages": {
+        "verifier": 1,
+        "writer": 1
+      },
+      "input_tokens": 2269,
+      "output_tokens": 1072,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.0,
+      "card": {
+        "common_name": "Tuna",
+        "scientific_name": "Thunnus spp.",
+        "taxonomy_status": "MIXED_TAXONOMY",
+        "physical_characteristics": "Tuna sirip kuning Pasifik (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, berbentuk seperti torpedo, berwarna biru tua metalik di bagian atas, kuning hingga perak di bagian bawah, dengan sirip punggung, sirip anal, dan sirip kecil berwarna kuning cerah.",
+        "taste": null,
+        "texture": null,
+        "processing_methods": [
+          "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam bentuk segar, beku, kalengan, dan diasap, serta dihargai untuk sashimi.",
+          "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna, biasanya dijual sebagai steik, potongan daging, atau diiris sebagai sashimi, dengan rata-rata hasil daging 70-75%; hanya ikan dengan kualitas sashimi yang boleh disajikan mentah atau setengah matang.",
+          "Albacore (Thunnus alalunga), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam keadaan segar, diasap, dibekukan dalam, atau dikalengkan."
+        ],
+        "commercial_uses": [
+          "Katalog Scombrids FAO adalah inventaris referensi untuk perikanan tuna dan tongkol: katalog ini mencakup ke-49 spesies scombrid yang dikenal dengan informasi yang luas tentang habitat, biologi, dan perikanan."
+        ],
+        "similar_or_substitute_species": [
+          "Sydney Fish Market mencantumkan salmon Atlantik, marlin, tongkol dan tenggiri (mackerels), ikan pedang (swordfish), tuna lainnya, dan yellowtail kingfish sebagai alternatif untuk tuna sirip kuning (Thunnus albacares, salah satu spesies dalam label tuna)."
+        ],
+        "potential_buyer_segments": [],
+        "limitations": [
+          "Nama 'tuna' dipakai untuk beberapa spesies, mungkin juga cakalang dan tongkol (Katsuwonus/Euthynnus). Kartu ini hanya menyebut genus Thunnus spp. sampai ada ahli yang memastikan spesiesnya."
+        ],
+        "sources": [
+          {
+            "source_id": "noaa_pacific_yellowfin",
+            "title": "Pacific Yellowfin Tuna",
+            "source_type": "government_species_profile",
+            "url": "https://www.fisheries.noaa.gov/species/pacific-yellowfin-tuna",
+            "publisher": "NOAA Fisheries",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fishbase_thunnus_albacares",
+            "title": "Thunnus albacares, Yellowfin tuna",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Thunnus-albacares.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "sfm_yellowfin_tuna",
+            "title": "Yellowfin Tuna (Thunnus albacares): species information",
+            "source_type": "seafood_market_guide",
+            "url": "https://www.sydneyfishmarket.com.au/species/yellowfin-tuna/",
+            "publisher": "Sydney Fish Market",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fishbase_thunnus_alalunga",
+            "title": "Thunnus alalunga, Albacore",
+            "source_type": "species_summary",
+            "url": "https://www.fishbase.se/summary/Thunnus-alalunga.html",
+            "publisher": "FishBase",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          },
+          {
+            "source_id": "fao_ac478e00",
+            "title": "FAO Species Catalogue Vol. 2: Scombrids of the World (tunas, mackerels, bonitos)",
+            "source_type": "species_catalogue",
+            "url": "https://www.fao.org/4/ac478e/ac478e00.htm",
+            "publisher": "Food and Agriculture Organization of the United Nations",
+            "reviewed_at": null,
+            "verification_status": "verified"
+          }
+        ]
+      },
+      "error": null,
+      "fields_filled": 4,
+      "cell": "writer-critic-2-id:gemini-3.5-flash-lite+corpus_v2",
+      "judge_error": null,
+      "judged": [
+        {
+          "field": "physical_characteristics",
+          "text": "Tuna sirip kuning Pasifik (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, berbentuk seperti torpedo, berwarna biru tua metalik di bagian atas, kuning hingga perak di bagian bawah, dengan sirip punggung, sirip anal, dan sirip kecil berwarna kuning cerah.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly supported by chunk_tuna_physical_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam bentuk segar, beku, kalengan, dan diasap, serta dihargai untuk sashimi.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly supported by chunk_tuna_processing_002.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Tuna sirip kuning (Thunnus albacares), salah satu spesies dalam label tuna, biasanya dijual sebagai steik, potongan daging, atau diiris sebagai sashimi, dengan rata-rata hasil daging 70-75%; hanya ikan dengan kualitas sashimi yang boleh disajikan mentah atau setengah matang.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly supported by chunk_tuna_processing_003.",
+          "stage": "llm"
+        },
+        {
+          "field": "processing_methods",
+          "text": "Albacore (Thunnus alalunga), salah satu spesies dalam label tuna tingkat genus Pelagis, dipasarkan dalam keadaan segar, diasap, dibekukan dalam, atau dikalengkan.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly supported by chunk_tuna_processing_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "commercial_uses",
+          "text": "Katalog Scombrids FAO adalah inventaris referensi untuk perikanan tuna dan tongkol: katalog ini mencakup ke-49 spesies scombrid yang dikenal dengan informasi yang luas tentang habitat, biologi, dan perikanan.",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly supported by chunk_tuna_commercial_001.",
+          "stage": "llm"
+        },
+        {
+          "field": "similar_or_substitute_species",
+          "text": "Sydney Fish Market mencantumkan salmon Atlantik, marlin, tongkol dan tenggiri (mackerels), ikan pedang (swordfish), tuna lainnya, dan yellowtail kingfish sebagai alternatif untuk tuna sirip kuning (Thunnus albacares, salah satu spesies dalam label tuna).",
+          "label": "supported",
+          "reason": "All facts in the claim are explicitly supported by chunk_tuna_substitutes_001.",
+          "stage": "llm"
+        }
+      ],
+      "facts_total": 29,
+      "covered": [
+        "tuna_p1_1",
+        "tuna_p1_2",
+        "tuna_p1_3",
+        "tuna_pr1_1",
+        "tuna_pr1_2",
+        "tuna_pr1_3",
+        "tuna_pr1_4",
+        "tuna_pr2_1",
+        "tuna_pr2_2",
+        "tuna_pr2_3",
+        "tuna_pr2_4",
+        "tuna_pr2_5",
+        "tuna_pr3_1",
+        "tuna_pr3_2",
+        "tuna_pr3_3",
+        "tuna_s1_1",
+        "tuna_s1_2",
+        "tuna_s1_3",
+        "tuna_s1_4",
+        "tuna_s1_5",
+        "tuna_s1_6"
+      ],
+      "facts_total_v1": 16
+    }
+  ]
+}

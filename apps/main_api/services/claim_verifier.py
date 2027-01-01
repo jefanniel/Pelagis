@@ -211,7 +211,7 @@ def verify(claims: list[Claim], evidence: list[RetrievedChunk], llm, known_binom
         v = verdicts.get(c.id)
         label = v.get("label") if v else None
         if label in ("supported", "inferred", "unsupported"):
-            # "alasan" is the Indonesian-era key; still read so replayed replies parse.
+            # "alasan" is the key of an earlier prompt; still read so replayed replies parse.
             c.label, c.reason = label, str(v.get("reason") or v.get("alasan") or "")[:300]
         else:
             c.label, c.reason = "unsupported", "the verifier gave no label"

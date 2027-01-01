@@ -70,29 +70,29 @@ def fold_words(values: list[str]) -> set[str]:
 # --- Controlled vocabulary -------------------------------------------------
 #
 # A buyer picks "fried"; a card says "Fried", "Deep-fried" or "suitable for
-# frying"; an older card written in Indonesian says "Goreng". Exact word
+# frying"; a card written in Indonesian says "Goreng". Exact word
 # matching misses all but the first. Each group maps every form we expect to
 # one canonical term. Forms are listed explicitly rather than derived, because
 # a derived stem collides ("canned" -> "can", as in "can be grilled").
-# Indonesian forms stay so snapshots published before the switch to English
-# cards keep matching.
+# Cards are written in Indonesian; the English forms are what the form saves and
+# what snapshots published before the switch to Indonesian say.
 _CONCEPTS: dict[str, tuple[str, ...]] = {
     # How the fish is used or cooked.
     "fried": ("fry", "fried", "frying", "fries", "goreng", "digoreng", "gorengan"),
     "grilled": ("grill", "grilled", "grilling", "grills", "barbecue", "barbecued", "bbq",
-                "broil", "broiled", "roast", "roasted", "roasting", "bakar", "dibakar"),
+                "broil", "broiled", "roast", "roasted", "roasting", "bakar", "dibakar", "panggang", "dipanggang"),
     "fillet": ("fillet", "fillets", "filleted", "filleting", "filet", "filets", "loin", "loins"),
     "smoked": ("smoke", "smoked", "smoking", "asap", "diasap", "pengasapan", "asapan"),
     "steamed": ("steam", "steamed", "steaming", "pepes", "kukus", "dikukus"),
     "boiled": ("boil", "boiled", "boiling", "poach", "poached", "poaching", "braise", "braised",
-               "braising", "stew", "stewed", "pindang"),
+               "braising", "stew", "stewed", "pindang", "rebus", "direbus"),
     "ball": ("ball", "balls", "meatball", "meatballs", "bakso"),
     "surimi": ("surimi", "paste", "otak"),
-    "curry": ("curry", "curries", "curried", "gulai"),
-    "soup": ("soup", "soups", "broth", "sup"),
-    "canned": ("canned", "canning", "cannery", "canneries", "tinned", "pengalengan", "kaleng"),
-    "frozen": ("frozen", "freeze", "freezing", "beku"),
-    "salted": ("salted", "salting", "cured", "asin"),
+    "curry": ("curry", "curries", "curried", "gulai", "kari"),
+    "soup": ("soup", "soups", "broth", "sup", "sop"),
+    "canned": ("canned", "canning", "cannery", "canneries", "tinned", "pengalengan", "kaleng", "kalengan", "dikalengkan"),
+    "frozen": ("frozen", "freeze", "freezing", "beku", "dibekukan"),
+    "salted": ("salted", "salting", "cured", "asin", "diasinkan"),
     "raw": ("raw", "sashimi", "sushi"),
     "cracker": ("cracker", "crackers", "kerupuk", "krupuk"),
     # Taste and texture.
@@ -175,6 +175,9 @@ def _stem(word: str) -> str:
 
 def normalise_word(word: str) -> str:
     folded = word.casefold()
+    # Indonesian "dagingnya" (its flesh) is "daging".
+    if (base := folded.removesuffix("nya")) in _CANONICAL:
+        return _CANONICAL[base]
     return _CANONICAL.get(folded) or _CANONICAL.get(_stem(folded)) or _stem(folded)
 
 

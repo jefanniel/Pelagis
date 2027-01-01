@@ -65,7 +65,7 @@ def test_critic_llm_outage_never_upgrades():
 
 def test_writer_with_no_evidence_returns_empty_card():
     out = orchestrator.writer_node({"refined_evidence": []}, None, NILA)
-    assert out["final_card"].limitations[0] == "No information available yet"
+    assert out["final_card"].limitations[0] == "Belum ada informasi"
 
 
 def test_writer_keeps_only_supported_claims():

@@ -14,6 +14,7 @@ import math
 
 from apps.main_api.contracts import RetrievedChunk
 from apps.main_api.services.embeddings import E5_DIMENSION, E5_MODEL_NAME
+from apps.main_api.services.unresolved import is_unresolved
 
 # Knowledge-card evidence (R1, W9, W8). A species slice is 1 to 7 chunks and
 # about 1,000 tokens at most, so the whole verified slice fits one prompt and
@@ -69,7 +70,10 @@ class VerifiedRetriever:
     def card_evidence(self, species_id: str, query: str) -> list[RetrievedChunk]:
         """Evidence for one knowledge card: the whole verified species slice when
         it has at most FULL_CONTEXT_MAX chunks, ordered by category then
-        distance; otherwise the ranked, category-first selection."""
+        distance; otherwise the ranked, category-first selection. None for a
+        species that is not confirmed: its passages may describe another fish."""
+        if is_unresolved(species_id):
+            return []
         if self._embedder.model_name != E5_MODEL_NAME:
             raise ValueError(
                 f"embedder model must be {E5_MODEL_NAME!r}, got {self._embedder.model_name!r}"

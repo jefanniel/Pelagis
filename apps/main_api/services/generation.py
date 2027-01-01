@@ -23,12 +23,13 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from apps.main_api.contracts import RetrievedChunk, SpeciesRecord
 from apps.main_api.errors import InvalidGeneratedKnowledge, OpenCodeUnavailable
+from apps.main_api.services.unresolved import UNRESOLVED, UNRESOLVED_STATUS, is_unresolved
 
 SYSTEM_PROMPT = (
     Path(__file__).resolve().parents[1] / "prompts" / "knowledge_card_system.txt"
 ).read_text(encoding="utf-8")
 # First limitation of a card built with no evidence at all.
-NO_INFORMATION = "No information available yet"
+NO_INFORMATION = "Belum ada informasi"
 
 
 class GeneratedCitation(BaseModel):
@@ -187,21 +188,20 @@ class KnowledgeResponse(BaseModel):
 TAXONOMY_GUARDRAILS: dict[str, tuple[str | None, str]] = {
     "tuna": (
         "Thunnus spp.",
-        "The common name 'tuna' covers several species (possibly also skipjack or "
-        "bonito, Katsuwonus/Euthynnus); taxonomy is locked at the genus Thunnus spp. "
-        "until expert verification.",
+        "Nama 'tuna' dipakai untuk beberapa spesies, mungkin juga cakalang dan tongkol "
+        "(Katsuwonus/Euthynnus). Kartu ini hanya menyebut genus Thunnus spp. sampai "
+        "ada ahli yang memastikan spesiesnya.",
     ),
     "gembolo": (
         None,
-        "The market name 'gembolo' is ambiguous: it refers to different species by "
-        "region (Rastrelliger spp., Selaroides leptolepis, Caranx spp.); the scientific "
-        "name cannot be confirmed without expert identification.",
+        "Nama pasar 'gembolo' dipakai untuk ikan yang berbeda di tiap daerah "
+        "(Rastrelliger spp., Selaroides leptolepis, Caranx spp.). Nama ilmiahnya belum "
+        "bisa dipastikan tanpa pemeriksaan ahli.",
     ),
     "tenggiri": (
         "Scomberomorus commerson",
-        "The market name 'tenggiri' is also used for Scomberomorus guttatus "
-        "(Indo-Pacific king mackerel); this card follows its main vernacular species, "
-        "Scomberomorus commerson.",
+        "Nama pasar 'tenggiri' juga dipakai untuk Scomberomorus guttatus. Kartu ini "
+        "mengikuti spesies yang paling umum disebut tenggiri, Scomberomorus commerson.",
     ),
 }
 
@@ -210,6 +210,8 @@ def _relational_identity(species: SpeciesRecord) -> tuple[str, str | None, str, 
     """Relational taxonomy always wins over the LLM: common name, scientific
     name, and status come from the species record, with per-label guardrails
     applied and their limitations appended."""
+    if is_unresolved(species.normalized_label):
+        return species.common_name_id, None, UNRESOLVED_STATUS, [UNRESOLVED[species.normalized_label]]
     scientific_name = species.scientific_name
     limitations: list[str] = []
     if species.normalized_label in TAXONOMY_GUARDRAILS:
