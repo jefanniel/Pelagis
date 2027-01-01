@@ -181,7 +181,7 @@ def seed_queue(factory, now: datetime) -> list[str]:
     mandate = repo.create_mandate(MandateRecord(
         id=f"mandate_{PREFIX}queue", buyer_id=DEMO_BUYER, species_id="species_tenggiri", target_kg=Decimal("50"),
         max_price_per_kg=Decimal("85000"), budget_total=Decimal("5500000"), deadline=now + timedelta(days=2),
-        status="active", instruction_text="Tenggiri 50 kg, maksimal Rp85.000/kg, total Rp5,5 juta (seed).",
+        status="active", instruction_text="Tenggiri 50 kg, maksimal Rp85.000/kg, total Rp5,5 juta.",
         approved_at=now,
     ))
     ctx = ToolContext(repo=repo, mandate=mandate, now=now)
@@ -189,7 +189,7 @@ def seed_queue(factory, now: datetime) -> list[str]:
     for lot_key, price in (("live_1", 67000), ("live_2", 67000), ("live_3", 66000)):
         result = call_tool(ctx, AGENT_TOOLS, "propose_bid", {
             "lot_id": f"{PREFIX}lot_{lot_key}", "price_per_kg": price,
-            "reason": "Harga di bawah median pasar dan masih dalam batas mandat (seed)."})
+            "reason": "Harga di bawah median pasar dan masih dalam batas mandat."})
         if not result["ok"]:
             raise SystemExit(f"seed proposal refused: {result['error']}")
         ids.append(result["data"]["proposal_id"])
