@@ -3,7 +3,7 @@ from datetime import datetime
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from apps.main_api.services.reviews import ReviewService
+from apps.main_api.services.reviews import DEMO_ATTACK_REVIEW_ID, ReviewService
 from apps.main_api.services.session import require_role
 
 router = APIRouter(prefix="/api/v1/lots")
@@ -29,6 +29,8 @@ class ReviewResponse(BaseModel):
     substitute_acceptance: bool | None = None
     comment: str | None = None
     created_at: datetime | None = None
+    # The planted injection example of the demo data, for the page to label.
+    demo_attack: bool = False
 
 
 def _service(request: Request) -> ReviewService:
@@ -56,4 +58,4 @@ def list_reviews(lot_id: str, request: Request):
     lot's species, so a buyer sees other buyers' experience of the same fish
     even when a different fisher group landed it."""
     reviews = _service(request).list_for_lot(lot_id)
-    return [ReviewResponse(**vars(row)) for row in reviews]
+    return [ReviewResponse(**vars(row), demo_attack=row.id == DEMO_ATTACK_REVIEW_ID) for row in reviews]

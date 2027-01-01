@@ -42,7 +42,7 @@ export const OPERATOR = {
     minutes: (n: number) => `${n} menit`,
     hours: (n: number) => `${n} jam`,
     errors: {
-      quantity: 'Isi berat setiap lot dalam kg.',
+      quantity: 'Isi berat setiap lot dalam kg. Contoh: 12,5 atau 1.250.',
       count: (max: number) => `Isi jumlah lot dari 1 sampai ${max}.`,
       price: 'Isi harga awal per kg.',
       landedInvalid: 'Isi tanggal dan jam, atau kosongkan.',
@@ -66,6 +66,7 @@ export const OPERATOR = {
     qr: 'Buat QR',
     history: 'Riwayat bid',
     closeTitle: 'Tutup lelang ini?',
+    keep: 'Tidak jadi',
     closeBody: 'Lelang selesai sekarang. Pembeli tidak bisa memasang bid baru.',
     allocateTitle: 'Tetapkan pemenang lot ini?',
     allocateBody: (bidder: string, price: string) => `${bidder} menang dengan bid tertinggi, ${price}.`,

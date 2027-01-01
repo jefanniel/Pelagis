@@ -31,7 +31,8 @@ python -m scripts.seed_agent_demo --reset
 
 This creates six live lots with long auctions, seven allocated price-history lots bought by
 `buyer_bot_*` (so the market price line has data), and two Tenggiri reviews. One review is the
-injection text. All of it is labelled `demo_` and is not real catch data.
+injection text, which visitors see labelled "Contoh serangan untuk demo"; the agent never gets that
+label. All of it is labelled `demo_` and is not real catch data.
 
 Sign in as the demo buyer (`dewi` / `demo`) on a phone-sized window. Before recording, check the
 API's health endpoint and that the model answers: `python -m scripts.agent_smoke_test`.

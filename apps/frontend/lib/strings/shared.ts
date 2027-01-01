@@ -30,7 +30,7 @@ const EN = {
     notMetPrefix: 'Not met: ',
   },
   species: {
-    verified: 'Verified',
+    verified: 'Species confirmed by the operator',
     unresolved: 'Scientific species not confirmed yet',
     photoOf: (name: string) => `Photo of ${name}`,
     illustrationFor: (name: string) => `Illustration for ${name}`,
@@ -38,6 +38,7 @@ const EN = {
   card: {
     verified: 'Verified knowledge',
     sample: 'Sample card',
+    onlyProtein: 'Only the protein value has a source, named under the value.',
     reference: 'Pelagis reference notes',
     unavailable: 'Knowledge not yet available',
     taste: 'Taste',
@@ -68,6 +69,7 @@ const EN = {
     intro: 'From other buyers who have used this fish. Not verified knowledge.',
     empty: 'No reviews for this fish yet.',
     substitute: 'Works as a substitute',
+    demoAttack: 'Attack example for the demo',
     rated: (value: string) => `Rated ${value} out of 5`,
   },
   qr: {
@@ -142,7 +144,7 @@ const ID: SharedStrings = {
     notMetPrefix: 'Belum terpenuhi: ',
   },
   species: {
-    verified: 'Terverifikasi',
+    verified: 'Jenis dikonfirmasi petugas',
     unresolved: 'Spesies ilmiah belum dipastikan',
     photoOf: (name) => `Foto ${name}`,
     illustrationFor: (name) => `Ilustrasi untuk ${name}`,
@@ -150,6 +152,7 @@ const ID: SharedStrings = {
   card: {
     verified: 'Informasi terverifikasi',
     sample: 'Kartu contoh',
+    onlyProtein: 'Hanya angka protein yang punya sumber. Sumbernya tertulis di bawah angka itu.',
     reference: 'Catatan referensi Pelagis',
     unavailable: 'Informasi belum tersedia',
     taste: 'Rasa',
@@ -179,6 +182,7 @@ const ID: SharedStrings = {
     intro: 'Dari pembeli lain yang pernah memakai ikan ini. Isinya belum diverifikasi.',
     empty: 'Belum ada ulasan untuk ikan ini.',
     substitute: 'Bisa jadi ikan pengganti',
+    demoAttack: 'Contoh serangan untuk demo',
     rated: (value) => `Rating ${value} dari 5`,
   },
   qr: {

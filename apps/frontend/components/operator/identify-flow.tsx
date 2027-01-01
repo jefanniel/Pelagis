@@ -23,6 +23,7 @@ import { hasCard } from '@/lib/api/fish'
 import { downscaleImage } from '@/lib/image'
 import { SPECIES, SUPPORTED_LABELS, type SpeciesLabel } from '@/lib/species'
 import { Z } from '@/lib/z'
+import { parseKilos } from '@/lib/agent/numbers'
 import { OPERATOR } from '@/lib/operator/strings'
 import { isoToWibInput, wibInputToIso } from '@/lib/agent/format'
 
@@ -103,8 +104,7 @@ const LANDED_SKEW_MS = 5 * 60_000
 /** The same bounds the API enforces, checked before the request so the message sits on the field. */
 function validateLot(quantityKg: string, lotCount: string, pricePerKg: string, landedAt: string): FormErrors {
   const errors: FormErrors = {}
-  const quantity = Number(quantityKg.replace(',', '.'))
-  if (!quantityKg.trim() || !Number.isFinite(quantity) || quantity <= 0) {
+  if (!(Number(parseKilos(quantityKg)) > 0)) {
     errors.quantity = F.errors.quantity
   }
   const count = Number(lotCount)
@@ -477,7 +477,7 @@ export function IdentifyFlow({
     try {
       await publishLot({
         prediction_id: prediction.prediction_id,
-        quantity_kg: quantityKg.replace(',', '.'),
+        quantity_kg: parseKilos(quantityKg)!,
         lot_count: Number(lotCount),
         starting_price_per_kg: pricePerKg,
         size_category: size,
@@ -849,7 +849,8 @@ function LotForm({
   onLandedAt: (value: string) => void
 }) {
   const resolved = SPECIES[label as SpeciesLabel]
-  const total = Number(quantityKg.replace(',', '.')) * Number(lotCount)
+  const each = Number(parseKilos(quantityKg))
+  const total = each * Number(lotCount)
   return (
     <form className="mt-6 flex flex-col gap-5" onSubmit={(event) => event.preventDefault()}>
       <div className="rounded-[var(--radius-input)] bg-bg-sunken px-3 py-3">
@@ -880,7 +881,7 @@ function LotForm({
       </div>
       {total > 0 && Number(lotCount) > 1 && (
         <p className="text-body-sm -mt-2 text-ink-muted tabular-nums">
-          {F.total(lotCount, quantityKg, total.toLocaleString('id-ID'))}
+          {F.total(lotCount, each.toLocaleString('id-ID'), total.toLocaleString('id-ID'))}
         </p>
       )}
       <fieldset>

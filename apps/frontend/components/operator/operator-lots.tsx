@@ -158,15 +158,22 @@ export function OperatorLots({ lots }: { lots: Lot[] }) {
         closeLabel={SHARED.id.shell.close}
         title={closing ? T.closeTitle : T.allocateTitle}
         footer={
-          <Button
-            block
-            type="button"
-            loading={busy}
-            disabled={allocating && (pendingBids === null || pendingBids.length === 0)}
-            onClick={confirm}
-          >
-            {closing ? T.close : T.allocate}
-          </Button>
+          <div className="flex flex-col gap-2">
+            {closing && (
+              <Button block type="button" variant="secondary" disabled={busy} onClick={() => setPending(null)}>
+                {T.keep}
+              </Button>
+            )}
+            <Button
+              block
+              type="button"
+              loading={busy}
+              disabled={allocating && (pendingBids === null || pendingBids.length === 0)}
+              onClick={confirm}
+            >
+              {closing ? T.close : T.allocate}
+            </Button>
+          </div>
         }
       >
         {closing && pending && (

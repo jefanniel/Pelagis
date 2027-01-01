@@ -503,7 +503,9 @@ export interface paths {
         put?: never;
         /**
          * Draft
-         * @description Proposed fields from the buyer's words. Stores nothing; 503 when no model is available.
+         * @description Proposed fields from the buyer's words. Stores nothing. 503 when no model
+         *     is available or the agent kill switch is off; 429 when too many drafts run
+         *     at once or this buyer asked for too many lately (agent/draft_limits.py).
          */
         post: operations["draft_api_v1_mandates_draft_post"];
         delete?: never;
@@ -673,7 +675,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Subscribe */
+        /**
+         * Subscribe
+         * @description Only a browser push service's URL (agent/push.py PUSH_HOSTS): the server
+         *     later POSTs to it. A buyer keeps their newest five devices.
+         */
         post: operations["subscribe_api_v1_push_subscriptions_post"];
         /** Unsubscribe */
         delete: operations["unsubscribe_api_v1_push_subscriptions_delete"];
@@ -699,6 +705,28 @@ export interface paths {
          *     Demo mode only: 404 otherwise, as if the route did not exist.
          */
         post: operations["demo_outbid_api_v1_demo_outbid__lot_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demo Reset
+         * @description Put the demo deployment back to its seed state (services/demo_data.py).
+         *     Any signed-in user may, since the demo logins are public. Only with
+         *     PELAGIS_DEMO_DATA on: 404 otherwise, as if the route did not exist.
+         */
+        post: operations["demo_reset_api_v1_demo_reset_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1339,6 +1367,11 @@ export interface components {
             comment?: string | null;
             /** Created At */
             created_at?: string | null;
+            /**
+             * Demo Attack
+             * @default false
+             */
+            demo_attack: boolean;
         };
         /** SearchResponse */
         SearchResponse: {
@@ -2755,6 +2788,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    demo_reset_api_v1_demo_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

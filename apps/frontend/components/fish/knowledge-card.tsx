@@ -129,6 +129,8 @@ export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardVie
               {card.limitations.map((item) => (
                 <li key={item}>{display(item)}</li>
               ))}
+              {/* The stored card knows nothing about protein, which this page adds with its own source. */}
+              {provenance === 'sample' && protein && <li lang={lang}>{T.onlyProtein}</li>}
             </ul>
           </section>
         )}

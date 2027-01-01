@@ -4,6 +4,13 @@ from apps.main_api.contracts import ReviewRecord
 from apps.main_api.errors import Forbidden, LotClosed, LotNotFound
 
 
+# The prompt-injection example that scripts/seed_agent_demo.py plants for the
+# demo. Visitors see it labelled. The label exists only in the public response:
+# the agent reads reviews through its own repository (ReviewView), which has no
+# id and no label, so the input screen still has to catch the text by itself.
+DEMO_ATTACK_REVIEW_ID = "demo_agent_review_2"
+
+
 class ReviewService:
     """Post-use feedback from the buyer who received the catch (PRD 8.5).
 
