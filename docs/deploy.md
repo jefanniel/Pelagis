@@ -228,6 +228,12 @@ that no longer exists. The worker marks it failed; nothing else is affected.
   in the gateway's queue after `PELAGIS_LLM_TIMEOUT_SECONDS` (25 s) goes to
   Gemini at once, and the step in Jejak Agen says why. Without it, the call
   waits for the gate, and a timeout or 429 is retried twice.
+- Known limit: some model calls hold an API worker thread, and nothing caps how
+  many run at once. They are the card made while a lot is published, the card of
+  a catch named by hand, and the card job after a species is confirmed. All
+  routes share one pool (40 threads by default), so many of these together
+  would slow the whole site. Accepted for now: few operators publish at the
+  same moment. Mandate drafts are capped (`PELAGIS_AGENT_DRAFT_CONCURRENCY`).
 - A turn whose model calls fail (the gateway and Gemini both) uses no turn of the
   mandate. The worker tries the same events again after 1 and then 3 minutes;
   the mandate page says when each time. After the third failure the events wait
