@@ -79,6 +79,7 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | operator app | Aplikasi petugas |
 | identify a fish (menu and button) | Kenali ikan |
 | too many photos waiting to be recognised | sedang ramai |
+| recognition confidence above 99% / below 1% | di atas 99% / di bawah 1% |
 | operator's own lots (menu) | Lot Anda |
 | publish a lot | Publikasikan lot |
 | close an auction | Tutup lelang |

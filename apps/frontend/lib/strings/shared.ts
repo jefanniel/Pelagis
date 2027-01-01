@@ -111,6 +111,8 @@ const EN = {
     notListed: 'Species not listed',
     confirm: 'Confirm',
     chooseAll: 'Choose from all species',
+    over99: 'over 99%',
+    under1: 'under 1%',
   },
   notFound: {
     title: 'Page not found',
@@ -224,6 +226,8 @@ const ID: SharedStrings = {
     notListed: 'Jenis ikan tidak ada di daftar',
     confirm: 'Pastikan jenis ikan',
     chooseAll: 'Pilih dari semua jenis ikan',
+    over99: 'di atas 99%',
+    under1: 'di bawah 1%',
   },
   notFound: {
     title: 'Halaman tidak ditemukan',
