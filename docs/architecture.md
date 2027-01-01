@@ -58,7 +58,8 @@ flowchart LR
    `POST /api/v1/fish/identify` (`api/fish.py`).
 2. `services/identification.py` `IdentificationService.identify` stores the image and calls
    `services/cv_client.py`, which posts to the CV service's `/predict`. The fish gate there rejects
-   non-fish photos before the classifier runs.
+   non-fish photos before the classifier runs. Photos are recognised one at a time: two more may wait
+   (`services/recognition_gate.py`), and the next is answered 503 "busy" at once.
 3. The operator confirms the species: `POST /api/v1/fish/verify` → `services/verification.py`. This
    also schedules the knowledge-card job (`services/knowledge.py`).
 4. The operator fills in quantity, price, auction window and the optional landing time, then

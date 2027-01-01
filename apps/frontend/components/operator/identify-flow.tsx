@@ -779,7 +779,7 @@ function CaptureStep({
               {T.chooseMyself}
             </Button>
           )}
-          {error.kind === 'cv_unavailable' && (
+          {(error.kind === 'cv_unavailable' || error.kind === 'cv_busy') && (
             <div className="flex flex-col gap-2">
               <Button size="lg" block onClick={onRetry}>
                 {T.retry}

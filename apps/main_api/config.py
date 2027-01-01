@@ -34,6 +34,11 @@ class MainSettings(BaseSettings):
     cv_service_url: str = Field(default="http://localhost:8001", validation_alias=AliasChoices("PELAGIS_CV_SERVICE_URL", "cv_service_url"))
     cv_timeout_seconds: float = Field(default=30.0, validation_alias=AliasChoices("PELAGIS_CV_TIMEOUT_SECONDS", "cv_timeout_seconds"))
     cv_max_image_bytes: int = Field(default=10 * 1024 * 1024, validation_alias=AliasChoices("PELAGIS_CV_MAX_IMAGE_BYTES", "cv_max_image_bytes"))
+    # Photos waiting while one is recognised (services/recognition_gate.py); one over
+    # that, or one that waits longer than the limit, gets a "busy" answer. The
+    # browser's limit (lib/api/fish.ts) must stay above the wait plus cv_timeout_seconds.
+    cv_max_waiting: int = Field(default=2, ge=0, validation_alias=AliasChoices("PELAGIS_CV_MAX_WAITING", "cv_max_waiting"))
+    cv_max_wait_seconds: float = Field(default=30.0, gt=0, validation_alias=AliasChoices("PELAGIS_CV_MAX_WAIT_SECONDS", "cv_max_wait_seconds"))
     image_storage_dir: Path = Field(default=Path("data/images"), validation_alias=AliasChoices("PELAGIS_IMAGE_STORAGE_DIR", "image_storage_dir"))
     embedding_model_name: str = Field(default="intfloat/multilingual-e5-base", validation_alias=AliasChoices("PELAGIS_EMBEDDING_MODEL_NAME", "embedding_model_name"))
     embedding_dimension: int = Field(default=768, validation_alias=AliasChoices("PELAGIS_EMBEDDING_DIMENSION", "embedding_dimension"))

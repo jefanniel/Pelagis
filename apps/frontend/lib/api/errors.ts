@@ -11,6 +11,7 @@ export type ApiErrorKind =
   | 'unsupported_species'
   | 'cv_label_unsupported'
   | 'cv_unavailable'
+  | 'cv_busy'
   | 'photo_not_fish'
   | 'photo_unknown_species'
   | 'generation_unavailable'
@@ -31,6 +32,7 @@ const MESSAGES: Record<ApiErrorKind, string> = {
   unsupported_species: 'Jenis ikan ini belum didukung.',
   cv_label_unsupported: 'Jenis ikan yang dikenali belum didukung. Pilih jenis ikan sendiri.',
   cv_unavailable: 'Pengenalan ikan sedang terganggu. Coba lagi atau pilih jenis ikan sendiri.',
+  cv_busy: 'Pengenalan ikan sedang ramai. Coba lagi sebentar.',
   photo_not_fish: 'Foto ini tidak terlihat seperti ikan. Foto ulang ikan utuh dengan latar polos dan cahaya cukup.',
   photo_unknown_species: 'Ikan ini tidak cocok dengan 11 jenis ikan yang didukung. Foto ulang, atau pilih sendiri kalau jenisnya ada di daftar.',
   generation_unavailable: 'Kartu ikan belum bisa dibuat sekarang.',
@@ -46,7 +48,7 @@ export function messageFor(kind: ApiErrorKind): string {
 
 /** Only these get a Retry button. */
 const RETRYABLE: ReadonlySet<ApiErrorKind> = new Set([
-  'offline', 'timeout', 'cv_unavailable', 'generation_unavailable', 'server',
+  'offline', 'timeout', 'cv_unavailable', 'cv_busy', 'generation_unavailable', 'server',
 ])
 
 export class ApiError extends Error {
@@ -90,7 +92,7 @@ export function kindFromResponse(
       if (detail.includes('photo rejected: not a fish')) return 'photo_not_fish'
       if (detail.includes('photo rejected: unknown species')) return 'photo_unknown_species'
       return 'unsupported_species'
-    case 503: return 'cv_unavailable'
+    case 503: return detail.includes('identification is busy') ? 'cv_busy' : 'cv_unavailable'
     case 502:
       // Three 502s share the status; detail text is the only discriminator.
       if (detail.includes('failed validation')) return 'generation_invalid'

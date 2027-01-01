@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { messageFor } from '@/lib/api/errors'
+import { ApiError, kindFromResponse, messageFor } from '@/lib/api/errors'
 import { SPECIES } from '@/lib/species'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }))
@@ -65,6 +65,23 @@ describe('lot weight, read like the mandate form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Publikasikan lot' }))
     expect(await screen.findByText('Isi berat setiap lot dalam kg. Contoh: 12,5 atau 1.250.')).toBeTruthy()
     expect(publishLot).not.toHaveBeenCalled()
+  })
+})
+
+describe('recognition queue full', () => {
+  it('says it is busy and offers another try and the species list', async () => {
+    const busy = new ApiError(kindFromResponse(503, 'fish identification is busy'), 503)
+    const identifyCatch = vi.fn().mockResolvedValue({
+      ok: false, kind: busy.kind, userMessage: busy.userMessage, retryable: busy.retryable, status: 503,
+    })
+    await pickTenggiriByHand({ identifyCatch, declareSpecies: vi.fn().mockResolvedValue(new Promise(() => {})) })
+    expect(screen.getByText('Pengenalan ikan sedang ramai. Coba lagi sebentar.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Coba lagi' }))
+    await waitFor(() => expect(identifyCatch).toHaveBeenCalledTimes(2))
+  })
+
+  it('keeps any other 503 as an outage', () => {
+    expect(kindFromResponse(503, 'fish identification service is temporarily unavailable')).toBe('cv_unavailable')
   })
 })
 

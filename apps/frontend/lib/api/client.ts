@@ -10,7 +10,7 @@ const BASE =
   typeof window === 'undefined'
     ? (process.env.PELAGIS_INTERNAL_API_BASE_URL ?? PUBLIC_BASE)
     : PUBLIC_BASE
-const DEFAULT_TIMEOUT_MS = 35_000 // above the backend's 30s CV timeout
+const DEFAULT_TIMEOUT_MS = 35_000
 
 export interface ApiFetchOptions extends RequestInit {
   timeoutMs?: number

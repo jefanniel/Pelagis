@@ -1,9 +1,9 @@
 import logging
+import threading
 from dataclasses import asdict
 from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, Request, UploadFile
-from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, ValidationError
 
 from apps.main_api.config import MainSettings
@@ -13,10 +13,16 @@ from apps.main_api.services.identification import IdentificationService
 from apps.main_api.services.manual_entry import ManualEntryService
 from apps.main_api.services.session import require_role
 from apps.main_api.services.knowledge import KnowledgeService
+from apps.main_api.services.recognition_gate import RecognitionGate
 from apps.main_api.services.reference_cards import fill_from_reference
 from apps.main_api.services.verification import VerificationService
 
 logger = logging.getLogger(__name__)
+
+# Every route here is a plain `def`: each waits on the CV service, the database or
+# a model, so FastAPI runs it whole in a worker thread and the event loop stays
+# free for other requests. Each repository call opens and closes its own session
+# in that thread and returns plain records, so none reaches another thread.
 
 router = APIRouter(prefix="/api/v1/fish")
 knowledge_router = APIRouter(prefix="/api/v1")
@@ -31,6 +37,23 @@ def _card_llm(request: Request, session_id: str):
     configured, in which case the job's experts claim nothing and the writer
     returns an empty card."""
     return card_llm(request.app.state.deps, getattr(request.app.state, "settings", None), session_id)
+
+
+_GATE_LOCK = threading.Lock()
+
+
+def _recognition_gate(request: Request) -> RecognitionGate:
+    """One gate per app, made on first use: settings exist only after startup."""
+    state = request.app.state
+    with _GATE_LOCK:
+        if getattr(state, "recognition_gate", None) is None:
+            settings = state.settings
+            defaults = MainSettings.model_fields
+            state.recognition_gate = RecognitionGate(
+                settings.cv_max_waiting if settings is not None else defaults["cv_max_waiting"].default,
+                settings.cv_max_wait_seconds if settings is not None else defaults["cv_max_wait_seconds"].default,
+            )
+        return state.recognition_gate
 
 
 class VerifyRequest(BaseModel):
@@ -70,7 +93,7 @@ class VerificationResponse(BaseModel):
 
 
 @router.post("/identify", response_model=IdentificationResponse)
-async def identify(request: Request, file: UploadFile = File(...)):
+def identify(request: Request, file: UploadFile = File(...)):
     require_role(request, "operator")
     deps = request.app.state.deps
     settings = request.app.state.settings  # None when a complete fake bundle is injected
@@ -80,9 +103,10 @@ async def identify(request: Request, file: UploadFile = File(...)):
         prediction_repo=deps.prediction_repo,
         image_store=deps.image_store,
         max_image_bytes=settings.cv_max_image_bytes if settings is not None else DEFAULT_MAX_IMAGE_BYTES,
+        gate=_recognition_gate(request),
     )
     result = service.identify(
-        await file.read(),
+        file.file.read(),
         filename=file.filename or "image",
         content_type=file.content_type,
     )
@@ -98,7 +122,7 @@ async def identify(request: Request, file: UploadFile = File(...)):
 
 
 @router.post("/verify", response_model=VerificationResponse)
-async def verify(payload: VerifyRequest, request: Request, background_tasks: BackgroundTasks):
+def verify(payload: VerifyRequest, request: Request, background_tasks: BackgroundTasks):
     require_role(request, "operator")
     deps = request.app.state.deps
     result = VerificationService(
@@ -139,7 +163,7 @@ async def verify(payload: VerifyRequest, request: Request, background_tasks: Bac
 
 
 @router.post("/manual", response_model=ManualEntryResponse)
-async def manual(
+def manual(
     request: Request,
     file: UploadFile = File(...),
     species_id: str = Form(...),
@@ -154,7 +178,7 @@ async def manual(
         image_store=deps.image_store,
         max_image_bytes=settings.cv_max_image_bytes if settings is not None else DEFAULT_MAX_IMAGE_BYTES,
     ).declare(
-        await file.read(),
+        file.file.read(),
         filename=file.filename or "image",
         content_type=file.content_type,
         species_id=species_id,
@@ -169,7 +193,7 @@ async def manual(
 
 
 @knowledge_router.get("/predictions/{prediction_id}/knowledge", response_model=KnowledgeResponse)
-async def knowledge_card(prediction_id: str, request: Request):
+def knowledge_card(prediction_id: str, request: Request):
     from fastapi.responses import JSONResponse
 
     # Buyers read a card through the lot's knowledge snapshot, never this route.
@@ -205,7 +229,7 @@ async def knowledge_card(prediction_id: str, request: Request):
             if job.status == "failed":
                 return JSONResponse(status_code=502, content={"detail": job.error or "knowledge generation failed", "job_id": job.id, "status": "failed"})
     # No job (a manually declared catch): grade the card now, through the same
-    # graph as the job (W19). It blocks on the LLM, so it runs off the event loop.
+    # graph as the job (W19).
     service = KnowledgeService(
         prediction_repo=deps.prediction_repo,
         species_repo=deps.species_repo,
@@ -213,7 +237,7 @@ async def knowledge_card(prediction_id: str, request: Request):
         embedder=deps.embedder,
         llm=_card_llm(request, session_id=f"pelagis-card-sync-{prediction_id}"),
     )
-    response = await run_in_threadpool(service.get_for_prediction, prediction_id)
+    response = service.get_for_prediction(prediction_id)
     if job_repo is not None:
         # Kept as the completed job, so the next read, the lot published from
         # this catch and its QR card all show this card rather than a regenerated one.

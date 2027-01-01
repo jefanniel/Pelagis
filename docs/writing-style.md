@@ -78,6 +78,7 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | username / password | Username / Kata sandi |
 | operator app | Aplikasi petugas |
 | identify a fish (menu and button) | Kenali ikan |
+| too many photos waiting to be recognised | sedang ramai |
 | operator's own lots (menu) | Lot Anda |
 | publish a lot | Publikasikan lot |
 | close an auction | Tutup lelang |

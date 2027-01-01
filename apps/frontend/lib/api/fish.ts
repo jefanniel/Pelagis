@@ -71,6 +71,10 @@ export function hasCard(result: KnowledgeResult): result is KnowledgeResponse {
   return 'card' in result && Boolean(result.card)
 }
 
+// Above the API's own limits: 30 s waiting for a turn (PELAGIS_CV_MAX_WAIT_SECONDS)
+// plus 30 s for the photo itself (PELAGIS_CV_TIMEOUT_SECONDS).
+export const IDENTIFY_TIMEOUT_MS = 70_000
+
 // Each call takes `init` so a server action can forward the operator's
 // session cookie: these routes require an operator, and a server-side fetch
 // carries no browser cookies of its own.
@@ -80,7 +84,7 @@ export function identifyFish(file: File, signal?: AbortSignal, init: ApiFetchOpt
   body.append('file', file)
   // No Content-Type header: setting it by hand omits the multipart boundary.
   return apiFetch<IdentificationResult>('/api/v1/fish/identify', {
-    ...init, method: 'POST', body, signal,
+    ...init, method: 'POST', body, signal, timeoutMs: IDENTIFY_TIMEOUT_MS,
   })
 }
 
