@@ -617,7 +617,7 @@ It holds 116 candidate chunks. The record of their review on 26 September 2026 c
 rely on it: the corpus needs a new review, written to `review/approval.json` in that folder, before it is loaded
 again. The sourced parts of the demo cards do not use the corpus. They were reviewed separately:
 Checked against the saved source pages with AI assistance, approved by Jefanniel Nathan Marasabessy, 2 January 2027.
-[docs/card-review.md](docs/card-review.md) lists every approved row and the eight that had no saved page to check.
+[docs/card-review.md](docs/card-review.md) lists every approved row and how the eight without a saved page were checked.
 To load a reviewed corpus:
 
 ```bash

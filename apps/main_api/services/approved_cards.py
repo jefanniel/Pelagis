@@ -2,7 +2,7 @@
 
 The demo cards state these instead of the uncited reference notes
 (reference_cards.py). docs/card-review.md records the review: who approved which
-rows, how they were checked, and the rows that had no saved page to check.
+rows and how they were checked.
 
 A claim names the species or the country when its source covers only that.
 """
@@ -20,7 +20,7 @@ SOURCES: dict[str, tuple[str, str, str, str]] = {
     "fishbase_thunnus_albacares": ("Thunnus albacares", "FishBase", "species_summary", "https://www.fishbase.se/summary/Thunnus-albacares.html"),
     "fishbase_thunnus_alalunga": ("Thunnus alalunga", "FishBase", "species_summary", "https://www.fishbase.se/summary/Thunnus-alalunga.html"),
     "fao_scombrids_1983": ("Scombrids of the World", "FAO", "species_catalogue", "https://www.vliz.be/imisdocs/publications/307984.pdf"),
-    "fishbase_rastrelliger_kanagurta": ("Rastrelliger kanagurta", "FishBase", "species_summary", "https://www.fishbase.se/summary/Rastrelliger-kanagurta.html"),
+    "fishbase_rastrelliger_faughni": ("Rastrelliger faughni", "FishBase", "species_summary", "https://www.fishbase.se/summary/Rastrelliger-faughni.html"),
     "fao_en_milkfish": ("Chanos chanos (Milkfish)", "FAO", "species_fact_sheet", "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_milkfish.htm"),
     "fishbase_chanos_chanos": ("Chanos chanos", "FishBase", "species_summary", "https://www.fishbase.se/summary/Chanos-chanos.html"),
     "marinade_4962": ("Karakteristik Proses Pengolahan Bandeng Presto di Kabupaten Pati", "Marinade", "journal_article", "https://doi.org/10.31629/marinade.v5i02.4962"),
@@ -73,7 +73,8 @@ APPROVED: dict[str, tuple[ApprovedClaim, ...]] = {label: tuple(ApprovedClaim(*ro
         ("TN12", _SUBSTITUTES, "Menurut Sydney Fish Market, pengganti tuna sirip kuning adalah salmon Atlantik, marlin, mackerel, ikan pedang, tuna lain, dan yellowtail kingfish.", "sfm_yellowfin_tuna"),
     ],
     "kembung": [
-        ("KB7", _PROCESSING, "Rastrelliger kanagurta dijual segar, beku, kalengan, dikeringkan dan diasinkan, atau diasap. Ikan ini juga diolah menjadi kecap ikan.", "fishbase_rastrelliger_kanagurta"),
+        ("KB1", _PHYSICAL, "Ada bercak hitam di belakang pangkal sirip dada. Perutnya perak kekuningan.", "fishbase_rastrelliger_faughni"),
+        ("KB3", _PHYSICAL, "Ada 2 sampai 6 bercak besar di pangkal sirip punggung pertama.", "fishbase_rastrelliger_faughni"),
     ],
     "bandeng": [
         ("BD2", _PHYSICAL, "Badannya memanjang dan agak pipih. Mulutnya kecil dan tidak bergigi. Punggungnya hijau zaitun, sisinya perak, dan sirip ekornya bercabang dalam. Panjang standarnya tercatat sampai 180 cm dan beratnya sampai 14 kg.", "fishbase_chanos_chanos"),

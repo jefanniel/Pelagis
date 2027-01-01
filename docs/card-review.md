@@ -2,13 +2,17 @@
 
 Checked against the saved source pages with AI assistance, approved by Jefanniel Nathan Marasabessy, 2 January 2027.
 
-That covers the 49 rows below and nothing else. They are in
+That covers the 50 rows below and nothing else. They are in
 `apps/main_api/services/approved_cards.py`, which the demo cards and the fallback card read. Every other
 claim that was put forward was dropped.
 
-**No saved page for 8 rows:** TG3, TG5, TG8, TG12, TN1, TN5, TN12, BD4. The Sydney Fish Market site refused the automated
-check and the Marinade article did not answer. These rows were checked only against the sentence quoted in
-the candidate corpus, not against the page.
+**No saved page for 8 rows:** TG3, TG5, TG8, TG12, TN1, TN5, TN12, BD4. They cite three pages: Spanish Mackerel
+and Yellowfin Tuna at Sydney Fish Market, and the Marinade article. The live pages were opened on 2 January 2027
+with AI assistance, and the text matches.
+
+**KB2 was marked OK by mistake and is not used.** It was put forward for kembung as *Rastrelliger faughni*, but
+its quote is from the *R. kanagurta* entry in the FAO catalogue. The kembung card is about *R. faughni* only, so
+KB7, which is about *R. kanagurta*, is not used either.
 
 A card part without a row here shows "Catatan Pelagis, belum bersumber". Gembolo has no approved row, because
 the link between that market name and a species was not confirmed.
@@ -54,7 +58,8 @@ covered by this review.
 
 | Row | Card part | Text | Source |
 | --- | --- | --- | --- |
-| KB7 | Processing | Rastrelliger kanagurta dijual segar, beku, kalengan, dikeringkan dan diasinkan, atau diasap. Ikan ini juga diolah menjadi kecap ikan. | [FishBase: Rastrelliger kanagurta](https://www.fishbase.se/summary/Rastrelliger-kanagurta.html) |
+| KB1 | Physical traits | Ada bercak hitam di belakang pangkal sirip dada. Perutnya perak kekuningan. | [FishBase: Rastrelliger faughni](https://www.fishbase.se/summary/Rastrelliger-faughni.html) |
+| KB3 | Physical traits | Ada 2 sampai 6 bercak besar di pangkal sirip punggung pertama. | [FishBase: Rastrelliger faughni](https://www.fishbase.se/summary/Rastrelliger-faughni.html) |
 
 ### Bandeng
 

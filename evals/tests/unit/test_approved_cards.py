@@ -19,7 +19,7 @@ pytestmark = pytest.mark.unit
 ROWS = {
     "tenggiri": "TG1 TG2 TG3 TG5 TG8 TG10 TG12",
     "tuna": "TN1 TN2 TN4 TN5 TN6 TN7 TN9 TN11 TN12",
-    "kembung": "KB7",
+    "kembung": "KB1 KB3",
     "bandeng": "BD1 BD2 BD4 BD5 BD6 BD7 BD8 BD9",
     "gulamah": "GL1 GL2 GL4 GL6 GL7 GL8",
     "kuniran": "KN1 KN2 KN5 KN6",
@@ -51,6 +51,15 @@ def test_every_field_is_sourced_or_known_to_have_no_source(label):
         assert c.text in card[c.field] and c.source_id in card["field_sources"][c.field]
     for field, items in card["uncited_items"].items():
         assert field in card["field_sources"] and set(items) < set(card[field])
+
+
+def test_kembung_is_about_one_species_and_warns_that_the_name_covers_more():
+    from apps.main_api.db.repositories import TAXONOMY_STATUS_BY_LABEL
+
+    card = reference_card("kembung")
+    assert "kanagurta" not in str(card)
+    assert card["field_sources"] == {"physical_characteristics": ["fishbase_rastrelliger_faughni"]}
+    assert TAXONOMY_STATUS_BY_LABEL["kembung"] == TAXONOMY_STATUS_BY_LABEL["tenggiri"]
 
 
 def test_gembolo_stays_uncited():

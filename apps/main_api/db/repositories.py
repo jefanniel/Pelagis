@@ -24,7 +24,7 @@ TAXONOMY_STATUS_BY_LABEL = {
     "gelama_bunga": "TAXONOMY_REVIEW_REQUIRED",
     "gembolo": "TAXONOMY_REVIEW_REQUIRED",
     "gulamah": "VERIFIED_TAXONOMY",
-    "kembung": "VERIFIED_TAXONOMY",
+    "kembung": "MEDIUM_CONFIDENCE_LABEL_AMBIGUITY",
     "kuniran": "VERIFIED_TAXONOMY",
     "mujair": "VERIFIED_TAXONOMY",
     "nila": "VERIFIED_TAXONOMY",
