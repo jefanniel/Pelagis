@@ -261,7 +261,7 @@ Choices made while building, open to review:
 Before: the lot published and went `active`, but with `knowledge_snapshot = None` (no card on the lot
 page, nothing for buyer matching). Now, when no generated card exists (no key, or generation down), the
 lot gets the reference-notes card from `reference_card()` in `services/reference_cards.py`: the
-`SAMPLE_CARD_LIMITATION` label ("sample data ... not the result of a verified source search"), `sources`
+`SAMPLE_CARD_LIMITATION` label (sample data; it names the fields taken from the notes without a cited source), `sources`
 empty. The lot page shows it under the "Sample card" header, never "Verified knowledge". The demo
 seed builds its cards with the same function, so seeded and fallback cards are identical. A species
 without reference notes still publishes without a card.

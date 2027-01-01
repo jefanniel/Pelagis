@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { messageFor } from '@/lib/api/errors'
 import { SPECIES } from '@/lib/species'
@@ -8,6 +8,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 vi.mock('@/lib/image', () => ({ downscaleImage: vi.fn(async (file: Blob) => file) }))
 vi.mock('@/lib/api/commerce', () => ({ listLandingPoints: vi.fn().mockResolvedValue([]), publishLot: vi.fn() }))
 
+import { publishLot } from '@/lib/api/commerce'
 import { IdentifyFlow } from './identify-flow'
 
 const CV_DOWN = { ok: false as const, kind: 'cv_unavailable' as const, userMessage: 'Identification is unavailable.',
@@ -35,6 +36,37 @@ async function pickTenggiriByHand(props: Partial<React.ComponentProps<typeof Ide
   fireEvent.click((await screen.findAllByRole('button', { name: 'Pilih jenis ikan sendiri' }))[0])
   fireEvent.click(await screen.findByRole('button', { name: SPECIES.tenggiri.localName }))
 }
+
+describe('lot weight, read like the mandate form', () => {
+  async function publishWith(weight: string) {
+    await pickTenggiriByHand({
+      declareSpecies: vi.fn().mockResolvedValue(DECLARED),
+      loadKnowledge: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Isi detail lot' }))
+    fireEvent.change(await screen.findByLabelText('Berat per lot'), { target: { value: weight } })
+    fireEvent.change(screen.getByLabelText('Jumlah lot'), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText('Harga awal per kg'), { target: { value: '60.000' } })
+  }
+
+  it.each([
+    ['1.250', '1250', 'Total 2 lot × 1.250 kg = 2.500 kg'],
+    ['1,25', '1.25', 'Total 2 lot × 1,25 kg = 2,5 kg'],
+    ['12,5', '12.5', 'Total 2 lot × 12,5 kg = 25 kg'],
+  ])('%s is published as %s kg', async (typed, sent, total) => {
+    await publishWith(typed)
+    expect(screen.getByText(total)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Publikasikan lot' }))
+    await waitFor(() => expect(publishLot).toHaveBeenCalledWith(expect.objectContaining({ quantity_kg: sent, lot_count: 2 })))
+  })
+
+  it('asks again for a weight that could be read two ways', async () => {
+    await publishWith('1,250')
+    fireEvent.click(screen.getByRole('button', { name: 'Publikasikan lot' }))
+    expect(await screen.findByText('Isi berat setiap lot dalam kg. Contoh: 12,5 atau 1.250.')).toBeTruthy()
+    expect(publishLot).not.toHaveBeenCalled()
+  })
+})
 
 describe('IdentifyFlow offline (finding 21)', () => {
   it('says so when naming the species by hand cannot reach the server, and keeps the list open', async () => {

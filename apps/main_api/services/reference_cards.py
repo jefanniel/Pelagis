@@ -98,10 +98,11 @@ def fill_from_reference(card: dict | None, species_id: str) -> dict | None:
 
 
 # The label on every card built wholly from the reference notes: the demo seed's
-# cards and a lot published while card generation is unavailable.
+# cards and a lot published while card generation is unavailable. It names the
+# fields without a source, since the page adds a protein value that has one.
 SAMPLE_CARD_LIMITATION = (
-    "Kartu ini data contoh dari catatan rujukan Pelagis, bukan hasil pencarian sumber "
-    "terverifikasi. Tidak ada sumber yang dikutip."
+    "Kartu ini data contoh. Ciri fisik, rasa, tekstur, cara pengolahan, kegunaan untuk usaha, "
+    "ikan pengganti, dan calon pembeli diambil dari catatan rujukan Pelagis, tanpa sumber yang dikutip."
 )
 
 

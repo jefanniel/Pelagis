@@ -81,6 +81,9 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | operator's own lots (menu) | Lot Anda |
 | publish a lot | Publikasikan lot |
 | close an auction | Tutup lelang |
+| species confirmed by the operator (lot page) | Jenis dikonfirmasi petugas |
+| planted attack review (demo) | Contoh serangan untuk demo |
+| back out of a confirmation | Tidak jadi |
 | allocate a lot to the winner | Tetapkan pemenang |
 | auction length | Lama lelang |
 

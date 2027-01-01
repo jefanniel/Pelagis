@@ -42,6 +42,9 @@ export function ReviewsRatings({ reviews, lang = 'en' }: { reviews: Review[]; la
                 <p className="text-label text-ink">{normaliseDashes(review.actual_use)}</p>
                 <Stars value={review.processing_suitability} lang={lang} />
               </div>
+              {review.demo_attack && (
+                <p className="text-label w-fit rounded-full bg-state-warn/10 px-2.5 py-1 text-state-warn">{T.demoAttack}</p>
+              )}
               {review.comment && (
                 <p className="text-body-sm text-ink-muted">{normaliseDashes(review.comment)}</p>
               )}

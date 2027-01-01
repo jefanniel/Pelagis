@@ -7,6 +7,7 @@ export interface SpeciesHeaderProps {
   label: string
   /** Overrides the map when the card already carries a scientific name. */
   scientificName?: string | null
+  /** An operator confirmed or corrected the species of this catch. It says nothing about the card. */
   verified?: boolean
   lang?: Lang
 }
