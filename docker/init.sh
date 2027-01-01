@@ -22,6 +22,6 @@ from apps.main_api.services.landing_points import seed_demo_landing_points
 seed_demo_landing_points(SqlLandingPointRepository(session_factory(MainSettings())))
 "
 
-# Demo accounts and lots only with PELAGIS_DEMO_DATA=1; the lots only into an
-# empty marketplace, since seeding replaces every demo_ row and the bids on them.
+# Demo accounts and lots only with PELAGIS_DEMO_DATA=1; the lots only when
+# no demo lot is open, since seeding replaces every demo_ row and the bids on them.
 python -m scripts.demo_data init
