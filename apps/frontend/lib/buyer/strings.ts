@@ -9,9 +9,9 @@
 
 export const BUYER = {
   nav: {
-    marketplace: 'Marketplace',
-    preferences: 'Profil belanja',
-    account: 'Akun',
+    marketplace: 'Pasar Lelang',
+    preferences: 'Preferensi',
+    account: 'Profil',
   },
 
   common: {
@@ -23,7 +23,7 @@ export const BUYER = {
   marketplace: {
     title: 'Semua lot',
     intro: 'Semua lot yang lelangnya masih berjalan.',
-    introMatched: 'Lot yang cocok dengan profil belanja Anda ditandai “Cocok untuk Anda”.',
+    introMatched: 'Lot yang cocok dengan preferensi Anda ditandai “Cocok untuk Anda”.',
     searchLabel: 'Cari ikan',
     searchPlaceholder: 'Cari nama ikan, rasa, atau olahan',
     matchedOnly: 'Cocok untuk Anda',
@@ -38,9 +38,9 @@ export const BUYER = {
     max: 'Maks',
     noLots: 'Belum ada lot yang dilelang. Muat ulang untuk memeriksa lagi.',
     reload: 'Muat ulang',
-    noMatches: 'Belum ada lot yang cocok dengan profil belanja Anda. Ubah profil atau lihat semua lot.',
-    matchesNeedProfile: 'Masuk sebagai pembeli dan simpan profil belanja untuk melihat lot yang cocok.',
-    editProfile: 'Ubah profil belanja',
+    noMatches: 'Belum ada lot yang cocok dengan preferensi Anda. Ubah preferensi atau lihat semua lot.',
+    matchesNeedProfile: 'Masuk sebagai pembeli dan simpan preferensi untuk melihat lot yang cocok.',
+    editProfile: 'Ubah preferensi',
     signIn: 'Masuk',
     showAll: 'Tampilkan semua lot',
     noResults: (query: string) => `Tidak ada lot untuk “${query}”. Coba kata lain.`,
@@ -84,7 +84,7 @@ export const BUYER = {
       notAbove: (highest: string) => `Harga terlalu rendah. Bid harus lebih tinggi dari ${highest}.`,
       firstMin: (min: string) => `Harga terlalu rendah. Bid pertama minimal ${min}.`,
       outbid: (highest: string) => `Bid lain sekarang ${highest}. Bid Anda harus lebih tinggi dari itu.`,
-      ended: 'Lelang sudah selesai. Pilih lot lain di Marketplace.',
+      ended: 'Lelang sudah selesai. Pilih lot lain di Pasar Lelang.',
       signedOut: 'Sesi Anda sudah berakhir. Masuk lagi sebagai pembeli untuk memasang bid.',
       notBuyer: 'Hanya akun pembeli yang bisa memasang bid.',
       invalid: 'Harga tidak diterima. Periksa angkanya lalu coba lagi.',
@@ -118,11 +118,11 @@ export const BUYER = {
   },
 
   profile: {
-    title: 'Profil belanja',
+    title: 'Preferensi',
     intro:
-      'Isi lokasi dan ikan yang Anda cari. Lot yang cocok ditandai “Cocok untuk Anda” di Marketplace. Alasannya ada di halaman setiap lot.',
+      'Isi lokasi dan ikan yang Anda cari. Lot yang cocok ditandai “Cocok untuk Anda” di Pasar Lelang. Alasannya ada di halaman setiap lot.',
     loadFailed:
-      'Profil Anda tidak bisa dimuat. Penyimpanan dimatikan supaya profil lama tidak tertimpa. Muat ulang halaman untuk mencoba lagi.',
+      'Preferensi Anda tidak bisa dimuat. Penyimpanan dimatikan supaya preferensi lama tidak tertimpa. Muat ulang halaman untuk mencoba lagi.',
     locationTitle: 'Lokasi Anda',
     locationIntro: 'Kami hanya mencocokkan lot yang didaratkan dalam jangkauan pengiriman dari lokasi ini.',
     location: 'Lokasi',
@@ -153,19 +153,19 @@ export const BUYER = {
     noMinimum: 'Tanpa minimal',
     priceError: 'Tulis harga seperti 68.000, atau kosongkan kalau tidak ada batas.',
     volumeError: 'Tulis jumlah seperti 50, atau kosongkan kalau tidak ada minimal.',
-    save: 'Simpan profil',
+    save: 'Simpan preferensi',
     saveChanges: 'Simpan perubahan',
     errors: {
-      signedOut: 'Sesi Anda sudah berakhir. Masuk lagi untuk menyimpan profil.',
-      notOwner: 'Profil ini hanya bisa disimpan dari akun pembeli pemiliknya.',
+      signedOut: 'Sesi Anda sudah berakhir. Masuk lagi untuk menyimpan preferensi.',
+      notOwner: 'Preferensi ini hanya bisa disimpan dari akun pembeli pemiliknya.',
       invalid: 'Ada isian yang tidak diterima. Periksa harga, jumlah, dan lokasi.',
-      offline: 'Profil belum tersimpan. Periksa koneksi lalu coba lagi.',
-      failed: 'Profil gagal disimpan. Coba lagi.',
+      offline: 'Preferensi belum tersimpan. Periksa koneksi lalu coba lagi.',
+      failed: 'Preferensi gagal disimpan. Coba lagi.',
     },
     summary: {
       needLocation: 'Pilih lokasi untuk melihat lot yang cocok.',
-      matching: (n: number) => `${n} lot cocok dengan profil Anda`,
-      savedTitle: 'Profil tersimpan',
+      matching: (n: number) => `${n} lot cocok dengan preferensi Anda`,
+      savedTitle: 'Preferensi tersimpan',
       saved: 'Tersimpan.',
       seeMatched: 'Lihat lot yang cocok',
       noneStrong: (n: number) => `${n} lot dalam jangkauan, belum ada yang cukup cocok.`,

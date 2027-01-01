@@ -194,7 +194,7 @@ As the buyer, `dewi`:
    it, fill in the form by hand.
 3. With the worker running, proposals appear in **Antrean**. Approve one to place the bid, and open
    **Jejak Agen** to see how the agent got there.
-4. Open **Marketplace** to browse lots and bid yourself.
+4. Open **Pasar Lelang** to browse lots and bid yourself.
 
 As the operator, `rian`:
 

@@ -116,13 +116,14 @@ export function OperatorLots({ lots }: { lots: Lot[] }) {
 
   return (
     <>
-      <h1 className="text-h1 text-ink">My lots</h1>
+      {/* The shell shows this title in the top bar. */}
+      <h1 className="sr-only">My lots</h1>
       {items.length === 0 ? (
-        <p className="text-body-sm mt-4 text-ink-muted">No lots yet. Publish a catch from Identify.</p>
+        <p className="text-body-sm text-ink-muted">No lots yet. Publish a catch from Identify.</p>
       ) : (
         // The same card grid buyers browse, so the operator sees each lot the
         // way it is listed, with its controls underneath.
-        <ul className="mt-6 grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((lot, index) => (
             <li key={lot.id} className="flex flex-col gap-3">
               <LotCard lot={lot} priority={index === 0} />

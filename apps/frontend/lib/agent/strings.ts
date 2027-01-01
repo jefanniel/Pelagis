@@ -10,6 +10,8 @@
 export const ID = {
   nav: {
     agent: 'Agen',
+    tagline: 'Agen mencari, Anda memutuskan.',
+    back: 'Kembali ke Agen',
     pendingBadge: (n: number) => `${n} usulan menunggu persetujuan`,
   },
 
@@ -78,6 +80,7 @@ export const ID = {
 
   mandates: {
     title: 'Mandat agen',
+    listTitle: 'Mandat Anda',
     intro: 'Mandat adalah batas yang Anda tetapkan. Agen mencari lot di dalam batas itu dan mengusulkan bid untuk Anda setujui.',
     create: 'Buat mandat baru',
     empty: 'Belum ada mandat. Buat satu, lalu agen mulai mencari lot untuk Anda.',
@@ -130,6 +133,7 @@ export const ID = {
   },
 
   status: {
+    title: 'Detail mandat',
     progressLabel: 'Kemajuan',
     won: 'Menang',
     leading: 'Memimpin',

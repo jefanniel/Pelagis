@@ -16,12 +16,9 @@ import { SHARED, type Lang } from '@/lib/strings/shared'
  * believing a shared phone is safe to hand over.
  */
 export function SignOutButton({
-  compact = false,
   block = false,
   lang = 'en',
 }: {
-  /** Icon only, for the header bar. */
-  compact?: boolean
   block?: boolean
   lang?: Lang
 }) {
@@ -45,32 +42,6 @@ export function SignOutButton({
     } finally {
       setBusy(false)
     }
-  }
-
-  if (compact) {
-    // No room for a message line in the bar: the icon turns red, the tooltip
-    // carries the text, and the live region reads it out.
-    return (
-      <>
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          disabled={busy}
-          aria-label={T.signOut}
-          title={error || T.signOut}
-          className={[
-            'flex min-h-11 min-w-11 items-center justify-center rounded-full',
-            'hover:bg-bg-sunken disabled:opacity-45',
-            error ? 'text-state-error' : 'text-ink-muted hover:text-ink',
-          ].join(' ')}
-        >
-          <SignOut size={20} aria-hidden />
-        </button>
-        <span className="sr-only" role="alert">
-          {error}
-        </span>
-      </>
-    )
   }
 
   return (

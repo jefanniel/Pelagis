@@ -14,7 +14,7 @@ The reader is a warung owner, a caterer or a small fish processor, reading on a 
 2. **One idea per sentence. Short sentences.** If a sentence needs a comma and an "dan" and a "yang", split it.
 3. **Buttons start with a verb and say exactly what happens.** "Setujui bid Rp1.360.000", not "Lanjutkan" or "OK".
 4. **Say what happened, then what to do.** Errors and empty states follow this order.
-   - Good: "Lelang sudah selesai. Pilih lot lain di Marketplace."
+   - Good: "Lelang sudah selesai. Pilih lot lain di Pasar Lelang."
    - Bad: "Terjadi kesalahan saat memproses permintaan Anda."
 5. **Never let a proposal sound like a placed bid.** Use "usulan" and "menunggu persetujuan Anda" until the buyer approves. Only after approval: "Bid terpasang."
 6. **Numbers in Indonesian format.** Rupiah without a space and with dots: Rp1.360.000. Decimals with a comma: 12,5 kg. Dates: 19 Des, 12.51.
@@ -51,7 +51,13 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | market price | harga pasaran |
 | failed recheck | Tidak jadi dipasang |
 | matched for you | Cocok untuk Anda |
-| buying profile | profil belanja |
+| marketplace (menu) | Pasar Lelang |
+| buying profile (menu and text) | Preferensi / preferensi |
+| account page (menu) | Profil |
+| account (sign-up, demo accounts) | akun |
+| approval queue | Antrean persetujuan |
+| full mandate list | Mandat Anda |
+| mandate detail page | Detail mandat |
 | knowledge card | kartu ikan |
 | substitute species | ikan pengganti |
 | landing point | tempat pendaratan |

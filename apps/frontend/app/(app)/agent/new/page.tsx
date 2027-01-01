@@ -10,7 +10,8 @@ export default async function NewMandatePage() {
   return (
     <div lang="id" className="mx-auto flex max-w-[640px] flex-col gap-6">
       <header>
-        <h1 className="text-h1 text-ink">{ID.create.title}</h1>
+        {/* On a phone the shell shows this title beside the back arrow. */}
+        <h1 className="text-h1 text-ink max-lg:sr-only">{ID.create.title}</h1>
         <p className="text-body-sm mt-1 max-w-[56ch] text-ink-muted">{ID.create.intro}</p>
       </header>
       <MandateForm />

@@ -12,8 +12,9 @@ export default async function PreferencesPage() {
   return (
     <div lang="id" className="mx-auto max-w-[640px]">
       <header className="mb-8">
-        <h1 className="text-h1 text-ink">{BUYER.profile.title}</h1>
-        <p className="text-body-sm mt-1 max-w-[52ch] text-ink-muted">{BUYER.profile.intro}</p>
+        {/* The shell shows this title in the top bar. */}
+        <h1 className="sr-only">{BUYER.profile.title}</h1>
+        <p className="text-body-sm max-w-[52ch] text-ink-muted">{BUYER.profile.intro}</p>
       </header>
       <PreferenceForm
         buyerId={me.id}

@@ -290,7 +290,7 @@ export function MarketplaceView({
                 {T.fresh(fresh)}
               </button>
             )}
-            <div className="shrink-0 lg:hidden">
+            <div className="shrink-0 xl:hidden">
               <Button
                 type="button"
                 variant="secondary"

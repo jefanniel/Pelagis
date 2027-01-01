@@ -63,7 +63,7 @@ export const ACCOUNT = {
     title: 'Lot yang Anda menangkan',
     intro: 'Setiap lot yang Anda menangkan dilengkapi QR Pelagis: kartu ikan untuk dicetak dan dipajang bagi pelanggan Anda.',
     loadFailed: 'Lot yang Anda menangkan tidak bisa dimuat. Muat ulang halaman untuk mencoba lagi.',
-    empty: 'Belum ada lot yang Anda menangkan. Cari lot di Marketplace.',
+    empty: 'Belum ada lot yang Anda menangkan. Cari lot di Pasar Lelang.',
     qr: 'Buka QR Pelagis',
   },
 }

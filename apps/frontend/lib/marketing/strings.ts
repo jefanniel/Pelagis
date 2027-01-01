@@ -29,14 +29,14 @@ export const LANDING = {
     operators: 'Petugas pelelangan',
     identification: 'Pengenalan ikan',
     cards: 'Kartu ikan',
-    marketplace: 'Marketplace',
-    profile: 'Profil belanja',
+    marketplace: 'Pasar Lelang',
+    profile: 'Preferensi',
     operatorApp: 'Aplikasi petugas',
     signIn: 'Masuk',
   },
 
   signInOrRegister: 'Masuk atau daftar',
-  openMarketplace: 'Buka Marketplace',
+  openMarketplace: 'Buka Pasar Lelang',
 
   hero: {
     title: 'Temukan nilai di balik hasil laut',

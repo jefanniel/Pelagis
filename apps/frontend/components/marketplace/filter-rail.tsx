@@ -11,7 +11,7 @@ export function FilterRail({
   onChange: (next: MarketplaceFilters) => void
 }) {
   return (
-    <aside className="hidden w-[264px] shrink-0 lg:block">
+    <aside className="hidden w-[264px] shrink-0 xl:block">
       <FilterGroups filters={filters} onChange={onChange} />
     </aside>
   )
