@@ -9,6 +9,11 @@ class CvUnavailable(Exception):
     """
 
 
+class RecognitionBusy(Exception):
+    """Too many photos are waiting to be recognised. Maps to HTTP 503 with
+    Retry-After; nothing is saved."""
+
+
 class PredictionNotFound(Exception):
     """No stored prediction for the given id. Maps to HTTP 404."""
 

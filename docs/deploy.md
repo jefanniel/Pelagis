@@ -206,6 +206,11 @@ that no longer exists. The worker marks it failed; nothing else is affected.
   outbound HTTPS to those if the VM's egress is filtered.
 - The API runs one process. The agent worker is a thread in it; do not add
   uvicorn workers without moving the worker out first.
+- Photos sent at the same time are recognised one by one. Time limits, from the
+  inside out: 30 s per photo (`PELAGIS_CV_TIMEOUT_SECONDS`), 30 s waiting for a
+  turn (`PELAGIS_CV_MAX_WAIT_SECONDS`), 70 s in the page (`lib/api/fish.ts`).
+  Caddy and the CV service set none. So three photos in a row fit while one
+  takes up to 15 s. With `PELAGIS_CV_MAX_WAITING=2`, a fourth is told to try again.
 - Model calls at the same time. The gateway serves 5 calls per workspace and
   queues 10 more for up to 60 s; past that it answers 429 "concurrency limit".
   In the API process:
