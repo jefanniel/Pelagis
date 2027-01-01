@@ -66,7 +66,7 @@ export function KnowledgeCardView({ card, label, lang = 'en' }: KnowledgeCardVie
   const HeaderIcon = provenance === 'verified' ? ShieldCheck : Info
 
   return (
-    <article className="rounded-2xl bg-surface px-5 py-5">
+    <article className="rounded-[var(--radius-card)] bg-surface px-5 py-5">
       <header
         className={[
           'text-body-sm mb-4 inline-flex items-center gap-1.5',
@@ -163,7 +163,7 @@ function FactRow({
   lang?: string
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-line px-3 py-2.5">
+    <div className="flex items-start gap-3 rounded-[var(--radius-input)] border border-line px-3 py-2.5">
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg-sunken text-ink" aria-hidden>
         <Icon size={18} />
       </span>

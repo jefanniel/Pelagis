@@ -198,8 +198,8 @@ As the buyer, `dewi`:
 
 As the operator, `rian`:
 
-1. Open **Identify**, photograph or upload a fish, confirm the species, and publish a lot.
-2. Open **My lots** to close an auction and allocate it to the highest bidder.
+1. Open **Kenali ikan**, photograph or upload a fish, confirm the species, and publish a lot.
+2. Open **Lot Anda** to close an auction and allocate it to the highest bidder.
 
 To try the approval queue without a model, seed a mandate with three waiting proposals. This replaces
 Dewi's existing mandates:

@@ -19,7 +19,8 @@ import type { Icon } from '@phosphor-icons/react'
 import { AgentBadge, PendingProposals } from '@/components/agent/agent-badge'
 import { ID } from '@/lib/agent/strings'
 import { BUYER } from '@/lib/buyer/strings'
-import { SHARED, type Lang } from '@/lib/strings/shared'
+import { OPERATOR } from '@/lib/operator/strings'
+import { SHARED } from '@/lib/strings/shared'
 import { SignOutButton } from '@/components/auth/sign-out-button'
 import { Logo } from '@/components/common/logo'
 import { Z } from '@/lib/z'
@@ -32,9 +33,9 @@ export interface Session {
 }
 
 const OPERATOR_TABS = [
-  { href: '/operator', label: 'Identify', icon: Fish },
-  { href: '/operator/lots', label: 'My lots', icon: SquaresFour },
-  { href: '/account', label: 'Account', icon: User },
+  { href: '/operator', label: OPERATOR.nav.identify, icon: Fish },
+  { href: '/operator/lots', label: OPERATOR.nav.lots, icon: SquaresFour },
+  { href: '/account', label: BUYER.nav.account, icon: User },
 ]
 
 // The gavel: the agent's whole job is bids on auctions.
@@ -94,9 +95,7 @@ export function AppShell({
   const buyer = session != null && session.role !== 'operator'
   const tabs = session ? (buyer ? BUYER_TABS : OPERATOR_TABS) : GUEST_TABS
 
-  // Operators work in English; buyers and visitors read Indonesian.
-  const lang: Lang = session?.role === 'operator' ? 'en' : 'id'
-  const T = SHARED[lang].shell
+  const T = SHARED.id.shell
 
   const onAgent = buyer && isActive(pathname, '/agent')
   const section = onAgent ? ID.mandates.title : tabs.find((tab) => isActive(pathname, tab.href))?.label
@@ -110,7 +109,7 @@ export function AppShell({
       {buyer && <PendingProposals key={session.id} onCount={setPending} />}
 
       <aside
-        lang={lang}
+        lang="id"
         className="fixed inset-y-0 left-0 hidden w-[268px] flex-col border-r border-line bg-bg lg:flex"
         style={{ zIndex: Z.nav }}
       >
@@ -159,14 +158,14 @@ export function AppShell({
               </p>
               <p className="text-body-sm text-ink-muted">{T.roles[session.role] ?? session.role}</p>
             </div>
-            <SignOutButton block lang={lang} />
+            <SignOutButton block lang="id" />
           </div>
         )}
       </aside>
 
       <div className="lg:pl-[268px]">
         <header
-          lang={lang}
+          lang="id"
           className="sticky top-0 border-b border-line bg-bg pt-[env(safe-area-inset-top)]"
           style={{ zIndex: Z.nav }}
         >
@@ -215,7 +214,7 @@ export function AppShell({
 
       {!subPage && (
         <nav
-          lang={lang}
+          lang="id"
           className="fixed inset-x-0 bottom-0 flex border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
           style={{ zIndex: Z.nav }}
           aria-label={T.navPhone}
@@ -281,7 +280,7 @@ function IconLink({
       {children}
       <span
         aria-hidden
-        className="text-label pointer-events-none absolute right-0 top-full mt-2 hidden whitespace-nowrap rounded-lg border border-line-strong bg-surface-raised px-3 py-1.5 text-ink group-hover:block group-focus-visible:block"
+        className="text-label pointer-events-none absolute right-0 top-full mt-2 hidden whitespace-nowrap rounded-[var(--radius-input)] border border-line-strong bg-surface-raised px-3 py-1.5 text-ink group-hover:block group-focus-visible:block"
       >
         {label}
       </span>

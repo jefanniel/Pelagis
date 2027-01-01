@@ -213,9 +213,9 @@ export function LotDetail({
       {reasons.length > 0 && <MatchReasons reasons={reasons} lang="id" />}
       {(photoUrl ?? lotPhotoUrl(lot)) ? (
         // eslint-disable-next-line @next/next/no-img-element -- served by the API, another origin
-        <img src={photoUrl ?? lotPhotoUrl(lot)} alt={BUYER.common.catchPhoto} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+        <img src={photoUrl ?? lotPhotoUrl(lot)} alt={BUYER.common.catchPhoto} className="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover" />
       ) : (
-        <SpeciesArt label={label} className="aspect-[4/3] w-full rounded-2xl" lang="id" />
+        <SpeciesArt label={label} className="aspect-[4/3] w-full rounded-[var(--radius-card)]" lang="id" />
       )}
       <dl className="grid grid-cols-2 gap-3">
         <div>
@@ -235,13 +235,13 @@ export function LotDetail({
           </div>
         )}
       </dl>
-      <div className="hidden items-center justify-between gap-3 rounded-2xl border border-line px-5 py-4 lg:flex">
+      <div className="hidden items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line px-5 py-4 lg:flex">
         {actions}
       </div>
       {won && (
         // Winning the lot is what grants the card: the restaurant prints it for
         // its diners, and the code opens this fish in Pelagis.
-        <section className="flex flex-col gap-3 rounded-2xl border border-line px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-h3 text-ink">{T.qrTitle}</h2>
             <p className="text-body-sm mt-1 max-w-[52ch] text-ink-muted">{T.qrBody}</p>
@@ -254,7 +254,7 @@ export function LotDetail({
       {card ? (
         <KnowledgeCardView card={card} label={label} lang="id" />
       ) : (
-        <section className="rounded-2xl bg-surface px-5 py-5">
+        <section className="rounded-[var(--radius-card)] bg-surface px-5 py-5">
           <h2 className="text-body-sm text-ink-muted">{T.cardMissing}</h2>
           <p className="text-body-sm mt-1 text-ink-muted">{T.cardMissingBody}</p>
         </section>

@@ -80,7 +80,7 @@ export function LandingPage() {
             <h2 className="reveal text-h1 max-w-[24ch]">{LANDING.agent.title}</h2>
             <ol className="reveal-stagger mt-10 grid gap-4 md:grid-cols-3">
               {LANDING.agent.steps.map((step) => (
-                <li key={step.verb} className="rounded-2xl border border-line p-5">
+                <li key={step.verb} className="rounded-[var(--radius-card)] border border-line p-5">
                   <h3 className="text-h3">{step.verb}</h3>
                   <p className="text-body mt-2 text-ink-muted">{step.line}</p>
                 </li>
@@ -270,7 +270,7 @@ function Figure({ value, caption }: { value: string; caption: string }) {
 
 function Cell({ className = '', children }: { className?: string; children: React.ReactNode }) {
   return (
-    <article className={`flex flex-col overflow-hidden rounded-2xl border border-line ${className}`}>
+    <article className={`flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line ${className}`}>
       {children}
     </article>
   )
@@ -313,11 +313,6 @@ function SiteFooter() {
       </div>
 
       <div className={`${SHELL} mt-12 flex flex-col gap-2 border-t border-line pt-8`}>
-        <p className="text-body-sm text-ink-muted">
-          <a className="inline-flex min-h-11 items-center" href="mailto:halo@pelagis.id">
-            halo@pelagis.id
-          </a>
-        </p>
         <p className="text-body-sm text-ink-muted">Jakarta, Indonesia</p>
       </div>
     </footer>

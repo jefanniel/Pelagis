@@ -77,7 +77,7 @@ export function ReviewForm({
   }
 
   return (
-    <form lang="id" className="flex flex-col gap-4 rounded-2xl bg-bg-sunken px-5 py-5" onSubmit={submit}>
+    <form lang="id" className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-bg-sunken px-5 py-5" onSubmit={submit}>
       <div>
         <h2 className="text-h3 text-ink">{T.title}</h2>
         <p className="text-body-sm mt-1 text-ink-muted">{T.intro}</p>

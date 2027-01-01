@@ -2,11 +2,15 @@ import { FORMATS } from '@/lib/format-lang'
 import { SHARED, type Lang } from '@/lib/strings/shared'
 import type { Bid } from '@/lib/api/commerce'
 
+/** The API's "Bidder 2" in the page's language. */
+export function bidderName(label: string, lang: Lang): string {
+  const number = /^Bidder (\d+)$/.exec(label)?.[1]
+  return number ? SHARED[lang].bids.bidder(number) : label
+}
+
 /** The API's "Bidder 2" or "You", in the page's language. */
 function bidderLabel(bid: Bid, lang: Lang): string {
-  if (bid.is_you) return SHARED[lang].bids.you
-  const number = /^Bidder (\d+)$/.exec(bid.bidder)?.[1]
-  return number ? SHARED[lang].bids.bidder(number) : bid.bidder
+  return bid.is_you ? SHARED[lang].bids.you : bidderName(bid.bidder, lang)
 }
 
 /**

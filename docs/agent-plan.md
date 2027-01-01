@@ -160,7 +160,7 @@ time allows. No new features after 4 Jan.
 | 7 | Allocation is manual and is the only source of winning prices | The demo seed allocates the price-history lots; allocation otherwise stays manual. Price stats date by `auction_ends_at` |
 | 8 | Bid rule | Matches §7: first bid >= starting price, then strictly above the highest, no minimum step; ties go to the earliest bid |
 | 9 | No `DESIGN.md` | `apps/frontend/app/globals.css` is the design reference; README updated |
-| 10 | UI language | Agent pages in Indonesian, every agent-page string in one dictionary file. Operator pages stay English. Buyer shell translation is Phase 3 polish if time allows |
+| 10 | UI language | Agent pages in Indonesian, every agent-page string in one dictionary file. Later the buyer pages, the landing page and the operator pages became Indonesian too |
 | 11 | Tool calling via OpenCode Go unverified | Smoke test first, reported before building on it; fallback is chat completions on the same base URL |
 | 12 | Pricing table lives in `evals/cost_eval.py` | Move to `apps/main_api/services/llm_pricing.py`; the eval imports it |
 | 13 | Draft mandates cannot be stored half-filled | `/mandates/draft` persists nothing; `POST /mandates` stores a complete `draft` |

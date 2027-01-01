@@ -16,7 +16,7 @@ export function ReviewsRatings({ reviews, lang = 'en' }: { reviews: Review[]; la
       : reviews.reduce((sum, review) => sum + review.processing_suitability, 0) / reviews.length
 
   return (
-    <section className="rounded-2xl bg-bg-sunken px-5 py-5" aria-labelledby="reviews-heading">
+    <section className="rounded-[var(--radius-card)] bg-bg-sunken px-5 py-5" aria-labelledby="reviews-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="reviews-heading" className="text-h3 text-ink">
           {T.title}

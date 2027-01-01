@@ -32,10 +32,10 @@ describe('AppShell language', () => {
     expect(screen.getByText(/Pembeli/)).toBeTruthy()
   })
 
-  it('keeps the operator menu in English', () => {
+  it('shows the operator menu in Indonesian', () => {
     render(<AppShell session={session('operator')}>x</AppShell>)
-    expect(labels('Primary')).toEqual(['Identify', 'My lots', 'Account'])
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy()
+    expect(labels('Menu utama')).toEqual(['Kenali ikan', 'Lot Anda', 'Profil'])
+    expect(screen.getByRole('button', { name: 'Keluar' })).toBeTruthy()
   })
 
   it('shows a visitor the Indonesian menu', () => {

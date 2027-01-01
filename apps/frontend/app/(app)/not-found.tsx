@@ -3,26 +3,26 @@ import { Fish } from '@phosphor-icons/react/dist/ssr'
 import { Button } from '@/components/common/button'
 import { EmptyState } from '@/components/common/empty-state'
 import { getMeAsServer } from '@/lib/api/server'
-import { SHARED, type Lang } from '@/lib/strings/shared'
+import { SHARED } from '@/lib/strings/shared'
 
 export default async function NotFound() {
-  let lang: Lang = 'id'
+  let operator = false
   try {
-    if ((await getMeAsServer()).role === 'operator') lang = 'en'
+    operator = (await getMeAsServer()).role === 'operator'
   } catch {
-    // Signed out, or the API is down: a visitor reads Indonesian.
+    // Signed out, or the API is down: the page for a visitor.
   }
-  const T = SHARED[lang].notFound
+  const T = SHARED.id.notFound
 
   return (
-    <div lang={lang} className="flex flex-col items-center py-10">
+    <div lang="id" className="flex flex-col items-center py-10">
       <h1 className="text-h1 text-center text-ink">{T.title}</h1>
       <EmptyState
         icon={Fish}
-        message={T.body}
+        message={operator ? T.operatorBody : T.body}
         action={
-          <Link href={lang === 'en' ? '/operator/lots' : '/marketplace'}>
-            <Button type="button">{T.action}</Button>
+          <Link href={operator ? '/operator/lots' : '/marketplace'}>
+            <Button type="button">{operator ? T.operatorAction : T.action}</Button>
           </Link>
         }
       />
