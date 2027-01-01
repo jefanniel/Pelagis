@@ -1,4 +1,5 @@
-"""scripts/deploy_check.sh: a demo deployment without the agent switched on must not start quietly."""
+"""scripts/deploy_check.sh: a demo deployment without the agent switched on must not start quietly,
+and a model name must fit the column it is saved in."""
 
 import shutil
 import subprocess
@@ -47,3 +48,42 @@ def test_a_complete_demo_or_no_demo_passes(tmp_path, text):
 def test_a_missing_env_file_fails(tmp_path):
     result = subprocess.run(["sh", SCRIPT.as_posix(), (tmp_path / "none").as_posix()], capture_output=True, text=True)
     assert result.returncode != 0 and "not found" in result.stderr
+
+
+def _column_length(table, column):
+    from apps.main_api.db.models import Base
+
+    return Base.metadata.tables[table].columns[column].type.length
+
+
+def _agent_model_limit():
+    from apps.main_api.agent.llm import PROVIDERS, TRANSPORTS
+
+    longest = max(len(f"{p}//{t}") for p in PROVIDERS for t in TRANSPORTS[p])
+    return _column_length("agent_runs", "model") - longest
+
+
+LIMITS = {
+    "PELAGIS_CV_MODEL_VERSION": lambda: _column_length("predictions", "model_version"),
+    "PELAGIS_EMBEDDING_MODEL_NAME": lambda: _column_length("knowledge_chunks", "embedding_model"),
+    "PELAGIS_AGENT_MODEL": _agent_model_limit,
+    "PELAGIS_LLM_MODEL": _agent_model_limit,
+    "PELAGIS_OPENCODE_GO_MODEL": _agent_model_limit,
+    "PELAGIS_GEMINI_MODEL": _agent_model_limit,
+}
+
+
+@pytest.mark.parametrize("key", LIMITS)
+def test_a_model_name_must_fit_its_column(tmp_path, key):
+    # The script repeats the limits because it runs on the host, without Python.
+    limit = LIMITS[key]()
+    assert _check(tmp_path, f"{key}={'m' * limit}\n").returncode == 0
+    result = _check(tmp_path, f"{key}={'m' * (limit + 1)}\n")
+    assert result.returncode != 0
+    assert f"{key} in " in result.stderr and f"at most {limit}" in result.stderr
+
+
+def test_the_example_env_passes(tmp_path):
+    example = SCRIPT.parents[1] / ".env.example"
+    result = _check(tmp_path, example.read_text(encoding="utf-8"))
+    assert result.returncode == 0, result.stderr

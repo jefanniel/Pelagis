@@ -70,7 +70,8 @@ class Prediction(Base):
     predicted_species_id: Mapped[str] = mapped_column(ForeignKey("fish_species.id"), index=True)
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
     top_candidates: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
-    model_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    # PELAGIS_CV_MODEL_VERSION. scripts/deploy_check.sh holds the same limit.
+    model_version: Mapped[str] = mapped_column(String(160), nullable=False)
     verification_status: Mapped[str] = mapped_column(String(20), nullable=False)
     verified_species_id: Mapped[str | None] = mapped_column(ForeignKey("fish_species.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -312,7 +313,8 @@ class AgentRun(Base):
     gate_result: Mapped[dict | None] = mapped_column(JSONB)
     terminal_action: Mapped[str | None] = mapped_column(String(20))
     message_to_user: Mapped[str | None] = mapped_column(Text)
-    model: Mapped[str | None] = mapped_column(String(80))
+    # provider/model/transport, from .env (agent/runner.py). Limit also in scripts/deploy_check.sh.
+    model: Mapped[str | None] = mapped_column(String(200))
     prompt_version: Mapped[str | None] = mapped_column(String(40))
     input_tokens: Mapped[int | None] = mapped_column(Integer)
     output_tokens: Mapped[int | None] = mapped_column(Integer)

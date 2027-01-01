@@ -3,6 +3,9 @@
 #
 # A public demo (PELAGIS_DEMO_DATA=1) with the agent off starts without an error:
 # mandates are accepted, then nothing ever happens. This stops it instead.
+#
+# It also stops a model name that is longer than the column it is saved in: the
+# site would start, then fail on every photo or agent run.
 set -eu
 
 ENV_FILE="${1:-.env}"
@@ -34,6 +37,24 @@ if is_on PELAGIS_DEMO_DATA; then
     fi
   done
 fi
+
+# fits KEY LIMIT COLUMN
+fits() {
+  configured="$(value "$1")"
+  if [ "${#configured}" -gt "$2" ]; then
+    echo "DEPLOY CHECK FAILED: $1 in $ENV_FILE is ${#configured} characters; $3 holds at most $2." >&2
+    failed=1
+  fi
+}
+
+# evals/tests/unit/test_deploy_check.py keeps these equal to apps/main_api/db/models.py.
+fits PELAGIS_CV_MODEL_VERSION 160 predictions.model_version
+fits PELAGIS_EMBEDDING_MODEL_NAME 160 knowledge_chunks.embedding_model
+# Saved as provider/model/transport in 200 characters; the longest provider and
+# transport with both slashes take 35.
+for key in PELAGIS_AGENT_MODEL PELAGIS_LLM_MODEL PELAGIS_OPENCODE_GO_MODEL PELAGIS_GEMINI_MODEL; do
+  fits "$key" 165 agent_runs.model
+done
 
 if [ "$failed" -eq 1 ]; then
   exit 1

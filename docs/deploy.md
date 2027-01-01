@@ -85,7 +85,8 @@ local memory beyond the API process above.
    device and the image directory itself; values for those in `.env` are overridden.
 7. **Check it:** `sh scripts/deploy_check.sh`. With `PELAGIS_DEMO_DATA=1` it stops with
    `DEPLOY CHECK FAILED` and a non-zero exit unless both agent settings above are on.
-   Without them the site starts normally and the agent silently does nothing. The
+   Without them the site starts normally and the agent silently does nothing. It also
+   stops when a model name is longer than the database column it is saved in. The
    start and update commands below run it first and stop if it fails.
 
 ## Start
