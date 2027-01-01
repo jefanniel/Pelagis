@@ -5,12 +5,12 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-ink hover:brightness-105',
+  primary: 'primary-fill hover:brightness-110',
   secondary:
     'border border-line-strong text-ink hover:bg-bg-sunken hover:border-ink-faint',
   ghost: 'text-ink hover:bg-bg-sunken',
   danger:
-    'border border-state-error text-state-error hover:bg-state-error hover:text-white',
+    'border border-state-error text-state-error hover:border-danger hover:bg-danger hover:text-white',
 }
 
 const SIZE: Record<Size, string> = {

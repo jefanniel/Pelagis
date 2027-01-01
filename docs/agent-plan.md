@@ -159,7 +159,7 @@ time allows. No new features after 4 Jan.
 | 6 | No per-species verified card; substitutes are free text | Read the newest lot snapshot, fall back to `REFERENCE`; map names by the leading taxonomy name. Substitutes from `REFERENCE` notes are labelled unverified on the proposal card |
 | 7 | Allocation is manual and is the only source of winning prices | The demo seed allocates the price-history lots; allocation otherwise stays manual. Price stats date by `auction_ends_at` |
 | 8 | Bid rule | Matches §7: first bid >= starting price, then strictly above the highest, no minimum step; ties go to the earliest bid |
-| 9 | No `DESIGN.md` | `apps/frontend/lib/theme.ts` and `apps/frontend/app/globals.css` are the design reference; README updated |
+| 9 | No `DESIGN.md` | `apps/frontend/app/globals.css` is the design reference; README updated |
 | 10 | UI language | Agent pages in Indonesian, every agent-page string in one dictionary file. Operator pages stay English. Buyer shell translation is Phase 3 polish if time allows |
 | 11 | Tool calling via OpenCode Go unverified | Smoke test first, reported before building on it; fallback is chat completions on the same base URL |
 | 12 | Pricing table lives in `evals/cost_eval.py` | Move to `apps/main_api/services/llm_pricing.py`; the eval imports it |

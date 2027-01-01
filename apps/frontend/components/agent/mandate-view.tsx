@@ -30,9 +30,9 @@ const POLL_MS = 10_000
 export function ProgressBar({ m }: { m: Mandate }) {
   const target = Number(m.target_kg) || 1
   const parts = [
-    { key: 'won', label: T.won, value: Number(m.progress.kg_won), bar: 'bg-state-live' },
-    { key: 'leading', label: T.leading, value: Number(m.progress.kg_leading), bar: 'bg-ink-muted' },
-    { key: 'pending', label: T.pendingApproval, value: Number(m.progress.kg_pending), bar: 'bg-line-strong' },
+    { key: 'won', label: T.won, value: Number(m.progress.kg_won), bar: 'bg-accent' },
+    { key: 'leading', label: T.leading, value: Number(m.progress.kg_leading), bar: 'bg-state-live' },
+    { key: 'pending', label: T.pendingApproval, value: Number(m.progress.kg_pending), bar: 'bg-state-warn' },
   ]
   // To the 0.1 kg the page shows, so a few grams over never read as "lebih 0 kg".
   const over = Math.round((parts.reduce((sum, p) => sum + p.value, 0) - target) * 10) / 10

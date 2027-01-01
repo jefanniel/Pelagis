@@ -41,7 +41,7 @@ export function SpeciesArt({
 
   return (
     <div
-      className={`overflow-hidden bg-abyss-900 ${className}`}
+      className={`overflow-hidden bg-surface ${className}`}
       role="img"
       aria-label={known ? T.photoOf(name) : T.illustrationFor(name)}
     >
@@ -62,8 +62,8 @@ export function SpeciesArt({
             enough behind it. */}
         {showName && (
           <>
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-abyss-950/90 to-transparent" />
-            <p className="text-num-sm absolute bottom-3 left-3 text-abyss-50">
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-bg/90 to-transparent" />
+            <p className="text-num-sm absolute bottom-3 left-3 text-ink">
               {name}
             </p>
           </>

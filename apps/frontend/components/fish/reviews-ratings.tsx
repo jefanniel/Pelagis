@@ -66,7 +66,7 @@ export function Stars({ value, lang = 'en' }: { value: number; lang?: Lang }) {
           key={index}
           size={14}
           weight={index <= filled ? 'fill' : 'regular'}
-          className={index <= filled ? 'text-accent' : 'text-ink-faint'}
+          className={index <= filled ? 'text-accent-bright' : 'text-ink-faint'}
           aria-hidden
         />
       ))}

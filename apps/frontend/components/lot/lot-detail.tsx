@@ -189,7 +189,7 @@ export function LotDetail({
     </>
   ) : lot.status === 'allocated' && won ? (
     <div className="flex items-center gap-3">
-      <Trophy size={24} weight="fill" className="shrink-0 text-accent" aria-hidden />
+      <Trophy size={24} weight="fill" className="shrink-0 text-accent-bright" aria-hidden />
       <div>
         <p className="text-h3 text-ink">{T.won}</p>
         {finalPrice && <p className="text-body-sm text-ink-muted">{T.winningBid(finalPrice)}</p>}

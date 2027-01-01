@@ -89,7 +89,7 @@ export function Sheet({
         // transition, since the attribute outlives the open prop.
         'hidden justify-center open:flex md:items-center',
         variant === 'modal' ? 'items-center' : 'items-end',
-        'backdrop:bg-abyss-950/55',
+        'backdrop:bg-black/70',
       ].join(' ')}
     >
       <div
@@ -103,7 +103,7 @@ export function Sheet({
           if (!open) ref.current?.close()
         }}
         className={[
-          'flex flex-col bg-surface shadow-[var(--shadow-e3)]',
+          'flex flex-col border border-line bg-surface shadow-[var(--shadow-e3)]',
           'transition-transform duration-300 ease-[var(--ease-out-quint)]',
           variant === 'modal'
             ? 'w-auto max-w-[96vw] rounded-[var(--radius-card)]'

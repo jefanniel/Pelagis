@@ -501,7 +501,7 @@ function Summary({
           {justSaved ? `${S.saved} ` : ''}
           {counts && counts.matched > 0 ? (
             <Link href="/marketplace?matched=1" className="inline-flex items-center gap-1 text-ink underline underline-offset-2">
-              <Star size={12} weight="fill" className="text-accent" aria-hidden />
+              <Star size={12} weight="fill" className="text-accent-bright" aria-hidden />
               {S.seeMatched}
             </Link>
           ) : counts ? (

@@ -54,7 +54,7 @@ function ButtonLink({
         'lg:w-auto',
         secondary
           ? 'border border-line-strong text-ink'
-          : 'bg-accent text-accent-ink',
+          : 'primary-fill',
       ].join(' ')}
     >
       {children}

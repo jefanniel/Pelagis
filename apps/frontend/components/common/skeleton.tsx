@@ -6,7 +6,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
         'relative block overflow-hidden rounded-[var(--radius-input)] bg-bg-sunken',
         'after:absolute after:inset-0 after:-translate-x-full',
         'after:animate-[shimmer_1.6s_infinite]',
-        'after:bg-gradient-to-r after:from-transparent after:via-line after:to-transparent',
+        'after:bg-gradient-to-r after:from-transparent after:via-line-strong after:to-transparent',
         className,
       ].join(' ')}
     />
