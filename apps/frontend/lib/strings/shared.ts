@@ -38,6 +38,10 @@ const EN = {
   card: {
     verified: 'Verified knowledge',
     sample: 'Sample card',
+    perField: 'Sources are named per part',
+    source: 'Source',
+    uncited: 'Pelagis notes, no source yet',
+    safety: 'Safety warning',
     onlyProtein: 'Only the protein value has a source, named under the value.',
     reference: 'Pelagis reference notes',
     unavailable: 'Knowledge not yet available',
@@ -152,6 +156,10 @@ const ID: SharedStrings = {
   card: {
     verified: 'Informasi terverifikasi',
     sample: 'Kartu contoh',
+    perField: 'Sumber tertulis di tiap bagian',
+    source: 'Sumber',
+    uncited: 'Catatan Pelagis, belum bersumber',
+    safety: 'Peringatan keamanan',
     onlyProtein: 'Hanya angka protein yang punya sumber. Sumbernya tertulis di bawah angka itu.',
     reference: 'Catatan referensi Pelagis',
     unavailable: 'Informasi belum tersedia',

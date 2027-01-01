@@ -613,7 +613,12 @@ That approval requires a human attestation and is deliberately not automated.
 
 **The corpus is not in git.** `artifacts/` is ignored, so the commands below work only where the team's
 `artifacts/knowledge_sources/` folder is present.
-It holds 116 candidate chunks that were reviewed before loading; the review record is review/approval.json in that folder. To load it:
+It holds 116 candidate chunks. The record of their review on 26 September 2026 could not be confirmed, so do not
+rely on it: the corpus needs a new review, written to `review/approval.json` in that folder, before it is loaded
+again. The sourced parts of the demo cards do not use the corpus. They were reviewed separately:
+Checked against the saved source pages with AI assistance, approved by Jefanniel Nathan Marasabessy, 2 January 2027.
+[docs/card-review.md](docs/card-review.md) lists every approved row and how the eight without a saved page were checked.
+To load a reviewed corpus:
 
 ```bash
 export PELAGIS_CORPUS_APPROVAL_KEY=$("$PY" -c "import secrets; print(secrets.token_hex(32))")
@@ -628,7 +633,7 @@ export PELAGIS_CORPUS_APPROVAL_KEY=$("$PY" -c "import secrets; print(secrets.tok
 
 ### Knowledge sources
 
-Every card claim cites one of 56 sources behind the 116 approved chunks. Every species has evidence
+Every claim in a generated card cites one of 56 sources behind the 116 candidate chunks. Every species has evidence
 for all six card categories (identity, physical traits, taste and texture, processing, commercial
 uses, substitutes). Most come from reference databases; the rest are peer-reviewed papers, each
 linked by DOI, plus a few trade and government fact sheets. The main groups:

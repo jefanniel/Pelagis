@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from apps.main_api.agent.accounting import mandate_status, money, price_stats
 from apps.main_api.agent.records import LotView, MandateRecord
 from apps.main_api.agent.screener import WITHHELD, ScreenResult, screen, untrusted
-from apps.main_api.services.reference_cards import REFERENCE, fill_from_reference, substitutes_from_reference
+from apps.main_api.services.reference_cards import REFERENCE, fill_from_reference, unsourced_substitutes
 
 # A lot must have more than this left to be proposable (spec section 7), so
 # search hides lots that are already too close to their end.
@@ -252,16 +252,14 @@ def get_knowledge_card(ctx: ToolContext, args: SpeciesArgs) -> dict:
     snapshot = ctx.repo.latest_card(args.species_id)
     if snapshot:
         card, source = fill_from_reference(snapshot, args.species_id), "lot_snapshot"
-        # Verified only when the card cites sources and the field was not filled
-        # from the uncited notes (fill_from_reference names such fields in
-        # limitations). Seeded fixture cards cite nothing.
-        substitutes_verified = bool(snapshot.get("sources")) and not substitutes_from_reference(card)
     elif args.species_id.removeprefix("species_") in REFERENCE:
         card = fill_from_reference({"limitations": []}, args.species_id)
-        source, substitutes_verified = "reference_notes", False
+        source = "reference_notes"
     else:
         return err("NO_CARD", f"no card for {args.species_id}")
-    substitutes = list(card.get("similar_or_substitute_species") or [])
+    substitute_ids = _resolve_substitutes(list(card.get("similar_or_substitute_species") or []), species)
+    # Per species: one card can hold a sourced substitute next to one from the notes.
+    unsourced_ids = _resolve_substitutes(unsourced_substitutes(card), species)
     return ok({
         "species_id": args.species_id,
         "source": source,
@@ -269,8 +267,9 @@ def get_knowledge_card(ctx: ToolContext, args: SpeciesArgs) -> dict:
            for key in _CARD_FIELDS if card.get(key) is not None},
         # Resolved from the raw names: a flagged name is withheld above but its
         # id, if it maps to a real species, is still a fact the code checked.
-        "substitute_species_ids": _resolve_substitutes(substitutes, species),
-        "substitutes_verified": substitutes_verified,
+        "substitute_species_ids": substitute_ids,
+        "unsourced_substitute_species_ids": unsourced_ids,
+        "substitutes_verified": bool(substitute_ids) and not unsourced_ids,
         "limitations": _screened_value(ctx, f"card:{args.species_id}:limitations", card.get("limitations") or []),
     })
 

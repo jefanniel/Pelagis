@@ -44,6 +44,12 @@ export interface KnowledgeCard {
   potential_buyer_segments: string[]
   limitations: string[]
   sources: SourceMetadata[]
+  /** Toxins and other health risks. Missing on cards stored before 2027. */
+  safety_warnings?: string[]
+  /** Card field -> ids in `sources`. A filled field that is missing here has no source. */
+  field_sources?: Record<string, string[]>
+  /** List field -> its items without a source, when its other items have one. */
+  uncited_items?: Record<string, string[]>
 }
 
 export interface KnowledgeResponse {

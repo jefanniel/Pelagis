@@ -55,6 +55,9 @@ class ProposeBidArgs(_Args):
                                     "results, nothing about quality or freshness")
 
 
+UNSOURCED_SUBSTITUTE = "Saran pengganti ini berasal dari catatan Pelagis dan belum bersumber."
+
+
 class ProposeSubstituteArgs(_Args):
     """Propose adding a substitute species to the mandate. The buyer must approve it."""
 
@@ -192,12 +195,16 @@ def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
     if any(p.kind == "substitute" and p.status == "pending" and p.substitute_species_id == args.species_id
            for p in ctx.repo.proposals(mandate.id)):
         return err("DUPLICATE_PROPOSAL", f"a pending substitute proposal for {args.species_id} already exists")
+    verified = args.species_id not in card["data"]["unsourced_substitute_species_ids"]
     evidence = {"card_source": card["data"]["source"],
                 # Shown on the proposal card: substitutes from the reference notes are unverified.
-                "substitutes_verified": card["data"]["substitutes_verified"]}
+                "substitutes_verified": verified}
     reason = buyer_text(args.reason.strip())
     if refused := _claim_error(reason, evidence):
         return refused
+    if not verified:
+        # Added by the code, so the buyer reads it whatever the model wrote.
+        reason = f"{reason.rstrip(' .')}. {UNSOURCED_SUBSTITUTE}"
     try:
         proposal = ctx.repo.create_proposal(ProposalRecord(
             id=uuid4().hex, mandate_id=mandate.id, buyer_id=ctx.buyer_id, kind="substitute", status="pending",
@@ -208,7 +215,7 @@ def propose_substitute(ctx: ToolContext, args: ProposeSubstituteArgs) -> dict:
         return _not_active(exc)
     ctx.proposals.append(proposal)
     return ok({"proposal_id": proposal.id, "species_id": args.species_id,
-               "verified": card["data"]["substitutes_verified"]})
+               "verified": verified})
 
 
 def suggested_lots(ctx: ToolContext) -> dict | None:

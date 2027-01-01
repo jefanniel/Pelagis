@@ -1016,6 +1016,25 @@ export interface components {
             limitations: string[];
             /** Sources */
             sources: components["schemas"]["SourceMetadata"][];
+            /**
+             * Safety Warnings
+             * @default []
+             */
+            safety_warnings: string[];
+            /**
+             * Field Sources
+             * @default {}
+             */
+            field_sources: {
+                [key: string]: string[];
+            };
+            /**
+             * Uncited Items
+             * @default {}
+             */
+            uncited_items: {
+                [key: string]: string[];
+            };
         };
         /** KnowledgeResponse */
         KnowledgeResponse: {

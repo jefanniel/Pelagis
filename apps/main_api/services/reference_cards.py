@@ -4,10 +4,15 @@ A generated card leaves a field empty when no verified chunk supports it. The
 reference notes are the short, hand-written description of each trained
 species that the demo lots were seeded with. When a catch is uploaded, the
 card keeps every field the sources support and takes only the empty ones from
-these notes, and it says so in its limitations, because a filled-in field has
-no citation behind it.
+here, and it says so in its limitations when a field has no citation behind it.
+
+Claims a person approved (approved_cards.py) come before the notes. A note stays
+only where it adds something: in a list, next to the approved claims and named
+in `uncited_items`.
 """
 
+from apps.main_api.services.approved_cards import APPROVED, source_metadata
+from apps.main_api.services.matching import match_terms, phrase_terms
 from apps.main_api.services.unresolved import UNRESOLVED, UNRESOLVED_STATUS, is_unresolved
 
 # Indonesian, like the cards the generator writes, and worded so that every chip
@@ -16,7 +21,7 @@ from apps.main_api.services.unresolved import UNRESOLVED, UNRESOLVED_STATUS, is_
 # taxonomy name alone: search and the agent look similar fish up by that name.
 # gelama_bunga has no notes while its species is unresolved (unresolved.py).
 REFERENCE: dict[str, tuple] = {
-    "tenggiri": ("Badan memanjang dengan garis tegak samar di sisinya.", "Gurih dan tidak terlalu berminyak.", "Padat, berserat halus, dagingnya putih.",
+    "tenggiri": ("Badan memanjang dengan garis tegak samar di sisinya.", "Gurih.", "Padat, berserat halus, dagingnya putih.",
                  ["Fillet", "Ikan asap", "Bakso ikan"], ["Restoran", "Pengolahan bakso ikan", "Katering"], ["Kembung"], ["Pengolah bakso ikan", "Restoran seafood"]),
     "tuna": ("Badan besar seperti cerutu dengan sirip punggung menonjol.", "Gurih dan kuat.", "Padat.",
              ["Loin segar", "Beku", "Kaleng"], ["Ekspor", "Restoran Jepang", "Pabrik pengalengan"], ["Tenggiri"], ["Eksportir", "Restoran premium"]),
@@ -71,11 +76,62 @@ def substitutes_from_reference(card: dict) -> bool:
     return any(source in notes and field in notes for source, field in _SUBSTITUTE_NOTES)
 
 
+def _adds(note: str, claims: list[str]) -> bool:
+    """Whether a note says anything the approved claims do not."""
+    terms = phrase_terms(note)
+    return not terms or not terms <= match_terms(claims)
+
+
+def species_fields(label: str) -> dict:
+    """What Pelagis can state about a species: approved claims with their
+    sources, and the notes for what those leave open."""
+    fields: dict = {"safety_warnings": [], "field_sources": {}, "uncited_items": {}}
+    claims = APPROVED.get(label, ())
+    for field, index in _FIELDS.items():
+        note = REFERENCE[label][index]
+        texts = [c.text for c in claims if c.field == field]
+        if isinstance(note, list):
+            # A substitute is always kept: the agent acts on the species name alone.
+            kept = [item for item in note
+                    if field == "similar_or_substitute_species" or not texts or _adds(item, texts)]
+            fields[field] = [*texts, *kept]
+            if texts and kept:
+                fields["uncited_items"][field] = kept
+        else:
+            fields[field] = " ".join(texts) or note
+    fields["safety_warnings"] = [c.text for c in claims if c.field == "safety_warnings"]
+    for claim in claims:
+        ids = fields["field_sources"].setdefault(claim.field, [])
+        if claim.source_id not in ids:
+            ids.append(claim.source_id)
+    return fields
+
+
+def _sources(fields: dict) -> list[dict]:
+    ids = dict.fromkeys(sid for sids in fields["field_sources"].values() for sid in sids)
+    return [source_metadata(sid) for sid in ids]
+
+
+def unsourced_substitutes(card: dict) -> list[str]:
+    """The card's substitutes that no source supports."""
+    field = "similar_or_substitute_species"
+    items = list(card.get(field) or [])
+    if not card.get("sources") or substitutes_from_reference(card):
+        return items
+    if card.get("field_sources") and field not in card["field_sources"]:
+        return items
+    uncited = (card.get("uncited_items") or {}).get(field) or []
+    return [item for item in items if item in uncited]
+
+
 def fill_from_reference(card: dict | None, species_id: str) -> dict | None:
-    """The card with each empty field taken from the species' reference notes.
+    """The card with each empty field taken from the approved claims, or else
+    from the species' reference notes.
 
     Fields the sources support are never replaced. Returns the card unchanged
-    when nothing was empty or the species has no notes.
+    when nothing was missing or the species has no notes. A card stored before
+    sources were kept per field takes notes only: there is nowhere to say which
+    of its fields an added source supports.
     """
     if not card:
         return card
@@ -84,13 +140,31 @@ def fill_from_reference(card: dict | None, species_id: str) -> dict | None:
         return card
     filled = dict(card)
     names = []
+    per_field = bool(card.get("field_sources")) or not card.get("sources")
+    known = species_fields(species_id.removeprefix("species_")) if per_field else None
+    added = {"field_sources": {}}
     for field, index in _FIELDS.items():
-        if not filled.get(field):
-            value = entry[index]
-            filled[field] = list(value) if isinstance(value, list) else value
-            names.append(_FIELD_NAMES[field])
+        if filled.get(field):
+            continue
+        if known and field in known["field_sources"]:
+            filled[field] = known[field]
+            added["field_sources"][field] = known["field_sources"][field]
+            if field in known["uncited_items"]:
+                filled["uncited_items"] = {**(filled.get("uncited_items") or {}), field: known["uncited_items"][field]}
+            continue
+        value = entry[index]
+        filled[field] = list(value) if isinstance(value, list) else value
+        names.append(_FIELD_NAMES[field])
+    if known and known["safety_warnings"] and not filled.get("safety_warnings"):
+        filled["safety_warnings"] = known["safety_warnings"]
+        added["field_sources"]["safety_warnings"] = known["field_sources"]["safety_warnings"]
+    if added["field_sources"]:
+        filled["field_sources"] = {**(filled.get("field_sources") or {}), **added["field_sources"]}
+        present = {source["source_id"] for source in filled.get("sources") or []}
+        filled["sources"] = [*(filled.get("sources") or []),
+                             *(s for s in _sources(added) if s["source_id"] not in present)]
     if not names:
-        return card
+        return filled if added["field_sources"] else card
     listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " dan " + names[-1]
     note = f"Keterangan {listed} diambil dari catatan rujukan Pelagis untuk ikan ini, bukan dari sumber yang dikutip."
     filled["limitations"] = [*(filled.get("limitations") or []), note]
@@ -104,6 +178,10 @@ SAMPLE_CARD_LIMITATION = (
     "Kartu ini data contoh. Ciri fisik, rasa, tekstur, cara pengolahan, kegunaan untuk usaha, "
     "ikan pengganti, dan calon pembeli diambil dari catatan rujukan Pelagis, tanpa sumber yang dikutip."
 )
+
+# On a card where only some parts have a source. The page marks each part, so
+# this only says what an unmarked reader (the agent, the API) cannot see there.
+PARTLY_SOURCED_LIMITATION = "Bagian tanpa sumber berasal dari catatan Pelagis dan belum bersumber."
 
 
 def unresolved_card(label: str, common_name: str | None = None) -> dict:
@@ -127,31 +205,26 @@ def unresolved_card(label: str, common_name: str | None = None) -> dict:
 
 def reference_card(species_id: str, *, common_name: str | None = None, scientific_name: str | None = None,
                    taxonomy_status: str | None = None) -> dict | None:
-    """A whole card from the reference notes, labelled as sample data, with no
-    sources. None for a species without notes.
+    """A whole card from the approved claims and the reference notes. None for a
+    species without notes.
 
-    Used when no generated card exists, e.g. publishing with no OpenCode Go key.
-    It never claims a citation: `sources` stays empty, so everything that reads
-    the card (the lot page, the agent's get_knowledge_card) can tell it is
-    unverified."""
+    Used for the demo lots, and when no generated card exists, e.g. publishing
+    with no OpenCode Go key. `field_sources` names the source of each field that
+    has one. A species with no approved claim is labelled as sample data, with
+    no sources, so everything that reads the card (the lot page, the agent's
+    get_knowledge_card) can tell it is unverified."""
     label = species_id.removeprefix("species_")
     if is_unresolved(label):
         return unresolved_card(label, common_name)
-    entry = REFERENCE.get(label)
-    if entry is None:
+    if label not in REFERENCE:
         return None
-    physical, taste, texture, processing, uses, similar, segments = entry
+    fields = species_fields(label)
+    sources = _sources(fields)
     return {
         "common_name": common_name or label.replace("_", " ").title(),
         "scientific_name": scientific_name,
         "taxonomy_status": taxonomy_status or "unverified",
-        "physical_characteristics": physical,
-        "taste": taste,
-        "texture": texture,
-        "processing_methods": list(processing),
-        "commercial_uses": list(uses),
-        "similar_or_substitute_species": list(similar),
-        "potential_buyer_segments": list(segments),
-        "limitations": [SAMPLE_CARD_LIMITATION],
-        "sources": [],
+        **fields,
+        "limitations": [PARTLY_SOURCED_LIMITATION if sources else SAMPLE_CARD_LIMITATION],
+        "sources": sources,
     }

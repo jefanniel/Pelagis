@@ -174,6 +174,14 @@ class KnowledgeCard(BaseModel):
     potential_buyer_segments: list[str]
     limitations: list[str]
     sources: list[SourceMetadata]
+    # Toxins and other health risks, kept apart from the uses they were found with.
+    safety_warnings: list[str] = []
+    # Card field -> ids in `sources` that support it. A filled field that is
+    # missing here has no source: it came from the reference notes.
+    field_sources: dict[str, list[str]] = {}
+    # List field -> its items from the reference notes, when other items of the
+    # same field have a source.
+    uncited_items: dict[str, list[str]] = {}
 
 
 class KnowledgeResponse(BaseModel):

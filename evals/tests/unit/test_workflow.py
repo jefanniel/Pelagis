@@ -104,3 +104,33 @@ def test_abbreviated_binomial_and_family_adjective_in_evidence_count_as_named():
     other = [claim_verifier.Claim(0, "processing_methods", "Scomberomorus guttatus is made into fish balls.", [chunk.chunk_id])]
     res = claim_verifier.verify(other, [chunk], _Script(), known_binomials=("Scomberomorus guttatus",))
     assert res.claims[0].label == "unsupported" and res.claims[0].stage == "deterministic"
+
+
+def test_a_toxin_gets_its_own_field_and_each_field_names_its_source():
+    toxin = replace(PHYSICAL, chunk_id="chunk_nila_processing_001", source_id="fishbase_x", category="processing_methods",
+                    content="A toxin has been found in the flesh.")
+    evidence = [TASTE, toxin]
+    llm = _Script(
+        _writer(("taste", ["chunk_nila_taste_001"], "Rasa filetnya ringan."),
+                ("safety_warnings", ["chunk_nila_processing_001"], "Racun pernah ditemukan pada dagingnya."),
+                ("taste_texture", ["chunk_nila_taste_001"], "Ringan.")),
+        _verdicts("supported", "supported"),
+    )
+    card = workflow.assemble(NILA, evidence, workflow.generate(NILA, evidence, llm)["result"])
+    assert card.safety_warnings == ["Racun pernah ditemukan pada dagingnya."] and card.processing_methods == []
+    assert card.field_sources == {"taste": ["fao_en_niletilapia"], "safety_warnings": ["fishbase_x"]}
+    assert {source.source_id for source in card.sources} == {"fao_en_niletilapia", "fishbase_x"}
+
+
+def test_the_writer_is_told_each_field_name():
+    for field in claim_verifier.FIELD_EVIDENCE:
+        assert f"{field} <-" in workflow.WRITER_PROMPT, field
+
+
+def test_an_unknown_field_is_logged(monkeypatch):
+    logged = []
+    monkeypatch.setattr(workflow.logger, "warning", lambda message, *args: logged.append(message % args))
+    workflow.generate(NILA, EVIDENCE, _Script(
+        _writer(("taste_texture", ["chunk_nila_taste_001"], "Ringan."), ("taste", ["chunk_nila_taste_001"], "Rasa ringan.")),
+        _verdicts("supported")))
+    assert logged == ["writer claim dropped: unknown field 'taste_texture'"]

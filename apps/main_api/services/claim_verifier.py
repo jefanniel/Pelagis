@@ -49,7 +49,10 @@ FIELD_EVIDENCE = {
     "commercial_uses": {"commercial_uses"},
     "similar_or_substitute_species": {"substitutes"},
     "potential_buyer_segments": {"commercial_uses"},
+    # A health risk may be written in any passage about the fish itself.
+    "safety_warnings": {"identity", "physical_characteristics", "taste_texture", "processing_methods", "commercial_uses"},
 }
+SAFETY_FIELD = "safety_warnings"
 LIST_FIELDS = ("processing_methods", "commercial_uses", "similar_or_substitute_species", "potential_buyer_segments")
 TEXT_FIELDS = ("physical_characteristics", "taste", "texture")
 
