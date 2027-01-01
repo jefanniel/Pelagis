@@ -99,6 +99,24 @@ describe('MandateForm', () => {
     expect(api.createMandate).not.toHaveBeenCalled()
   })
 
+  it('warns about a budget below the full cost, and still lets the buyer approve', async () => {
+    api.draftMandate.mockResolvedValue({ ...draft('4000000'), warnings: ['Anggaran lebih kecil dari target dikali harga maksimal.'] })
+    api.createMandate.mockResolvedValue({ id: 'm1' })
+    api.mandateAction.mockResolvedValue({})
+    await makeDraft()
+    await waitFor(() => expect(screen.getAllByText(/Anggaran (kurang|lebih kecil)/)).toHaveLength(1))
+    expect(screen.getByText(/Anggaran kurang Rp250\.000 dari perkiraan biaya penuh Rp4\.250\.000/)).toBeTruthy()
+    approve()
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/agent/m1'))
+  })
+
+  it('keeps what was typed when switching to the form alone', async () => {
+    fireEvent.change(screen.getByLabelText(T.targetKg), { target: { value: '12' } })
+    fireEvent.click(screen.getByRole('button', { name: T.manual }))
+    expect((screen.getByLabelText(T.targetKg) as HTMLInputElement).value).toBe('12')
+    expect(screen.queryByLabelText(T.instructionLabel)).toBeNull()
+  })
+
   it('says to wait or fill the form by hand when drafts are limited (finding 9)', async () => {
     api.draftMandate.mockRejectedValueOnce(new ApiError('server', 429))
     fireEvent.change(screen.getByLabelText(T.instructionLabel), { target: { value: 'tenggiri 50 kg' } })

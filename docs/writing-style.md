@@ -58,6 +58,13 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | approval queue | Antrean persetujuan |
 | full mandate list | Mandat Anda |
 | mandate detail page | Detail mandat |
+| mandate past its deadline | Lewat tenggat |
+| proposal past its deadline | Kedaluwarsa |
+| proposals approved (filter) | Sudah disetujui |
+| proposals skipped (filter, with expired ones) | Dilewati |
+| agent run | giliran |
+| pause / resume a mandate | Jeda mandat / Lanjutkan mandat |
+| cancel a mandate | Batalkan mandat |
 | knowledge card | kartu ikan |
 | substitute species | ikan pengganti |
 | landing point | tempat pendaratan |

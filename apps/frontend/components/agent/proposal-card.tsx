@@ -8,6 +8,7 @@ import { ID } from '@/lib/agent/strings'
 import { failureText } from '@/lib/agent/use-poll'
 import { approveProposal, rejectProposal, type Decision, type Proposal } from '@/lib/api/agent'
 import { ApiError } from '@/lib/api/errors'
+import { Fact, Rule, SpeciesThumb, Tag, type Tone } from './parts'
 
 const T = ID.proposal
 
@@ -32,7 +33,6 @@ function Freshness({ p }: { p: Proposal }) {
       <time dateTime={lot.auction_ends_at} suppressHydrationWarning className={urgent ? 'font-medium text-state-warn' : ''}>
         {left === null ? '' : left <= 0 ? T.ended : T.endsIn(timeLeft(left))}
       </time>
-      {lot.landing_point ? ` ${T.at(lot.landing_point)}` : ''}
     </p>
   )
 }
@@ -55,7 +55,10 @@ function outcomeText(p: Proposal): { tone: 'ok' | 'bad' | 'neutral'; text: strin
   }
 }
 
-const TONE = { ok: 'text-state-live', bad: 'text-state-error', neutral: 'text-ink-muted' }
+const STATUS_TONE: Record<Proposal['status'], Tone> = {
+  pending: 'blue', placed: 'blue', failed_recheck: 'red', rejected_by_user: 'grey', expired: 'orange',
+}
+const TONE = { ok: 'text-state-live-text', bad: 'text-state-error', neutral: 'text-ink-muted' }
 
 export interface ProposalCardProps {
   proposal: Proposal
@@ -64,9 +67,9 @@ export interface ProposalCardProps {
 }
 
 /**
- * One proposal, laid out as spec section 9: kilos and species with the total
- * first, the market price with its source, freshness and time left, the
- * agent's reason, then the decision. The approve button always names the total.
+ * One proposal: kilos and species, price and total, the market price with its
+ * source, the highest bid, freshness and time left, the agent's reason, then
+ * the decision. The approve button always names the total (spec section 9).
  */
 export function ProposalCard({ proposal, onDecided }: ProposalCardProps) {
   // Only the decision made on this card is kept. The prop is the latest poll:
@@ -94,64 +97,66 @@ export function ProposalCard({ proposal, onDecided }: ProposalCardProps) {
 
   const outcome = outcomeText(p)
   const isBid = p.kind === 'bid'
+  const species = (isBid ? p.lot?.species_id : p.substitute_species_id) ?? ''
 
   return (
-    <article className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
-      {isBid ? (
-        <h3 className="text-h3 text-ink">
-          {T.headline(kg(p.quantity_kg ?? 0), speciesName(p.lot?.species_id ?? ''), rp(p.total), rp(p.price_per_kg))}
-        </h3>
-      ) : (
-        <h3 className="text-h3 text-ink">{T.substituteHeadline(speciesName(p.substitute_species_id ?? ''))}</h3>
-      )}
+    <article className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <SpeciesThumb speciesId={species} />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-body font-medium text-ink">
+            {isBid ? T.headline(kg(p.quantity_kg ?? 0), speciesName(species)) : T.substituteHeadline(speciesName(species))}
+          </h3>
+          {p.lot?.landing_point && <p className="text-body-sm text-ink-muted">{p.lot.landing_point}</p>}
+        </div>
+        {p.status !== 'pending' && <Tag tone={STATUS_TONE[p.status]}>{T.status[p.status] ?? p.status}</Tag>}
+      </div>
+      <Rule />
 
       {isBid ? (
-        <div className="flex flex-col gap-1">
-          <p className="text-body-sm text-ink">{marketLine(p)}</p>
-          {p.lot && (
-            <p className="text-body-sm text-ink-muted">
-              {p.lot.highest_per_kg ? T.highestNow(rp(p.lot.highest_per_kg)) : T.noBidsYet}
-            </p>
-          )}
-          <Freshness p={p} />
-        </div>
+        <>
+          <dl className="grid grid-cols-2 gap-4">
+            <Fact label={T.pricePerKg}>{`${rp(p.price_per_kg)}/kg`}</Fact>
+            <Fact label={T.total}>{rp(p.total)}</Fact>
+          </dl>
+          <div className="flex flex-col gap-1">
+            <p className="text-body-sm text-ink">{marketLine(p)}</p>
+            {p.lot && (
+              <p className="text-body-sm text-ink-muted">
+                {p.lot.highest_per_kg ? T.highestNow(rp(p.lot.highest_per_kg)) : T.noBidsYet}
+              </p>
+            )}
+            <Freshness p={p} />
+          </div>
+        </>
       ) : (
         <p className="text-body-sm text-ink-muted">{p.verified ? T.substituteVerified : T.substituteUnverified}</p>
       )}
 
-      <div className="rounded-[var(--radius-input)] bg-bg-sunken px-3 py-2">
+      <div className="rounded-[var(--radius-input)] border border-dashed border-line-strong bg-bg px-3 py-2.5">
         <p className="text-label text-ink-muted">{T.reason}</p>
-        <p className="text-body-sm text-ink">{p.reason}</p>
+        <p className="text-body-sm mt-0.5 text-ink">{p.reason}</p>
       </div>
 
-      {p.status === 'pending' ? (
-        <div className="flex flex-col gap-2 sm:flex-row">
+      {p.status === 'pending' && (
+        <div className="mt-auto flex gap-2">
+          <Button variant="secondary" onClick={() => decide('reject')} loading={busy === 'reject'} disabled={busy !== null}>
+            {T.skip}
+          </Button>
           <Button
             onClick={() => decide('approve')}
             loading={busy === 'approve'}
             disabled={busy !== null}
-            block
-            className="sm:w-auto"
+            className="min-w-0 flex-1"
           >
             {isBid ? T.approve(rp(p.total)) : T.approveSubstitute}
           </Button>
-          <Button
-            variant="secondary"
-            onClick={() => decide('reject')}
-            loading={busy === 'reject'}
-            disabled={busy !== null}
-            block
-            className="sm:w-auto"
-          >
-            {T.skip}
-          </Button>
         </div>
-      ) : (
-        <p className="text-label text-ink-muted">{T.status[p.status] ?? p.status}</p>
       )}
 
-      <div aria-live="polite">
+      <div aria-live="polite" className="empty:-mt-4">
         {outcome && <p className={`text-body-sm font-medium ${TONE[outcome.tone]}`}>{outcome.text}</p>}
+        {outcome && p.decided_at && <p className="text-body-sm text-ink-muted">{T.decidedAt(when(p.decided_at))}</p>}
         {error && (
           <p role="alert" className="text-body-sm text-state-error">
             {error}

@@ -1,60 +1,78 @@
 'use client'
 
 import Link from 'next/link'
-import { Target } from '@phosphor-icons/react/dist/ssr'
+import { Plus, Target } from '@phosphor-icons/react/dist/ssr'
 import { EmptyState } from '@/components/common/empty-state'
-import { kg, speciesName, whenWithDay } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import { usePoll } from '@/lib/agent/use-poll'
 import { listMandates, type Mandate } from '@/lib/api/agent'
-import { CardsLoading, LoadFailed } from './load-states'
+import { LoadFailed, MandateCardsLoading } from './load-states'
+import { CARD_GRID, MandateCard } from './mandate-card'
+import { chipClass, ChipRow, OUTLINE_LINK, PageHead } from './parts'
 
 const T = ID.mandates
 
-/** The buyer's mandates, newest first, each linking to its status page. */
-export function MandateList() {
-  const { data, error, loading, reload } = usePoll<Mandate[]>(listMandates, 20_000)
+/** The filters, by their value in `?status=`. A passed deadline counts as finished; a draft shows under Semua only. */
+const FILTERS = [
+  { key: 'semua', label: T.filters.all, statuses: null },
+  { key: 'aktif', label: T.filters.active, statuses: ['active'] },
+  { key: 'dijeda', label: T.filters.paused, statuses: ['paused'] },
+  { key: 'selesai', label: T.filters.done, statuses: ['completed', 'expired'] },
+  { key: 'dibatalkan', label: T.filters.cancelled, statuses: ['cancelled'] },
+] as const
 
-  if (loading && !data) return <CardsLoading />
-  if (error && !data) return <LoadFailed title={T.loadFailed} reason={error} onRetry={() => void reload()} />
-  if (!data || data.length === 0) {
-    return (
-      <div className="rounded-[var(--radius-card)] border border-line bg-surface">
-        <EmptyState
-          icon={Target}
-          message={T.empty}
-          action={
-            <Link
-              href="/agent/new"
-              className="text-body-sm inline-flex h-11 items-center rounded-full primary-fill px-5 font-medium hover:brightness-110"
-            >
-              {T.create}
-            </Link>
-          }
-        />
-      </div>
-    )
-  }
+/** Every mandate of the buyer, newest first. The filter lives in the URL, so Back returns to it. */
+export function MandateList({ filter }: { filter?: string }) {
+  const { data, error, loading, reload } = usePoll<Mandate[]>(listMandates, 20_000)
+  const open = FILTERS.find((f) => f.key === filter) ?? FILTERS[0]
+  const pick = (f: (typeof FILTERS)[number]) =>
+    (data ?? []).filter((m) => f.statuses === null || (f.statuses as readonly string[]).includes(m.status))
+  const shown = pick(open)
 
   return (
-    <ul className="flex flex-col gap-3">
-      {data.map((m) => (
-        <li key={m.id}>
-          <Link
-            href={`/agent/${encodeURIComponent(m.id)}`}
-            className="flex flex-col gap-1 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors hover:border-line-strong"
-          >
-            <span className="flex items-baseline justify-between gap-3">
-              <span className="text-h3 text-ink">{T.card(kg(m.target_kg), speciesName(m.species_id))}</span>
-              <span className="text-label shrink-0 text-ink-muted">{T.status[m.status] ?? m.status}</span>
-            </span>
-            <span className="text-body-sm text-ink-muted">{T.deadline(whenWithDay(m.deadline))}</span>
-            {m.pending_proposals > 0 && (
-              <span className="text-body-sm font-medium text-accent-bright">{T.pending(m.pending_proposals)}</span>
-            )}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-5">
+      <h1 className="sr-only">{T.listTitle}</h1>
+      <PageHead title={data ? `${T.listTitle} (${data.length})` : T.listTitle} />
+      {error && !data ? (
+        <LoadFailed title={T.loadFailed} reason={error} onRetry={() => void reload()} />
+      ) : (
+        <>
+          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <ChipRow label={T.filters.label} active={open.key}>
+              {FILTERS.map((f) => (
+                <Link
+                  key={f.key}
+                  href={f.key === 'semua' ? '/agent/mandates' : `/agent/mandates?status=${f.key}`}
+                  replace
+                  scroll={false}
+                  aria-current={f.key === open.key ? 'true' : undefined}
+                  className={chipClass(f.key === open.key)}
+                >
+                  {data ? `${f.label} (${pick(f).length})` : f.label}
+                </Link>
+              ))}
+            </ChipRow>
+            <Link href="/agent/new" className={OUTLINE_LINK}>
+              {T.create}
+              <Plus size={16} weight="bold" aria-hidden />
+            </Link>
+          </div>
+
+          {loading && !data ? (
+            <MandateCardsLoading />
+          ) : shown.length > 0 ? (
+            <div className={CARD_GRID}>
+              {shown.map((m) => (
+                <MandateCard key={m.id} m={m} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-[var(--radius-card)] border border-line bg-surface">
+              <EmptyState icon={Target} message={open.statuses === null ? T.empty : T.emptyFilter} />
+            </div>
+          )}
+        </>
+      )}
+    </div>
   )
 }

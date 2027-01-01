@@ -5,11 +5,12 @@ import { useCallback, useState } from 'react'
 import { Tray } from '@phosphor-icons/react/dist/ssr'
 import { Button } from '@/components/common/button'
 import { EmptyState } from '@/components/common/empty-state'
-import { rp } from '@/lib/agent/format'
+import { kg, rp, speciesName, whenWithDay } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import { failureText, usePoll } from '@/lib/agent/use-poll'
-import { approveBatch, listProposals, type Decision, type Proposal } from '@/lib/api/agent'
+import { approveBatch, listProposals, type Decision, type Mandate, type Proposal } from '@/lib/api/agent'
 import { CardsLoading, LoadFailed } from './load-states'
+import { MandateTag, SpeciesThumb } from './parts'
 import { ProposalCard } from './proposal-card'
 
 const T = ID.queue
@@ -20,6 +21,8 @@ const BATCH_LIMIT = 20
 export interface ApprovalQueueProps {
   /** Only this mandate's proposals; omitted on the all-mandates queue. */
   mandateId?: string
+  /** Headings for the all-mandates queue; proposals of one mandate go under it. */
+  mandates?: Mandate[]
   /** Called after any decision, so the page can refresh its own numbers. */
   onChange?: () => void
 }
@@ -29,7 +32,7 @@ export interface ApprovalQueueProps {
  * orders them). Proposals decided on this screen stay in view below with their
  * outcome, so a failed recheck is read where it happened instead of vanishing.
  */
-export function ApprovalQueue({ mandateId, onChange }: ApprovalQueueProps) {
+export function ApprovalQueue({ mandateId, mandates, onChange }: ApprovalQueueProps) {
   const fetcher = useCallback(() => listProposals({ status: 'pending', mandateId }), [mandateId])
   const { data, error, loading, reload } = usePoll<Proposal[]>(fetcher, POLL_MS)
   const [decided, setDecided] = useState<Proposal[]>([])
@@ -77,7 +80,16 @@ export function ApprovalQueue({ mandateId, onChange }: ApprovalQueueProps) {
     }
   }
 
-  if (loading && !data) return <CardsLoading />
+  // Side by side on the full-width page; one column in the mandate's side panel.
+  const grid = mandateId ? 'flex flex-col gap-4' : 'grid grid-cols-1 items-start gap-4 md:grid-cols-2 2xl:grid-cols-3'
+  // Grouped in the order of the queue, so the soonest auction end still comes first.
+  const groups = [...new Set(pending.map((p) => p.mandate_id))].map((id) => ({
+    id,
+    mandate: mandates?.find((m) => m.id === id),
+    items: pending.filter((p) => p.mandate_id === id),
+  }))
+
+  if (loading && !data) return <CardsLoading className={grid} />
   if (error && !data) return <LoadFailed title={T.loadFailed} reason={error} onRetry={() => void reload()} />
 
   return (
@@ -100,15 +112,41 @@ export function ApprovalQueue({ mandateId, onChange }: ApprovalQueueProps) {
 
       {bids.length > 1 && (
         <div className="flex flex-col gap-2">
-          <Button onClick={approveAll} loading={batchBusy} block className="sm:w-auto sm:self-start">
+          <Button variant="outline" onClick={approveAll} loading={batchBusy} block className={mandateId ? '' : 'sm:w-auto sm:self-start'}>
             {T.approveAll(bids.length, rp(batchTotal))}
           </Button>
         </div>
       )}
-      <div aria-live="polite">{batchNote && <p className="text-body-sm text-ink">{batchNote}</p>}</div>
+      <div aria-live="polite" className="empty:-mt-4">{batchNote && <p className="text-body-sm text-ink">{batchNote}</p>}</div>
 
-      {pending.map((p) => (
-        <ProposalCard key={p.id} proposal={p} onDecided={remember} />
+      {groups.map(({ id, mandate, items }) => (
+        <section key={id} aria-labelledby={mandate ? `for-${id}` : undefined} className="flex flex-col gap-4">
+          {mandate && (
+            <div className="flex flex-wrap items-center gap-3">
+              <SpeciesThumb speciesId={mandate.species_id} />
+              <div className="min-w-0 flex-1">
+                <h2 id={`for-${id}`} className="text-body font-medium text-ink">
+                  {ID.mandates.card(kg(mandate.target_kg), speciesName(mandate.species_id))}
+                </h2>
+                <p className="text-body-sm text-ink-muted">
+                  {T.proposals(items.length)} · {ID.mandates.deadline(whenWithDay(mandate.deadline))}
+                </p>
+              </div>
+              <MandateTag status={mandate.status} />
+              <Link
+                href={`/agent/${encodeURIComponent(id)}`}
+                className="text-body-sm inline-flex min-h-11 items-center px-1 font-medium text-accent-bright hover:underline"
+              >
+                {T.openMandate}
+              </Link>
+            </div>
+          )}
+          <div className={grid}>
+            {items.map((p) => (
+              <ProposalCard key={p.id} proposal={p} onDecided={remember} />
+            ))}
+          </div>
+        </section>
       ))}
 
       {decided.length > 0 && (
@@ -116,9 +154,11 @@ export function ApprovalQueue({ mandateId, onChange }: ApprovalQueueProps) {
           <h2 id="decided-heading" className="text-h3 text-ink">
             {T.decidedTitle}
           </h2>
-          {decided.map((p) => (
-            <ProposalCard key={p.id} proposal={p} />
-          ))}
+          <div className={grid}>
+            {decided.map((p) => (
+              <ProposalCard key={p.id} proposal={p} />
+            ))}
+          </div>
         </section>
       )}
     </div>

@@ -11,6 +11,7 @@ import { ID } from '@/lib/agent/strings'
 import { failureText } from '@/lib/agent/use-poll'
 import { createMandate, draftMandate, getMandate, mandateAction, type Draft } from '@/lib/api/agent'
 import { ApiError } from '@/lib/api/errors'
+import { Rule, tabClass } from './parts'
 import { SUPPORTED_LABELS } from '@/lib/species'
 
 const T = ID.create
@@ -59,8 +60,18 @@ function fromDraft(draft: Draft): Values {
   }
 }
 
+/** What the full target would cost at the price limit, when that is more than the budget. */
+function shortfall(v: Values): { short: number; full: number } | null {
+  const full = Number(parseKilos(v.target_kg) ?? 0) * Number(parseRupiah(v.max_price_per_kg) ?? 0)
+  const budget = Number(parseRupiah(v.budget_total) ?? 0)
+  return budget > 0 && full > budget ? { short: full - budget, full } : null
+}
+
+/** The API sends its own line about a low budget. The form shows a live one with the numbers, so this one is dropped. */
+const BUDGET_WARNING = 'Anggaran lebih kecil'
+
 /**
- * Create a mandate: free text first, then a form the buyer checks and edits.
+ * Create a mandate: free text and a form the buyer checks and edits, or the form alone.
  * The draft fills only what the buyer wrote; a field it could not read is
  * marked, never guessed. Approving saves the mandate and starts the agent.
  */
@@ -71,7 +82,7 @@ export function MandateForm() {
   const [draftNote, setDraftNote] = useState<string | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [missing, setMissing] = useState<FieldName[]>([])
-  const [showForm, setShowForm] = useState(false)
+  const [tab, setTab] = useState<'write' | 'form'>('write')
   const [values, setValues] = useState<Values>(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
   const [saving, setSaving] = useState(false)
@@ -100,7 +111,6 @@ export function MandateForm() {
       )
     } finally {
       setDrafting(false)
-      setShowForm(true)
     }
   }
 
@@ -162,117 +172,168 @@ export function MandateForm() {
     : T.summaryIncomplete
   const hint = (name: FieldName) => (missing.includes(name) && !values[name] ? T.missing : undefined)
 
+  const low = shortfall(values)
+  const otherWarnings = warnings.filter((w) => !w.startsWith(BUDGET_WARNING))
+
+  const tabs = [
+    { key: 'write', label: T.write },
+    { key: 'form', label: T.manual },
+  ] as const
+
+  const switcher = (
+    <div role="group" aria-label={T.tabsLabel} className="flex">
+      {tabs.map((t) => (
+        <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={tabClass(tab === t.key)}>
+          {t.label}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <Field
-          label={T.instructionLabel}
-          helper={T.instructionHelper}
-          multiline
-          rows={4}
-          maxLength={1000}
-          value={instruction}
-          onChange={(e) => setInstruction(e.target.value)}
-        />
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Button onClick={makeDraft} loading={drafting} disabled={instruction.trim().length < 3} block className="sm:w-auto">
-            {T.draft}
-          </Button>
-          {!showForm && (
-            <Button variant="ghost" onClick={() => setShowForm(true)} block className="sm:w-auto">
-              {T.manual}
+    <div className={tab === 'write' ? 'grid items-start gap-6 lg:grid-cols-[3fr_2fr]' : 'flex flex-col gap-6'}>
+      <section className="flex flex-col gap-5">
+        {switcher}
+        {tab === 'write' && (
+          <>
+            <p className="text-body-sm max-w-[64ch] text-ink-muted">{T.intro}</p>
+            <Field
+              label={T.instructionLabel}
+              helper={T.instructionHelper}
+              multiline
+              rows={5}
+              maxLength={1000}
+              value={instruction}
+              onChange={(e) => setInstruction(e.target.value)}
+            />
+            <Button
+              variant="outline"
+              onClick={makeDraft}
+              loading={drafting}
+              loadingLabel={T.drafting}
+              disabled={instruction.trim().length < 3}
+              block
+              className="sm:w-auto sm:self-start"
+            >
+              {T.draft}
             </Button>
-          )}
-        </div>
-        <div aria-live="polite">{draftNote && <p className="text-body-sm text-state-warn">{draftNote}</p>}</div>
+            <div aria-live="polite" className="empty:-mt-4">
+              {drafting && <p className="text-body-sm text-ink-muted">{T.drafting}</p>}
+              {draftNote && <p className="text-body-sm text-state-warn">{draftNote}</p>}
+            </div>
+          </>
+        )}
       </section>
 
-      {showForm && (
-        <form onSubmit={approve} noValidate className="flex flex-col gap-4 border-t border-line pt-6">
-          <h2 className="text-h2 text-ink">{T.formTitle}</h2>
-          {warnings.length > 0 && (
-            <ul className="flex flex-col gap-1">
-              {warnings.map((w) => (
-                <li key={w} className="text-body-sm text-state-warn">
-                  {w}
-                </li>
-              ))}
-            </ul>
-          )}
-          <Select
-            label={T.species}
-            options={SPECIES_OPTIONS}
-            value={values.species_id}
-            onChange={(e) => set('species_id', e.target.value)}
-            error={errors.species_id}
-            helper={hint('species_id')}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label={T.targetKg}
-              inputMode="decimal"
-              suffix="kg"
-              value={values.target_kg}
-              onChange={(e) => set('target_kg', e.target.value)}
-              error={errors.target_kg}
-              helper={hint('target_kg')}
+      <form
+        onSubmit={approve}
+        noValidate
+        aria-label={T.formTitle}
+        className={tab === 'write' ? 'rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5' : ''}
+      >
+        {/* Locked while a draft is being made: the draft would overwrite anything typed meanwhile. */}
+        <fieldset
+          disabled={drafting || saving}
+          className={`min-w-0 disabled:opacity-60 ${
+            tab === 'form' ? 'grid items-start gap-6 lg:grid-cols-[3fr_2fr]' : 'flex flex-col gap-4'
+          }`}
+        >
+          <div className="flex min-w-0 flex-col gap-4">
+            {tab === 'write' && <p className="text-body-sm text-ink">{T.formFills}</p>}
+            {otherWarnings.length > 0 && (
+              <ul className="flex flex-col gap-1">
+                {otherWarnings.map((w) => (
+                  <li key={w} className="text-body-sm text-state-warn">
+                    {w}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Select
+              label={T.species}
+              options={SPECIES_OPTIONS}
+              value={values.species_id}
+              onChange={(e) => set('species_id', e.target.value)}
+              error={errors.species_id}
+              helper={hint('species_id')}
             />
+            <div className={`grid gap-4 ${tab === 'form' ? 'sm:grid-cols-2' : 'sm:max-lg:grid-cols-2'}`}>
+              <Field
+                label={T.targetKg}
+                inputMode="decimal"
+                suffix="kg"
+                value={values.target_kg}
+                onChange={(e) => set('target_kg', e.target.value)}
+                error={errors.target_kg}
+                helper={hint('target_kg')}
+              />
+              <Field
+                label={T.maxPrice}
+                inputMode="numeric"
+                prefix="Rp"
+                suffix="/kg"
+                value={values.max_price_per_kg}
+                onChange={(e) => set('max_price_per_kg', e.target.value)}
+                error={errors.max_price_per_kg}
+                helper={hint('max_price_per_kg')}
+              />
+            </div>
             <Field
-              label={T.maxPrice}
+              label={T.budget}
               inputMode="numeric"
               prefix="Rp"
-              suffix="/kg"
-              value={values.max_price_per_kg}
-              onChange={(e) => set('max_price_per_kg', e.target.value)}
-              error={errors.max_price_per_kg}
-              helper={hint('max_price_per_kg')}
+              value={values.budget_total}
+              onChange={(e) => set('budget_total', e.target.value)}
+              error={errors.budget_total}
+              helper={hint('budget_total') ?? T.budgetHelper}
             />
-          </div>
-          <Field
-            label={T.budget}
-            inputMode="numeric"
-            prefix="Rp"
-            value={values.budget_total}
-            onChange={(e) => set('budget_total', e.target.value)}
-            error={errors.budget_total}
-            helper={hint('budget_total') ?? T.budgetHelper}
-          />
-          <Field
-            label={T.deadline}
-            type="datetime-local"
-            value={values.deadline}
-            onChange={(e) => set('deadline', e.target.value)}
-            error={errors.deadline}
-            helper={hint('deadline')}
-          />
-          <label className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              className="mt-1 size-5 cursor-pointer accent-[var(--accent)]"
-              checked={values.allow_substitutes}
-              onChange={(e) => set('allow_substitutes', e.target.checked)}
+            <div aria-live="polite" className="not-empty:-mt-2 empty:-mt-4">
+              {low && <p className="text-body-sm text-state-warn">{T.overBudget(rp(low.short), rp(low.full))}</p>}
+            </div>
+            <Field
+              label={T.deadline}
+              type="datetime-local"
+              value={values.deadline}
+              onChange={(e) => set('deadline', e.target.value)}
+              error={errors.deadline}
+              helper={hint('deadline')}
             />
-            <span className="flex flex-col">
-              <span className="text-body-sm text-ink">{T.substitutes}</span>
-              <span className="text-body-sm text-ink-muted">{T.substitutesHelper}</span>
-            </span>
-          </label>
-
-          <p className="text-body rounded-[var(--radius-input)] bg-bg-sunken p-4 text-ink" aria-live="polite">
-            {summary}
-          </p>
-          <Button type="submit" loading={saving} block className="sm:w-auto sm:self-start">
-            {T.approve}
-          </Button>
-          <div aria-live="polite">
-            {saveError && (
-              <p role="alert" className="text-body-sm text-state-error">
-                {saveError}
-              </p>
-            )}
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-1 size-5 cursor-pointer accent-[var(--color-accent)]"
+                checked={values.allow_substitutes}
+                onChange={(e) => set('allow_substitutes', e.target.checked)}
+              />
+              <span className="flex flex-col">
+                <span className="text-body-sm text-ink">{T.substitutes}</span>
+                <span className="text-body-sm text-ink-muted">{T.substitutesHelper}</span>
+              </span>
+            </label>
           </div>
-        </form>
-      )}
+          <div
+            className={`flex min-w-0 flex-col gap-4 ${
+              tab === 'form' ? 'rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5' : ''
+            }`}
+          >
+            <p className="text-body rounded-[var(--radius-input)] bg-bg-sunken p-4 text-ink" aria-live="polite">
+              {summary}
+            </p>
+            <Rule />
+            <p className="text-body-sm text-ink-muted">{T.approveHelp}</p>
+            <Button type="submit" loading={saving} block>
+              {T.approve}
+            </Button>
+            <div aria-live="polite" className="empty:-mt-4">
+              {saveError && (
+                <p role="alert" className="text-body-sm text-state-error">
+                  {saveError}
+                </p>
+              )}
+            </div>
+          </div>
+        </fieldset>
+      </form>
     </div>
   )
 }

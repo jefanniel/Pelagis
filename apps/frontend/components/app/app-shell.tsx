@@ -70,14 +70,14 @@ function agentSubPage(pathname: string): string | null {
 }
 
 /** Clears the fixed phone tab bar, which otherwise sits over the last rows of every page. */
-const PAGE = 'mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 lg:px-6 lg:pb-16'
+const PAGE = 'mx-auto w-full px-4 pb-28 pt-6 lg:px-6 lg:pb-16'
 
 /**
  * The capture screen is a viewport-height column with its own bottom bar, so
  * the shell's vertical padding would push it past the fold and give the page a
  * scrollbar it should never have.
  */
-const FLUSH = 'mx-auto w-full max-w-[1200px] px-4 lg:px-6'
+const FLUSH = 'mx-auto w-full px-4 lg:px-6'
 const FLUSH_ROUTES = ['/operator']
 
 export function AppShell({
@@ -100,6 +100,8 @@ export function AppShell({
 
   const onAgent = buyer && isActive(pathname, '/agent')
   const section = onAgent ? ID.mandates.title : tabs.find((tab) => isActive(pathname, tab.href))?.label
+  // Agent pages are boards of cards and panels, so they use the width of a large screen.
+  const width = onAgent ? 'max-w-[1600px]' : 'max-w-[1200px]'
   const subPage = buyer ? agentSubPage(pathname) : null
 
   return (
@@ -182,7 +184,8 @@ export function AppShell({
           )}
           <div
             className={[
-              'mx-auto h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 lg:h-20 lg:px-6',
+              'mx-auto h-16 w-full items-center justify-between gap-4 px-4 lg:h-20 lg:px-6',
+              width,
               subPage ? 'hidden lg:flex' : 'flex',
             ].join(' ')}
           >
@@ -207,7 +210,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className={FLUSH_ROUTES.includes(pathname) ? FLUSH : PAGE}>{children}</main>
+        <main className={`${FLUSH_ROUTES.includes(pathname) ? FLUSH : PAGE} ${width}`}>{children}</main>
       </div>
 
       {!subPage && (

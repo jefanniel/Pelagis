@@ -1,13 +1,33 @@
 'use client'
 
 import { Fragment, useCallback } from 'react'
-import { Footprints, ShieldWarning } from '@phosphor-icons/react/dist/ssr'
+import {
+  Brain,
+  CaretDown,
+  ChartLine,
+  CheckCircle,
+  CircleNotch,
+  ClipboardText,
+  Fish,
+  Footprints,
+  Gavel,
+  ListMagnifyingGlass,
+  MagnifyingGlass,
+  Robot,
+  ShieldWarning,
+  Star,
+  Swap,
+  Wrench,
+} from '@phosphor-icons/react/dist/ssr'
+import type { Icon } from '@phosphor-icons/react'
 import { EmptyState } from '@/components/common/empty-state'
-import { clockTime, count, lotName, usd, when } from '@/lib/agent/format'
+import { clockTime, count, lotName, timeAgo, usd, when } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import { usePoll } from '@/lib/agent/use-poll'
 import { listRuns, type LotName, type Run, type Step } from '@/lib/api/agent'
+import { useNow } from '@/components/lot/countdown'
 import { CardsLoading, LoadFailed } from './load-states'
+import { Fact, Rule, Tag } from './parts'
 
 const T = ID.trace
 const POLL_MS = 10_000
@@ -86,11 +106,16 @@ function Json({ label, value }: { label: string; value: unknown }) {
   )
 }
 
+const SUMMARY =
+  'text-body-sm flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden'
+
 function StepDetail({ step }: { step: Step }) {
   return (
     <details className="group mt-1">
-      <summary className="text-body-sm inline-flex min-h-11 cursor-pointer items-center text-ink-muted underline underline-offset-4 hover:text-ink">
-        {T.stepDetail}
+      <summary className={SUMMARY}>
+        <span className="group-open:hidden">{T.stepDetail}</span>
+        <span className="hidden group-open:inline">{T.stepDetailClose}</span>
+        <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="mt-2 flex flex-col gap-3">
         <Json label={T.args} value={step.args} />
@@ -172,7 +197,6 @@ function StepRow({ step, lots }: { step: Step; lots?: Lots }) {
           ) : null}
         </p>
         <ServedBy step={step} />
-        <StepDetail step={step} />
       </>
     )
   } else {
@@ -206,30 +230,58 @@ function StepRow({ step, lots }: { step: Step; lots?: Lots }) {
             {T.waitReason}: {waitReason}
           </p>
         )}
-        <StepDetail step={step} />
       </>
     )
   }
 
+  const bad = step.status !== 'ok' || step.kind === 'screener'
   return (
-    <li className="grid grid-cols-[2rem_1fr] gap-3">
-      <span className="text-num-sm pt-0.5 text-ink-muted">{step.index + 1}</span>
-      <div className="min-w-0">
+    <li className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-3 pb-3 last:pb-0">
+      {/* The line to the next step. */}
+      <span aria-hidden className="absolute bottom-0 left-4 top-9 w-px bg-line-strong [li:last-child>&]:hidden" />
+      <span
+        aria-hidden
+        className={`grid size-8 place-items-center rounded-full border border-line-strong bg-surface-raised ${
+          bad ? 'text-state-error' : step.tool_name === 'propose_bid' ? 'text-accent-bright' : 'text-ink'
+        }`}
+      >
+        {stepIcon(step)}
+      </span>
+      <div className="min-w-0 pt-1">
         {body}
-        <p className="text-num-sm mt-1 text-ink-muted">
+        <p className="text-num-sm text-ink-muted">
           {time}
           {latency ? ` · ${latency}` : ''}
         </p>
+        {step.kind !== 'screener' && <StepDetail step={step} />}
       </div>
     </li>
   )
 }
 
-function RunCard({ run }: { run: Run }) {
+const TOOL_ICON: Record<string, Icon> = {
+  get_mandate_status: ClipboardText,
+  search_lots: MagnifyingGlass,
+  get_lot: ListMagnifyingGlass,
+  get_bid_history: Gavel,
+  get_price_stats: ChartLine,
+  get_knowledge_card: Fish,
+  get_species_reviews: Star,
+  propose_bid: Gavel,
+  propose_substitute: Swap,
+  finish_turn: CheckCircle,
+}
+
+function stepIcon(step: Step) {
+  const Glyph =
+    step.kind === 'screener' ? ShieldWarning : step.kind === 'model_call' ? Brain : (TOOL_ICON[step.tool_name ?? ''] ?? Wrench)
+  return <Glyph size={16} weight="fill" />
+}
+
+function RunCard({ run, number }: { run: Run; number: number }) {
   const outcome = outcomeText(run)
   const checks = run.gate?.checks ?? []
   const meta = [
-    run.model,
     run.input_tokens !== null && run.output_tokens !== null
       ? T.tokens(count(run.input_tokens), count(run.output_tokens))
       : null,
@@ -238,29 +290,53 @@ function RunCard({ run }: { run: Run }) {
   ].filter(Boolean)
 
   return (
-    <section className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5">
-      <header className="flex flex-col gap-1">
-        <p className="text-label text-ink-muted">
-          {T.trigger} · {run.started_at ? when(run.started_at) : ''}
-        </p>
-        <h3 className="text-h3 text-ink">{triggerText(run)}</h3>
-        <p className={`text-body-sm font-medium ${outcome.tone}`}>{outcome.text}</p>
-        {meta.length > 0 && <p className="text-num-sm break-words text-ink-muted">{meta.join(' · ')}</p>}
-        {run.error && (
+    <section className="flex min-w-0 flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-bg p-4">
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-body font-medium text-ink">{T.turn(number)}</h3>
+          {run.gate && <Tag tone={run.gate.passed ? 'green' : 'orange'}>{run.gate.passed ? T.gateTagOk : T.gateTagFailed}</Tag>}
+        </div>
+        <dl className="text-body-sm grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+          <dt className="text-ink-muted">{T.trigger}</dt>
+          <dd className="text-ink">
+            <span>{triggerText(run)}</span>
+            {run.started_at && <span className="block text-ink-muted">{when(run.started_at)} WIB</span>}
+          </dd>
+          <dt className="text-ink-muted">{T.outcome}</dt>
+          <dd className={`font-medium ${outcome.tone}`}>{outcome.text}</dd>
+        </dl>
+      </header>
+
+      {run.message_to_user && (
+        <div className="rounded-[var(--radius-input)] border border-dashed border-line-strong px-3 py-2.5">
+          <p className="text-label text-ink-muted">{T.agentMessage}</p>
+          <p className={`text-body-sm mt-0.5 ${run.status === 'failed' ? 'text-state-warn' : 'text-ink'}`}>{run.message_to_user}</p>
+        </div>
+      )}
+      {run.error && (
+        <details className="group">
+          <summary className={SUMMARY}>
+            {T.errorDetail}
+            <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
           <p className="text-num-sm break-words text-state-error">
             {T.error}: {run.error}
           </p>
-        )}
-      </header>
+        </details>
+      )}
 
-      <details>
-        <summary className="text-body-sm inline-flex min-h-11 cursor-pointer items-center text-ink">
-          {T.gate}: {run.gate?.passed ? T.gatePassed : T.gateSkipped(T.gateChecks[run.gate?.failed ?? ''] ?? '')}
+      <Rule />
+      <details className="group">
+        <summary className={SUMMARY}>
+          <span>
+            {T.gate}: {run.gate?.passed ? T.gatePassed : T.gateSkipped(T.gateChecks[run.gate?.failed ?? ''] ?? '')}
+          </span>
+          <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
         </summary>
-        <ul className="mt-2 flex flex-col gap-1">
+        <ul className="mt-1 flex flex-col gap-1">
           {checks.map((c) => (
-            <li key={c.check} className="text-num-sm flex gap-2">
-              <span className={c.ok ? 'text-state-live' : 'text-state-error'}>{c.ok ? T.checkOk : T.checkFailed}</span>
+            <li key={c.check} className="text-num-sm flex flex-wrap gap-x-2">
+              <span className={c.ok ? 'text-state-live-text' : 'text-state-error'}>{c.ok ? T.checkOk : T.checkFailed}</span>
               <span className="text-ink">{c.check}</span>
               {c.detail && <span className="text-ink-muted">{c.detail}</span>}
             </li>
@@ -268,24 +344,63 @@ function RunCard({ run }: { run: Run }) {
         </ul>
       </details>
 
-      {run.steps.length > 0 && (
+      {(run.steps.length > 0 || run.status === 'running') && (
         <>
-          <p className="text-label text-ink-muted">{T.steps(run.steps.length)}</p>
-          <ol className="flex flex-col gap-4">
+          <Rule />
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              {run.model && <p className="text-body-sm break-words font-medium text-ink">{run.model}</p>}
+              {meta.length > 0 && <p className="text-num-sm break-words text-ink-muted">{meta.join(' · ')}</p>}
+            </div>
+            <p className="text-label shrink-0 text-ink-muted">{T.steps(run.steps.length)}</p>
+          </div>
+          <ol className="flex flex-col">
             {run.steps.map((step) => (
               <StepRow key={step.index} step={step} lots={run.lots} />
             ))}
+            {run.status === 'running' && (
+              <li className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3">
+                <CircleNotch size={20} className="mx-auto animate-spin text-accent-bright" aria-hidden />
+                <span className="text-body-sm text-ink-muted">{T.workingNow}</span>
+              </li>
+            )}
           </ol>
         </>
       )}
-
-      {run.message_to_user && (
-        <div className="rounded-[var(--radius-input)] bg-bg-sunken px-3 py-2">
-          <p className="text-label text-ink-muted">{T.agentMessage}</p>
-          <p className="text-body-sm text-ink">{run.message_to_user}</p>
-        </div>
-      )}
     </section>
+  )
+}
+
+/** When the agent last worked, and what its turns add up to. */
+function TraceHead({ runs }: { runs: Run[] }) {
+  const now = useNow()
+  const last = runs[0]
+  const proposals = runs.reduce(
+    (sum, run) =>
+      sum +
+      run.steps.filter((s) => s.status === 'ok' && (s.tool_name === 'propose_bid' || s.tool_name === 'propose_substitute')).length,
+    0
+  )
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-input)] border border-line-strong bg-bg text-ink">
+          <Robot size={22} weight="fill" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-body font-medium text-ink">{T.agent}</h2>
+          <p className="text-body-sm text-ink-muted">
+            {last.started_at && now !== null ? T.lastWorked(timeAgo(now - new Date(last.started_at).getTime())) : ''}
+          </p>
+        </div>
+        {last.status === 'running' && <Tag tone="blue">{T.working}</Tag>}
+        {last.status === 'failed' && <Tag tone="orange">{T.interrupted}</Tag>}
+      </div>
+      <dl className="grid grid-cols-2 gap-4">
+        <Fact label={T.turnCount}>{T.turnsValue(count(runs.length))}</Fact>
+        <Fact label={T.proposalCount}>{T.proposalsValue(count(proposals))}</Fact>
+      </dl>
+    </div>
   )
 }
 
@@ -298,16 +413,20 @@ export function AgentTrace({ mandateId }: { mandateId: string }) {
   if (error && !data) return <LoadFailed title={T.loadFailed} reason={error} onRetry={() => void reload()} />
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-[var(--radius-card)] border border-line bg-surface">
-        <EmptyState icon={Footprints} message={T.empty} />
-      </div>
+      <EmptyState icon={Footprints} message={T.empty} />
     )
   }
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-body-sm max-w-[60ch] text-ink-muted">{T.intro}</p>
-      {data.map((run) => (
-        <RunCard key={run.id} run={run} />
+      <TraceHead runs={data} />
+      <Rule />
+      <div>
+        <h2 className="text-body font-medium text-ink">{T.history}</h2>
+        <p className="text-body-sm mt-1 max-w-[60ch] text-ink-muted">{T.intro}</p>
+      </div>
+      {data.map((run, i) => (
+        // Newest first, numbered from the first turn.
+        <RunCard key={run.id} run={run} number={data.length - i} />
       ))}
     </div>
   )

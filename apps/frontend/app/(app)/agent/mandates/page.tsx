@@ -5,13 +5,12 @@ import { ID } from '@/lib/agent/strings'
 
 export const metadata: Metadata = { title: `${ID.mandates.listTitle} · Pelagis` }
 
-export default async function MandatesPage() {
+export default async function MandatesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requireRole('buyer', '/agent/mandates')
+  const { status } = await searchParams
   return (
-    <div lang="id" className="mx-auto flex max-w-[640px] flex-col gap-6">
-      {/* On a phone the shell shows this title beside the back arrow. */}
-      <h1 className="text-h1 text-ink max-lg:sr-only">{ID.mandates.listTitle}</h1>
-      <MandateList />
+    <div lang="id">
+      <MandateList filter={status} />
     </div>
   )
 }

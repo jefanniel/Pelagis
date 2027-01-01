@@ -29,6 +29,8 @@
   --color-focus: var(--color-accent-bright);
 
   --color-state-live: #009e20;
+  /* The same green as text: the fill is too dark for small type. */
+  --color-state-live-text: #2fb84c;
   --color-state-warn: #f08b07;
   /* The design's #de1e00 is 3.7:1 as text. It stays the fill under white text. */
   --color-state-error: #f4492d;
