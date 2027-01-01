@@ -1,159 +1,66 @@
 @import "tailwindcss";
 
-/* Three-state theming, which the stock media-only variant cannot express. */
-@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(
-        :root:not([data-theme="light"]),
-        :root:not([data-theme="light"]) *
-      ) {
-      @slot;
-    }
-  }
-}
-
-/* Design tokens. See DESIGN.md section 3. */
+/* Design tokens. The app is dark only. Components reference these names, never
+   a hex. Ratios are WCAG contrast on --color-surface unless said otherwise. */
 
 @theme {
-  /* Neutral ramp. */
-  --color-abyss-950: #05090c;
-  --color-abyss-900: #0a1116;
-  --color-abyss-850: #0f1a21;
-  --color-abyss-800: #142530;
-  --color-abyss-700: #1d3340;
-  --color-abyss-600: #2b4655;
-  --color-abyss-500: #3f5f70;
-  /* 400 is 3.97:1 on the light ground; 450 reaches 4.83:1 for small text. */
-  --color-abyss-450: #56737f;
-  --color-abyss-400: #62808f;
-  --color-abyss-300: #8ea5b1;
-  --color-abyss-200: #bccbd3;
-  --color-abyss-100: #dde5e9;
-  --color-abyss-50: #eef2f4;
-  --color-abyss-25: #f7f9fa;
+  --color-bg: #101010;
+  --color-surface: #151515;
+  --color-surface-raised: #1a1a1a;
+  /* Hover and selected fills, skeletons: a step up from both grounds. */
+  --color-bg-sunken: #1c1c1c;
 
-  /* Single accent. White on 600 is only 3.93:1, so light mode fills with 700. */
-  --color-lamp-700: #a3620d;
-  --color-lamp-600: #b96f10;
-  --color-lamp-500: #d98613;
-  --color-lamp-400: #f0a02c;
-  --color-lamp-300: #f7bd6b;
-  --color-lamp-100: #fbe6c6;
+  --color-line: #1e1e1e;
+  --color-line-strong: #333333;
+  /* A form control needs a 3:1 outline to be found (WCAG 1.4.11); --color-line is 1.1:1. */
+  --color-line-input: #666666;
 
-  /* Per-theme: one hex cannot clear AA on both an off-white and an abyss. */
-  --color-state-live: var(--state-live);
-  --color-state-warn: var(--state-warn);
-  --color-state-error: var(--state-error);
-  --color-line-input: var(--border-input);
+  --color-ink: #fbfbfb;
+  /* The design's #7b7b7b is 4.3:1, too low for text, so text uses #c4c4c4. */
+  --color-ink-muted: #c4c4c4;
+  /* Icons and other graphics only. */
+  --color-ink-faint: #7b7b7b;
 
-  /* Components reference only these. */
-  --color-bg: var(--bg);
-  --color-bg-sunken: var(--bg-sunken);
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-line: var(--border);
-  --color-line-strong: var(--border-strong);
-  --color-ink: var(--text);
-  --color-ink-muted: var(--text-muted);
-  --color-ink-faint: var(--text-faint);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-text);
-  --color-focus: var(--focus);
-  --color-verified: var(--verified-edge);
-  --color-state-closed: var(--text-faint);
+  /* Fills and borders. As text it is only 3.6:1: use accent-bright. */
+  --color-accent: #006cd9;
+  --color-accent-ink: #ffffff;
+  /* Blue text, small icons and the focus ring: 5.2:1. */
+  --color-accent-bright: #2f8af0;
+  --color-focus: var(--color-accent-bright);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-state-live: #009e20;
+  --color-state-warn: #f08b07;
+  /* The design's #de1e00 is 3.7:1 as text. It stays the fill under white text. */
+  --color-state-error: #f4492d;
+  --color-danger: #de1e00;
+  --color-state-closed: var(--color-ink-muted);
+  --color-verified: var(--color-ink-muted);
+
+  --font-sans: var(--font-inter-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
   /* Four radius values, no others. */
   --radius-input: 0.75rem;
   --radius-card: 1rem;
 
-  /* Elevation, tinted to the neutral hue. */
-  --shadow-e1: 0 1px 2px rgb(var(--shadow-tint) / 0.06),
-    0 1px 1px rgb(var(--shadow-tint) / 0.04);
-  --shadow-e2: 0 4px 12px rgb(var(--shadow-tint) / 0.08),
-    0 1px 2px rgb(var(--shadow-tint) / 0.06);
-  --shadow-e3: 0 16px 40px rgb(var(--shadow-tint) / 0.14),
-    0 2px 6px rgb(var(--shadow-tint) / 0.08);
+  --shadow-e1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-e2: 0 4px 12px rgb(0 0 0 / 0.35);
+  --shadow-e3: 0 16px 40px rgb(0 0 0 / 0.5);
 
   /* Motion. */
   --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Light theme, the default. */
 :root {
-  --bg: var(--color-abyss-25);
-  --bg-sunken: var(--color-abyss-50);
-  --surface: #fdfefe;
-  --surface-raised: #ffffff;
-  --border: var(--color-abyss-100);
-  --border-strong: var(--color-abyss-200);
-  /* Control outlines owe 3:1 under WCAG 1.4.11; the hairline above does not. */
-  --border-input: var(--color-abyss-400);
-  --text: var(--color-abyss-900);
-  --text-muted: var(--color-abyss-500);
-  --text-faint: var(--color-abyss-450);
-  --accent: var(--color-lamp-700);
-  --accent-text: #ffffff;
-  --focus: var(--color-lamp-700);
-  --verified-edge: var(--color-abyss-600);
-  --state-live: #1c7a52;
-  --state-warn: #8a5d0a;
-  --state-error: #b3352e;
-  --shadow-tint: 26 55 70;
-  color-scheme: light;
-}
-
-/* Dark theme. */
-:root[data-theme="dark"],
-.theme-abyss {
-  --bg: var(--color-abyss-950);
-  --bg-sunken: #030608;
-  --surface: var(--color-abyss-900);
-  --surface-raised: var(--color-abyss-850);
-  --border: var(--color-abyss-800);
-  --border-strong: var(--color-abyss-700);
-  /* 500 is 2.79:1 on the dark surface, under 3:1. 450 reaches 3.72:1. */
-  --border-input: var(--color-abyss-450);
-  --text: var(--color-abyss-50);
-  --text-muted: var(--color-abyss-300);
-  --text-faint: var(--color-abyss-400);
-  --accent: var(--color-lamp-400);
-  --accent-text: var(--color-abyss-950);
-  --focus: var(--color-lamp-300);
-  --verified-edge: var(--color-abyss-600);
-  --state-live: #2f9e6f;
-  --state-warn: #c98a1a;
-  /* #b3352e is only 3.4:1 on the abyss. */
-  --state-error: #d9615a;
-  --shadow-tint: 2 8 12;
   color-scheme: dark;
 }
 
-/* System preference, unless an explicit light choice overrides it. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: var(--color-abyss-950);
-    --bg-sunken: #030608;
-    --surface: var(--color-abyss-900);
-    --surface-raised: var(--color-abyss-850);
-    --border: var(--color-abyss-800);
-    --border-strong: var(--color-abyss-700);
-    --text: var(--color-abyss-50);
-    --text-muted: var(--color-abyss-300);
-    --text-faint: var(--color-abyss-400);
-    --accent: var(--color-lamp-400);
-    --accent-text: var(--color-abyss-950);
-    --focus: var(--color-lamp-300);
-    --verified-edge: var(--color-abyss-600);
-    --shadow-tint: 2 8 12;
-    color-scheme: dark;
-  }
+/* The main action: a gradient lit from the top edge. */
+@utility primary-fill {
+  color: var(--color-accent-ink);
+  background: linear-gradient(#006cd8, #003972);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
 
 /* Type scale. */
@@ -208,33 +115,28 @@
   letter-spacing: 0.16em;
 }
 
-/* Quantities are always mono and tabular. */
+/* Quantities are tabular, so columns and countdowns do not shift. */
 @utility num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 @utility text-num-xl {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 2rem;
   font-weight: 500;
   line-height: 1.1;
 }
 @utility text-num-lg {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.2;
 }
 @utility text-num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.9375rem;
   line-height: 1.4;
 }
 @utility text-num-sm {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -247,8 +149,8 @@
   }
 
   body {
-    background-color: var(--bg);
-    color: var(--text);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     /* No horizontal page scroll. */
     overflow-x: hidden;
@@ -256,7 +158,7 @@
 
   /* One focus treatment everywhere. */
   :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -288,7 +190,7 @@
   }
 
   ::placeholder {
-    color: var(--text-faint);
+    color: var(--color-ink-muted);
   }
 }
 

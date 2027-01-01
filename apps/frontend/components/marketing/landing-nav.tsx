@@ -40,7 +40,7 @@ export function LandingNav() {
   return (
     // No blur while the menu button is in use: a backdrop filter would hold the
     // fixed menu panel inside the header.
-    <header className="sticky top-0 z-40 bg-abyss-950/92 xl:backdrop-blur-xl">
+    <header className="sticky top-0 z-40 bg-bg/92 xl:backdrop-blur-xl">
       <div className="mx-auto flex h-[60px] w-full max-w-[1200px] items-center gap-3 px-4 lg:h-[68px] lg:px-8">
         <Link href="/" className="flex min-h-11 items-center text-[1.0625rem]">
           <Logo />
@@ -52,7 +52,7 @@ export function LandingNav() {
               {link.label}
             </a>
           ))}
-          <span aria-hidden className="mx-2 h-5 w-px bg-abyss-800" />
+          <span aria-hidden className="mx-2 h-5 w-px bg-line-strong" />
           {PRODUCT.map((link) => (
             <Link key={link.href} className="flex min-h-11 items-center px-3" href={link.href}>
               {link.label}
@@ -63,7 +63,7 @@ export function LandingNav() {
         {/* The CTA never hides behind the menu: it is the one action the page asks for. */}
         <Link
           href="/account"
-          className="text-body-sm ml-auto inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 font-medium whitespace-nowrap text-accent-ink xl:ml-6"
+          className="text-body-sm ml-auto inline-flex min-h-11 items-center justify-center rounded-full primary-fill px-5 font-medium whitespace-nowrap xl:ml-6"
         >
           <span className="sm:hidden">{T.signIn}</span>
           <span className="hidden sm:inline">{LANDING.signInOrRegister}</span>
@@ -86,7 +86,7 @@ export function LandingNav() {
       {open && (
         <div
           id="landing-menu"
-          className="fixed inset-x-0 top-[60px] bottom-0 overflow-y-auto bg-abyss-950 px-4 pb-10 lg:top-[68px] xl:hidden"
+          className="fixed inset-x-0 top-[60px] bottom-0 overflow-y-auto bg-bg px-4 pb-10 lg:top-[68px] xl:hidden"
         >
           <nav aria-label={T.labelPhone} className="flex flex-col">
             {LINKS.map((link) => (
@@ -94,7 +94,7 @@ export function LandingNav() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="text-h3 flex min-h-14 items-center border-b border-abyss-900"
+                className="text-h3 flex min-h-14 items-center border-b border-line"
               >
                 {link.label}
               </a>
@@ -104,7 +104,7 @@ export function LandingNav() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="text-h3 flex min-h-14 items-center border-b border-abyss-900 text-accent"
+                className="text-h3 flex min-h-14 items-center border-b border-line text-accent-bright"
               >
                 {link.label}
               </Link>

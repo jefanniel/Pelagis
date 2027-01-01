@@ -18,5 +18,5 @@ export default function MarketingLayout({
 }: {
   children: React.ReactNode
 }) {
-  return <RootHtml lang="id" htmlClassName="theme-abyss">{children}</RootHtml>
+  return <RootHtml lang="id">{children}</RootHtml>
 }

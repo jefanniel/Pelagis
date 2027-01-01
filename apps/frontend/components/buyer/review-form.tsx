@@ -120,7 +120,7 @@ export function ReviewForm({
               <Star
                 size={28}
                 weight={value <= suitability ? 'fill' : 'regular'}
-                className={value <= suitability ? 'text-accent' : 'text-ink-faint'}
+                className={value <= suitability ? 'text-accent-bright' : 'text-ink-faint'}
                 aria-hidden
               />
             </label>

@@ -9,7 +9,6 @@ import { BUYER } from '@/lib/buyer/strings'
 import { SHARED, type Lang } from '@/lib/strings/shared'
 import { SignOutButton } from '@/components/auth/sign-out-button'
 import { Logo } from '@/components/common/logo'
-import { ThemeToggle } from '@/components/common/theme-toggle'
 import { Z } from '@/lib/z'
 
 export interface Session {
@@ -133,7 +132,6 @@ export function AppShell({
                 {T.signIn}
               </Link>
             )}
-            <ThemeToggle lang={lang} />
           </div>
         </div>
       </header>

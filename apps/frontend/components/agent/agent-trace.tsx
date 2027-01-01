@@ -213,10 +213,10 @@ function StepRow({ step, lots }: { step: Step; lots?: Lots }) {
 
   return (
     <li className="grid grid-cols-[2rem_1fr] gap-3">
-      <span className="text-num-sm pt-0.5 text-ink-faint">{step.index + 1}</span>
+      <span className="text-num-sm pt-0.5 text-ink-muted">{step.index + 1}</span>
       <div className="min-w-0">
         {body}
-        <p className="text-num-sm mt-1 text-ink-faint">
+        <p className="text-num-sm mt-1 text-ink-muted">
           {time}
           {latency ? ` · ${latency}` : ''}
         </p>

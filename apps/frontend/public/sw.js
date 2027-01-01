@@ -22,7 +22,7 @@ self.addEventListener('push', (event) => {
       body: data.body || '',
       tag: data.tag || 'pelagis',
       renotify: Boolean(data.tag),
-      icon: '/Logo.png',
+      icon: '/icon-192.png',
       lang: 'id',
       data: { url: data.url || '/agent/approvals' },
     })

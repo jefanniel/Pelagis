@@ -277,7 +277,7 @@ export function MarketplaceView({
                   filters.matchedOnly ? 'border-ink bg-bg-sunken text-ink' : 'border-line text-ink-muted hover:text-ink'
                 }`}
               >
-                <Star size={14} weight="fill" className="text-accent" aria-hidden />
+                <Star size={14} weight="fill" className="text-accent-bright" aria-hidden />
                 {T.matchedOnly}
               </button>
             )}
@@ -356,7 +356,7 @@ export function MarketplaceView({
           {similar.length > 0 && (
             <section className="mt-10" aria-labelledby="similar-heading">
               <h2 id="similar-heading" className="text-h3 flex items-center gap-2 text-ink">
-                <Sparkle size={18} weight="fill" className="text-accent" aria-hidden />
+                <Sparkle size={18} weight="fill" className="text-accent-bright" aria-hidden />
                 {T.similarTitle}
               </h2>
               <p className="text-body-sm mt-1 max-w-[60ch] text-ink-muted">

@@ -45,7 +45,7 @@ export function LotCard({ lot, photoUrl, matched = false, priority = false, now,
         )}
         {matched && (
           <p className="text-body-sm absolute top-3 left-3 flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-1 text-ink backdrop-blur-sm">
-            <Star size={14} weight="fill" className="text-accent" aria-hidden />
+            <Star size={14} weight="fill" className="text-accent-bright" aria-hidden />
             {T.matched}
           </p>
         )}

@@ -64,12 +64,12 @@ const DEMO_ID: Parameters<typeof PredictionCard>[0]['result'] = {
 /** One container for the page. Without it every line sat 16px from the left edge of a 1440px screen. */
 const SHELL = 'mx-auto w-full max-w-[1200px] px-4 lg:px-8'
 
-/** DESIGN.md 3.6: landing sections breathe more than app surfaces. */
+/** Landing sections breathe more than app surfaces. */
 const SECTION = 'py-20 md:py-28 lg:py-40'
 
 export function LandingPage() {
   return (
-    <div className="bg-abyss-950 text-abyss-50">
+    <div className="bg-bg text-ink">
       <LandingNav />
 
       <main>
@@ -80,9 +80,9 @@ export function LandingPage() {
             <h2 className="reveal text-h1 max-w-[24ch]">{LANDING.agent.title}</h2>
             <ol className="reveal-stagger mt-10 grid gap-4 md:grid-cols-3">
               {LANDING.agent.steps.map((step) => (
-                <li key={step.verb} className="rounded-2xl border border-abyss-800 p-5">
+                <li key={step.verb} className="rounded-2xl border border-line p-5">
                   <h3 className="text-h3">{step.verb}</h3>
-                  <p className="text-body mt-2 text-abyss-200">{step.line}</p>
+                  <p className="text-body mt-2 text-ink-muted">{step.line}</p>
                 </li>
               ))}
             </ol>
@@ -114,7 +114,7 @@ export function LandingPage() {
         </section>
 
         <section data-block="flow" id="flow" className={SECTION}>
-          <p className={`reveal text-eyebrow text-ink-faint ${SHELL}`}>{LANDING.flow.eyebrow}</p>
+          <p className={`reveal text-eyebrow text-ink-muted ${SHELL}`}>{LANDING.flow.eyebrow}</p>
           <h2 className={`reveal text-h1 mt-2 max-w-[20ch] ${SHELL}`}>{LANDING.flow.title}</h2>
           {/* Full bleed on purpose: the strip runs edge to edge past the shell. */}
           <div className="mt-10">
@@ -127,8 +127,8 @@ export function LandingPage() {
             {/* Copy leads in the DOM on both viewports; only the visual order swaps. */}
             <div className="reveal lg:order-2 lg:col-span-5">
               <h2 className="text-h1">{LANDING.identify.title}</h2>
-              <p className="text-body mt-3 max-w-[34ch] text-abyss-200">{LANDING.identify.body}</p>
-              <p className="text-body mt-3 max-w-[34ch] text-abyss-200">{LANDING.identify.agent}</p>
+              <p className="text-body mt-3 max-w-[34ch] text-ink-muted">{LANDING.identify.body}</p>
+              <p className="text-body mt-3 max-w-[34ch] text-ink-muted">{LANDING.identify.agent}</p>
             </div>
             <div className="reveal mt-8 lg:order-1 lg:col-span-6 lg:mt-0">
               <IdentificationDemo result={DEMO_ID} />
@@ -138,9 +138,9 @@ export function LandingPage() {
 
         <section data-block="match" id="buyers" className={SECTION}>
           <div className={SHELL}>
-            <p className="reveal text-eyebrow text-ink-faint">{LANDING.match.eyebrow}</p>
+            <p className="reveal text-eyebrow text-ink-muted">{LANDING.match.eyebrow}</p>
             <h2 className="reveal text-h1 mt-2">{LANDING.match.title}</h2>
-            <p className="reveal text-body mt-3 max-w-[48ch] text-abyss-200">{LANDING.match.body}</p>
+            <p className="reveal text-body mt-3 max-w-[48ch] text-ink-muted">{LANDING.match.body}</p>
             <div className="reveal-stagger mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
               <LotCard lot={DEMO_LOT} matched now={DEMO_NOW} lang="id" />
               <MatchReasons reasons={DEMO_REASONS} lang="id" />
@@ -179,11 +179,11 @@ export function LandingPage() {
                 <CellBody title={LANDING.knowledge.cookingTitle}>{LANDING.knowledge.cooking}</CellBody>
               </Cell>
 
-              <Cell className="bg-abyss-850">
+              <Cell className="bg-surface-raised">
                 <CellBody title={LANDING.knowledge.usesTitle}>{LANDING.knowledge.uses}</CellBody>
               </Cell>
 
-              <Cell className="bg-gradient-to-b from-abyss-900 to-abyss-800">
+              <Cell className="bg-gradient-to-b from-surface to-surface-raised">
                 <CellBody title={LANDING.knowledge.substitutesTitle}>{LANDING.knowledge.substitutes}</CellBody>
               </Cell>
 
@@ -196,13 +196,13 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section data-block="close" id="access" className={`${SECTION} border-t border-abyss-900`}>
+        <section data-block="close" id="access" className={`${SECTION} border-t border-line`}>
           <div className={SHELL}>
             <h2 className="reveal text-display-2 max-w-[20ch]">{LANDING.close.title}</h2>
             <div className="reveal mt-10 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/account"
-                className="text-body-sm inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 font-medium text-accent-ink"
+                className="text-body-sm inline-flex min-h-11 items-center justify-center rounded-full primary-fill px-6 font-medium"
               >
                 {LANDING.signInOrRegister}
               </Link>
@@ -224,7 +224,7 @@ export function LandingPage() {
 }
 
 /**
- * The fisherman behind the statement, faded into the abyss.
+ * The fisherman behind the statement, faded into the dark.
  *
  * The source is a 447px square, so it is held to the right of the section
  * rather than stretched across a desktop viewport: past roughly 1.6x it starts
@@ -252,25 +252,25 @@ function FishermanBackdrop() {
       </div>
 
       {/* Into the page ground at both edges, so the band has no seam. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-abyss-950/90 via-abyss-950/20 to-abyss-950" />
+      <div className="absolute inset-0 bg-gradient-to-b from-bg/90 via-bg/20 to-bg" />
       {/* Under the copy column at md and up. */}
-      <div className="absolute inset-0 bg-abyss-950/60 md:bg-transparent md:bg-gradient-to-r md:from-abyss-950 md:via-abyss-950/80 md:to-abyss-950/15" />
+      <div className="absolute inset-0 bg-bg/60 md:bg-transparent md:bg-gradient-to-r md:from-bg md:via-bg/80 md:to-bg/15" />
     </div>
   )
 }
 
 function Figure({ value, caption }: { value: string; caption: string }) {
   return (
-    <div className="border-t border-abyss-800 pt-4">
-      <dt className="text-num-xl text-accent">{value}</dt>
-      <dd className="text-body-sm mt-2 text-abyss-200">{caption}</dd>
+    <div className="border-t border-line pt-4">
+      <dt className="text-num-xl text-accent-bright">{value}</dt>
+      <dd className="text-body-sm mt-2 text-ink-muted">{caption}</dd>
     </div>
   )
 }
 
 function Cell({ className = '', children }: { className?: string; children: React.ReactNode }) {
   return (
-    <article className={`flex flex-col overflow-hidden rounded-2xl border border-abyss-800 ${className}`}>
+    <article className={`flex flex-col overflow-hidden rounded-2xl border border-line ${className}`}>
       {children}
     </article>
   )
@@ -279,8 +279,8 @@ function Cell({ className = '', children }: { className?: string; children: Reac
 function CellBody({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex-1 p-5">
-      <p className="text-label text-abyss-200">{title}</p>
-      <p className="text-body mt-2 text-abyss-100">{children}</p>
+      <p className="text-label text-ink-muted">{title}</p>
+      <p className="text-body mt-2 text-ink">{children}</p>
     </div>
   )
 }
@@ -301,24 +301,24 @@ const FOOTER_PAGE = [
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-abyss-900 py-16">
+    <footer className="border-t border-line py-16">
       <div className={`${SHELL} grid gap-10 md:grid-cols-3`}>
         <div>
           <Logo className="text-h3" />
-          <p className="text-body-sm mt-3 max-w-[32ch] text-abyss-200">{LANDING.footer.about}</p>
+          <p className="text-body-sm mt-3 max-w-[32ch] text-ink-muted">{LANDING.footer.about}</p>
         </div>
 
         <FooterColumn title={LANDING.footer.product} links={FOOTER_PRODUCT} internal />
         <FooterColumn title={LANDING.footer.page} links={FOOTER_PAGE} />
       </div>
 
-      <div className={`${SHELL} mt-12 flex flex-col gap-2 border-t border-abyss-900 pt-8`}>
-        <p className="text-body-sm text-abyss-200">
+      <div className={`${SHELL} mt-12 flex flex-col gap-2 border-t border-line pt-8`}>
+        <p className="text-body-sm text-ink-muted">
           <a className="inline-flex min-h-11 items-center" href="mailto:halo@pelagis.id">
             halo@pelagis.id
           </a>
         </p>
-        <p className="text-body-sm text-ink-faint">Jakarta, Indonesia</p>
+        <p className="text-body-sm text-ink-muted">Jakarta, Indonesia</p>
       </div>
     </footer>
   )
@@ -335,18 +335,18 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="text-label text-abyss-200">{title}</p>
+      <p className="text-label text-ink-muted">{title}</p>
       <ul className="mt-3 flex flex-col">
         {links.map((link) => (
           <li key={link.href}>
             {/* 44px rows: a footer of small links at gap-2 is the most common
                 tap-accuracy failure on a marketing site. */}
             {internal ? (
-              <Link className="text-body-sm flex min-h-11 items-center text-abyss-100" href={link.href}>
+              <Link className="text-body-sm flex min-h-11 items-center text-ink-muted" href={link.href}>
                 {link.label}
               </Link>
             ) : (
-              <a className="text-body-sm flex min-h-11 items-center text-abyss-100" href={link.href}>
+              <a className="text-body-sm flex min-h-11 items-center text-ink-muted" href={link.href}>
                 {link.label}
               </a>
             )}

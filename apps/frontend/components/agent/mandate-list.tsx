@@ -26,7 +26,7 @@ export function MandateList() {
           action={
             <Link
               href="/agent/new"
-              className="text-body-sm inline-flex h-11 items-center rounded-full bg-accent px-5 font-medium text-accent-ink hover:brightness-105"
+              className="text-body-sm inline-flex h-11 items-center rounded-full primary-fill px-5 font-medium hover:brightness-110"
             >
               {T.create}
             </Link>
@@ -50,7 +50,7 @@ export function MandateList() {
             </span>
             <span className="text-body-sm text-ink-muted">{T.deadline(whenWithDay(m.deadline))}</span>
             {m.pending_proposals > 0 && (
-              <span className="text-body-sm font-medium text-accent">{T.pending(m.pending_proposals)}</span>
+              <span className="text-body-sm font-medium text-accent-bright">{T.pending(m.pending_proposals)}</span>
             )}
           </Link>
         </li>
