@@ -63,6 +63,8 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | proposals approved (filter) | Sudah disetujui |
 | proposals skipped (filter, with expired ones) | Dilewati |
 | agent run | giliran |
+| run id (to find the server log) | Kode giliran |
+| demo bot bidder (operator's bid history) | Bot demo |
 | pause / resume a mandate | Jeda mandat / Lanjutkan mandat |
 | cancel a mandate | Batalkan mandat |
 | knowledge card | kartu ikan |

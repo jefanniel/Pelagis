@@ -45,7 +45,7 @@ function outcomeText(p: Proposal): { tone: 'ok' | 'bad' | 'neutral'; text: strin
         ? { tone: 'ok', text: T.substituteAdded }
         : { tone: 'ok', text: `${T.placed(rp(p.total))}${p.lot?.i_am_leading ? ` ${T.youLead}.` : ''}` }
     case 'failed_recheck':
-      return { tone: 'bad', text: `${T.failed}: ${p.failure?.message ?? p.failure?.code ?? ''}` }
+      return { tone: 'bad', text: `${T.failed}: ${p.failure?.message ?? T.failedUnknown}` }
     case 'rejected_by_user':
       return { tone: 'neutral', text: T.rejected }
     case 'expired':

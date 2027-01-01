@@ -50,6 +50,30 @@ def _iso(value):
     return None if value is None else value.isoformat()
 
 
+def _without_raw_errors(value):
+    """A step result without exception texts. Those can name internal hosts and
+    settings, and they are saved as plain strings: on a failed model call, on
+    each attempt and on a fallback. A tool's own refusal is an object with a
+    code and a message, and stays."""
+    if isinstance(value, dict):
+        return {key: _without_raw_errors(item) for key, item in value.items()
+                if not (key == "error" and isinstance(item, str))}
+    if isinstance(value, list):
+        return [_without_raw_errors(item) for item in value]
+    return value
+
+
+def _failure(run) -> str | None:
+    """What kind of problem a run had: timeout, provider or internal. The text
+    itself is for the server log, which names the run id. Worked out on read, so
+    runs saved earlier are covered too."""
+    if not run.error:
+        return None
+    if run.error.startswith("run timed out"):
+        return "timeout"
+    return run.failure_kind or "internal"
+
+
 def _step(step) -> dict:
     body = {
         "index": step.step_index,
@@ -69,7 +93,7 @@ def _step(step) -> dict:
                             "revoked": hit.get("revoked", True)}  # older steps all revoked
     else:
         body["args"] = step.args
-        body["result"] = step.result
+        body["result"] = _without_raw_errors(step.result)
     return body
 
 
@@ -116,7 +140,7 @@ def list_runs(mandate_id: str, request: Request) -> list[dict]:
             "output_tokens": run.output_tokens,
             "cost_usd": None if run.cost_usd is None else str(run.cost_usd),
             "latency_ms": run.latency_ms,
-            "error": run.error,
+            "failure": _failure(run),
             "started_at": _iso(run.started_at),
             "finished_at": _iso(run.finished_at),
             "screener_flagged": any(step.kind == "screener" for step in steps[run.id]),

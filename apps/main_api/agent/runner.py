@@ -181,6 +181,7 @@ def run_event(repo, settings, event: EventRecord, llm_factory: LLMFactory,
         for step in range(max_steps):
             if time.perf_counter() - started > timeout_s:
                 outcome.error = f"run timed out after {timeout_s:.0f} s"
+                logger.warning("agent run %s: %s", run.id, outcome.error)
                 break
             ctx.steps_left = max_steps - step - 1
             if step == max_steps - 1 and step > 0:

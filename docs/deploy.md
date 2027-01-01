@@ -191,6 +191,10 @@ logins, no demo lots, no reset. It also needs `PELAGIS_AGENT_ENABLED=1` and
   at most once a minute.
 - **By hand.** `$COMPOSE exec api python -m scripts.demo_data reset`.
 
+**When an agent run fails.** Jejak Agen shows a plain reason and a "Kode giliran", and the API never
+returns the error itself. Find it with `$COMPOSE logs api | grep -A 40 <kode giliran>`. Logs start again
+when the container is recreated; the error also stays in `agent_runs.error`.
+
 A reset during an agent run can make that run fail when it writes to a mandate
 that no longer exists. The worker marks it failed; nothing else is affected.
 

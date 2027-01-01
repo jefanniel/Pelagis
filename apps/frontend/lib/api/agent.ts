@@ -170,7 +170,8 @@ export interface Run {
   output_tokens: number | null
   cost_usd: string | null
   latency_ms: number | null
-  error: string | null
+  /** Why the run stopped early. The raw error is only in the server log, under the run's id. */
+  failure: 'timeout' | 'provider' | 'internal' | null
   started_at: string | null
   finished_at: string | null
   screener_flagged: boolean

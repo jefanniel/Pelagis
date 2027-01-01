@@ -21,6 +21,7 @@ const EN = {
     highest: 'Highest',
     you: 'You',
     bidder: (n: string) => `Bidder ${n}`,
+    demoBot: (n: string) => (n ? `Demo bot ${n}` : 'Demo bot'),
   },
   match: {
     heading: 'Why this matches you',
@@ -135,6 +136,7 @@ const ID: SharedStrings = {
     highest: 'Tertinggi',
     you: 'Anda',
     bidder: (n) => `Penawar ${n}`,
+    demoBot: (n) => (n ? `Bot demo ${n}` : 'Bot demo'),
   },
   match: {
     heading: 'Kenapa lot ini cocok',
