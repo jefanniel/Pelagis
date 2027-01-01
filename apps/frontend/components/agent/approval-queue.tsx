@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { useCallback, useState } from 'react'
-import { Tray } from '@phosphor-icons/react/dist/ssr'
 import { Button } from '@/components/common/button'
 import { EmptyState } from '@/components/common/empty-state'
+import { NoProposalIcon } from '@/components/common/icons'
 import { kg, rp, speciesName, whenWithDay } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import { failureText, usePoll } from '@/lib/agent/use-poll'
@@ -97,7 +97,7 @@ export function ApprovalQueue({ mandateId, mandates, onChange }: ApprovalQueuePr
       {pending.length === 0 && decided.length === 0 ? (
         <div className="rounded-[var(--radius-card)] border border-line bg-surface">
           <EmptyState
-            icon={Tray}
+            icon={NoProposalIcon}
             message={T.empty}
             action={
               mandateId ? undefined : (

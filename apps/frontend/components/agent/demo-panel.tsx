@@ -128,7 +128,7 @@ export function DemoPanel({
             <Button variant="secondary" onClick={() => setConfirmReset(false)}>
               {ID.common.cancel}
             </Button>
-            <Button variant="danger" loading={resetting} onClick={resetDemo}>
+            <Button variant="danger-fill" loading={resetting} onClick={resetDemo}>
               {T.resetConfirm}
             </Button>
           </div>

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft } from '@phosphor-icons/react/dist/ssr'
+import { ArrowLeftIcon } from '@/components/common/icons'
 import { ID } from '@/lib/agent/strings'
 import type { Mandate } from '@/lib/api/agent'
 import { resolveSpecies } from '@/lib/species'
@@ -105,11 +105,17 @@ export function chipClass(active: boolean): string {
   ].join(' ')
 }
 
-/** Equal tabs with a blue line under the open one. */
+/** Equal tabs with a blue line under the open one, and a small diamond at each end of it. */
 export function tabClass(active: boolean): string {
   return [
-    'text-body-sm flex min-h-12 flex-1 items-center justify-center border-b px-3 text-center transition-colors',
-    active ? 'border-accent-bright font-medium text-ink' : 'border-line-strong text-ink-muted hover:text-ink',
+    'text-body-sm relative flex min-h-12 flex-1 items-center justify-center border-b px-3 text-center transition-colors',
+    active
+      ? [
+          'border-accent-bright font-medium text-ink',
+          'before:absolute before:-bottom-[3px] before:left-0 before:size-[5px] before:rotate-45 before:bg-accent-bright',
+          'after:absolute after:-bottom-[3px] after:right-0 after:size-[5px] after:rotate-45 after:bg-accent-bright',
+        ].join(' ')
+      : 'border-line-strong text-ink-muted hover:text-ink',
   ].join(' ')
 }
 
@@ -128,7 +134,7 @@ export function PageHead({ title, back = '/agent', backLabel = ID.nav.back, chil
           aria-label={backLabel}
           className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-bg-sunken"
         >
-          <ArrowLeft size={22} aria-hidden />
+          <ArrowLeftIcon size={22} aria-hidden />
         </Link>
         <p className="text-h3 min-w-0 flex-1 truncate text-ink">{title}</p>
         {children}

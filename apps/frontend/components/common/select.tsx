@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 import type { SelectHTMLAttributes } from 'react'
-import { CaretDown } from '@phosphor-icons/react/dist/ssr'
+import { ChevronDownIcon } from './icons'
 
 export interface SelectOption {
   value: string
@@ -81,7 +81,7 @@ export function Select({
           ))}
         </select>
 
-        <CaretDown
+        <ChevronDownIcon
           size={16}
           aria-hidden
           className="pointer-events-none absolute right-3 text-ink-muted"

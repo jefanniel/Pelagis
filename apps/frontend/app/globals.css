@@ -63,6 +63,29 @@
   color: var(--color-accent-ink);
   background: linear-gradient(#006cd8, #003972);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  &:hover {
+    background: linear-gradient(#0053a6, #002b57);
+  }
+  &:disabled {
+    color: var(--color-ink-faint);
+    background: linear-gradient(#11263c, #111c27);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+}
+
+/* The same button in red, for an action that cannot be undone. */
+@utility danger-fill {
+  color: #ffffff;
+  background: linear-gradient(#de1e00, #7b1000);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  &:hover {
+    background: linear-gradient(#ab1700, #5f0c00);
+  }
+  &:disabled {
+    color: var(--color-ink-faint);
+    background: linear-gradient(#3a1611, #2a1411);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
 }
 
 /* Type scale. */

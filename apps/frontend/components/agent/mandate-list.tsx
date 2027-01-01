@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { Plus, Target } from '@phosphor-icons/react/dist/ssr'
+import { Target } from '@phosphor-icons/react/dist/ssr'
 import { EmptyState } from '@/components/common/empty-state'
+import { PlusIcon } from '@/components/common/icons'
 import { ID } from '@/lib/agent/strings'
 import { usePoll } from '@/lib/agent/use-poll'
 import { listMandates, type Mandate } from '@/lib/api/agent'
@@ -54,7 +55,7 @@ export function MandateList({ filter }: { filter?: string }) {
             </ChipRow>
             <Link href="/agent/new" className={OUTLINE_LINK}>
               {T.create}
-              <Plus size={16} weight="bold" aria-hidden />
+              <PlusIcon size={16} aria-hidden />
             </Link>
           </div>
 

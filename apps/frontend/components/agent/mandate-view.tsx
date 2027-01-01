@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { Pause, Play, Tray } from '@phosphor-icons/react/dist/ssr'
 import { Button } from '@/components/common/button'
 import { EmptyState } from '@/components/common/empty-state'
+import { CancelMandateIcon, NoProposalIcon, PauseIcon, PlayIcon } from '@/components/common/icons'
 import { Sheet } from '@/components/common/sheet'
 import { count, kg, rp, speciesName, whenWithDay } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
@@ -114,7 +114,7 @@ function Proposals({ mandateId, onChange }: { mandateId: string; onChange: () =>
       ) : error && !data ? (
         <LoadFailed title={Q.loadFailed} reason={error} onRetry={() => void reload()} />
       ) : shown.length === 0 ? (
-        <EmptyState icon={Tray} message={Q.groupEmpty[open]} />
+        <EmptyState icon={NoProposalIcon} message={Q.groupEmpty[open]} />
       ) : (
         shown.map((p) => <ProposalCard key={p.id} proposal={p} />)
       )}
@@ -194,7 +194,13 @@ export function MandateView({ mandateId, tab }: MandateViewProps) {
   ] as const
 
   const cancelButton = (className: string) => (
-    <Button variant="danger" size="sm" onClick={() => setConfirmCancel(true)} className={className}>
+    <Button
+      variant="danger"
+      size="sm"
+      onClick={() => setConfirmCancel(true)}
+      className={className}
+      icon={<CancelMandateIcon size={18} aria-hidden />}
+    >
       {T.cancel}
     </Button>
   )
@@ -247,11 +253,11 @@ export function MandateView({ mandateId, tab }: MandateViewProps) {
           {live && (
             <div className="flex flex-col gap-2">
               {m.status === 'active' ? (
-                <Button variant="outline" block loading={busy === 'pause'} onClick={() => act('pause')} icon={<Pause size={16} weight="fill" aria-hidden />}>
+                <Button variant="outline" block loading={busy === 'pause'} onClick={() => act('pause')} icon={<PauseIcon size={16} aria-hidden />}>
                   {T.pause}
                 </Button>
               ) : (
-                <Button block loading={busy === 'resume'} onClick={() => act('resume')} icon={<Play size={16} weight="fill" aria-hidden />}>
+                <Button variant="white" block loading={busy === 'resume'} onClick={() => act('resume')} icon={<PlayIcon size={16} aria-hidden />}>
                   {T.resume}
                 </Button>
               )}
@@ -315,7 +321,7 @@ export function MandateView({ mandateId, tab }: MandateViewProps) {
             <Button variant="secondary" block onClick={() => setConfirmCancel(false)}>
               {T.cancelKeep}
             </Button>
-            <Button variant="danger" block loading={busy === 'cancel'} onClick={() => act('cancel')}>
+            <Button variant="danger-fill" block loading={busy === 'cancel'} onClick={() => act('cancel')}>
               {T.cancelConfirm}
             </Button>
           </div>

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ClipboardText } from '@phosphor-icons/react/dist/ssr'
+import { ProposalIcon } from '@/components/common/icons'
 import { kg, rp, speciesName, whenWithDay } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import type { Mandate } from '@/lib/api/agent'
@@ -21,15 +21,15 @@ export function MandateCard({ m }: { m: Mandate }) {
         (m.pending_proposals > 0 ? (
           <Link
             href={`${href}?tab=antrean`}
-            className="primary-fill text-body-sm flex min-h-11 items-center gap-2 rounded-t-[calc(var(--radius-card)-1px)] px-4 font-medium hover:brightness-110"
+            className="primary-fill text-body-sm flex min-h-11 items-center gap-2 rounded-t-[calc(var(--radius-card)-1px)] px-4 font-medium"
           >
-            <ClipboardText size={18} weight="fill" className="shrink-0" aria-hidden />
+            <ProposalIcon size={18} className="shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">{T.pending(m.pending_proposals)}</span>
             {T.review}
           </Link>
         ) : (
           <p className="text-body-sm flex min-h-11 items-center gap-2 px-4 text-ink-muted">
-            <ClipboardText size={18} weight="fill" className="shrink-0 text-ink-faint" aria-hidden />
+            <ProposalIcon size={18} className="shrink-0 text-ink-faint" aria-hidden />
             {T.noPending}
           </p>
         ))}
@@ -62,7 +62,7 @@ export function MandateCard({ m }: { m: Mandate }) {
           </dl>
           <Link
             href={href}
-            className="text-body-sm inline-flex min-h-11 items-center rounded-full border border-ink-muted px-5 font-medium text-ink hover:bg-bg-sunken"
+            className="text-body-sm inline-flex min-h-11 items-center rounded-full border border-ink-muted px-5 font-medium text-ink hover:border-line-strong"
           >
             {T.detail}
             <span className="sr-only"> {name}</span>
