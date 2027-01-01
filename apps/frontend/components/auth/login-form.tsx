@@ -1,10 +1,11 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Button } from '@/components/common/button'
 import { Field } from '@/components/common/field'
 import { ACCOUNT } from '@/lib/account/strings'
+import { getAgentSettings } from '@/lib/api/agent'
 import {
   MIN_PASSWORD_LENGTH,
   USERNAME_PATTERN,
@@ -108,6 +109,20 @@ export function LoginForm({
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  // Only a demo deployment deletes accounts every night; elsewhere the notice
+  // would be untrue, so it stays hidden until the API confirms it.
+  const [resetsDaily, setResetsDaily] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    getAgentSettings().then(
+      (settings) => alive && setResetsDaily(settings.demo_reset),
+      () => undefined
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
 
   function switchMode(to: Mode) {
     setMode(to)
@@ -279,6 +294,9 @@ export function LoginForm({
         <Button type="submit" block loading={busy === 'form'} loadingLabel={T.loading} disabled={busy !== ''} className="mt-4">
           {registering ? T.register : T.signIn}
         </Button>
+        {registering && resetsDaily && (
+          <p className="text-body-sm mt-2 text-ink-muted">{T.demo.resetNotice}</p>
+        )}
       </form>
 
       <section className="flex flex-col gap-3 border-t border-line pt-6">
@@ -296,6 +314,7 @@ export function LoginForm({
             <p className="text-body-sm text-ink-muted">
               {T.demo.intro} <span className="font-mono">demo</span>. {T.demo.warning}
             </p>
+            {resetsDaily && <p className="text-body-sm text-ink-muted">{T.demo.resetNotice}</p>}
             {DEMO_ACCOUNTS.map((account) => (
               <div key={account.username} className="flex flex-col gap-1">
                 <Button

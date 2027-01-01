@@ -36,6 +36,8 @@ export const ACCOUNT = {
     toggle: 'Pakai akun demo',
     intro: 'Akun umum untuk mencoba Pelagis, dengan kata sandi',
     warning: 'Siapa pun bisa masuk ke akun ini. Jangan isi data asli.',
+    /** The default of PELAGIS_DEMO_RESET_AT; change both together. */
+    resetNotice: 'Data demo dikembalikan ke awal setiap hari pukul 03.00 WIB.',
     signInAs: (name: string, role: string) => `Masuk sebagai ${name} (${role})`,
     operatorRole: 'Operator',
     operatorBlurb: 'Mengenali hasil tangkapan dan menerbitkan lot.',

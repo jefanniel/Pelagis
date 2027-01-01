@@ -164,17 +164,24 @@ The competition deployment is a public demo: the README lists the logins
 logins, no demo lots, no reset. It also needs `PELAGIS_AGENT_ENABLED=1` and
 `PELAGIS_AGENT_WORKER_ENABLED=1`; `scripts/deploy_check.sh` fails without them.
 
-- **Seeding.** `init` creates the two demo accounts, and the demo lots if the
-  marketplace is empty (`python -m scripts.demo_data init`).
+- **Seeding.** `init` creates the two demo accounts, and the demo lots if none of
+  them is open (`python -m scripts.demo_data init`). The `demo-reset` service makes
+  the same check when it starts, so a redeploy or a reboot never leaves the
+  marketplace without lots. Seeding replaces the old demo lots and the bids,
+  proposals and reviews on them. Accounts, mandates and lots published by hand
+  stay. While any demo lot is open, nothing changes.
 - **Daily reset.** The `demo-reset` service puts the deployment back to its
   seed state once a day at `PELAGIS_DEMO_RESET_AT` in
   `PELAGIS_DEMO_RESET_TIMEZONE` (03:00 Asia/Jakarta by default). Starting or
-  redeploying the stack does not reset it. A failed reset is tried again twice,
-  ten minutes apart; `$COMPOSE logs demo-reset` shows the result and the next
-  reset time. A reset deletes every mandate, proposal, bid, review, buyer profile
+  redeploying the stack does not reset it. A reset is one transaction, so a failed
+  one leaves the old data as it was. It logs `demo reset FAILED` and is tried
+  again every ten minutes until it works; `$COMPOSE logs demo-reset` shows the
+  result and the next reset time. A reset deletes every mandate, proposal, bid, review, buyer profile
   and account that visitors made, then seeds the demo accounts and lots again.
   The taxonomy, knowledge cards, uploaded photos and the demo accounts' own push
-  subscriptions stay. With demo data off the service idles.
+  subscriptions stay. With demo data off the service idles. The sign-in page tells
+  visitors about the reset and names 03.00 WIB, so change `T.demo.resetNotice` in
+  `apps/frontend/lib/account/strings.ts` if you change the time.
 - **Lots stay open all day.** A reset seeds the live lots with 25 to 48 hours
   left, so each one is still open at the next daily reset unless an operator
   closes it. To show a lot being won, sign in as `rian`, then close and allocate it.

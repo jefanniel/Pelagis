@@ -90,16 +90,16 @@ def test_settings_tell_the_frontend_whether_reset_exists():
         assert client.get("/api/v1/agent/settings").json()["demo_reset"] is False
 
 
-def test_init_seeds_lots_only_with_demo_data_on_and_an_empty_marketplace(monkeypatch):
+def test_init_seeds_lots_only_with_demo_data_on_and_no_open_demo_lot(monkeypatch):
     import scripts.demo_data as demo
 
     seeded = []
     monkeypatch.setattr(demo, "_seed_accounts", lambda settings: seeded.append("accounts"))
-    monkeypatch.setattr(demo, "_lot_count", lambda settings: 0)
+    monkeypatch.setattr(demo, "_open_demo_lots", lambda settings: 0)
     monkeypatch.setattr(demo, "_seed_lots", lambda settings: seeded.append("lots"))
     assert demo.init(SimpleNamespace(demo_data=False)) == "off" and seeded == []
     assert demo.init(SimpleNamespace(demo_data=True)) == "seeded" and seeded == ["accounts", "lots"]
-    monkeypatch.setattr(demo, "_lot_count", lambda settings: 3)
+    monkeypatch.setattr(demo, "_open_demo_lots", lambda settings: 3)
     seeded.clear()
     assert demo.init(SimpleNamespace(demo_data=True)) == "kept" and seeded == ["accounts"]
 
@@ -116,7 +116,7 @@ class _Clock:
         return self.now >= self.until
 
 
-def _run_schedule(monkeypatch, settings, clock, outcomes=None):
+def _run_schedule(monkeypatch, settings, clock, outcomes=None, open_lots=lambda _settings: 18):
     import scripts.demo_data as demo
 
     runs, results = [], iter(outcomes or [])
@@ -124,11 +124,12 @@ def _run_schedule(monkeypatch, settings, clock, outcomes=None):
     def reset(_settings):
         runs.append(clock.now.astimezone(timezone(timedelta(hours=7))).isoformat(timespec="minutes"))
         outcome = next(results, {"lots": 12})
-        if isinstance(outcome, Exception):
+        if isinstance(outcome, BaseException):
             raise outcome
         return outcome
 
     monkeypatch.setattr(demo, "reset", reset)
+    monkeypatch.setattr(demo, "_open_demo_lots", open_lots)
     demo.schedule(settings, wait=clock.wait, now=lambda: clock.now)
     return runs
 
@@ -159,6 +160,53 @@ def test_a_failed_reset_is_tried_again_the_same_night(monkeypatch):
     assert runs == ["2026-12-21T03:00+07:00", "2026-12-21T03:10+07:00"]
 
 
+def test_a_failed_reset_is_tried_every_ten_minutes_until_it_works(monkeypatch, caplog):
+    # SystemExit is what the seed raises for a missing species; it must not end the service.
+    failures = [RuntimeError("database restarting")] * 6 + [SystemExit("species not seeded")]
+    clock = _Clock("2026-12-20T19:00:00+00:00", until="2026-12-21T21:00:00+00:00")
+    with caplog.at_level("INFO", logger="demo_data"):
+        runs = _run_schedule(monkeypatch, _settings(demo_data=True), clock, failures)
+    assert runs == ["2026-12-21T03:00+07:00", "2026-12-21T03:10+07:00", "2026-12-21T03:20+07:00",
+                    "2026-12-21T03:30+07:00", "2026-12-21T03:40+07:00", "2026-12-21T03:50+07:00",
+                    "2026-12-21T04:00+07:00", "2026-12-21T04:10+07:00",  # works; then the next night as usual
+                    "2026-12-22T03:00+07:00"]
+    errors = [r for r in caplog.records if r.levelname == "ERROR"]
+    assert len(errors) == 7 and all(r.exc_info for r in errors)
+    assert errors[0].getMessage() == ("demo reset FAILED (attempt 1). Its changes were rolled back. "
+                                      "Trying again in 10 minutes.")
+
+
+def test_a_stop_during_the_retries_ends_the_service(monkeypatch):
+    clock = _Clock("2026-12-20T19:00:00+00:00", until="2026-12-20T20:15:00+00:00")
+    runs = _run_schedule(monkeypatch, _settings(demo_data=True), clock, [RuntimeError("down")] * 99)
+    assert runs == ["2026-12-21T03:00+07:00", "2026-12-21T03:10+07:00"]
+
+
+@pytest.mark.parametrize("open_lots,seeded", [(0, 1), (1, 0)])
+def test_the_service_start_seeds_only_when_no_demo_lot_is_open(monkeypatch, open_lots, seeded):
+    import scripts.demo_data as demo
+
+    seeds = []
+    monkeypatch.setattr(demo, "_seed_lots", lambda settings: seeds.append("lots"))
+    clock = _Clock("2026-12-20T07:00:00+00:00", until="2026-12-20T08:00:00+00:00")
+    runs = _run_schedule(monkeypatch, _settings(demo_data=True), clock, open_lots=lambda _settings: open_lots)
+    assert len(seeds) == seeded and runs == []  # a start never runs the full reset
+
+
+def test_a_failing_start_check_is_retried_and_does_not_skip_the_nightly_reset(monkeypatch):
+    # Starts at 02:45 WIB with the database down until 03:05.
+    clock = _Clock("2026-12-20T19:45:00+00:00", until="2026-12-21T19:00:00+00:00")
+    back = clock.now + timedelta(minutes=20)
+
+    def open_lots(_settings):
+        if clock.now < back:
+            raise RuntimeError("database down")
+        return 18
+
+    assert _run_schedule(monkeypatch, _settings(demo_data=True), clock, open_lots=open_lots) == [
+        "2026-12-21T03:05+07:00"]
+
+
 def test_a_wait_that_ends_early_does_not_reset_twice(monkeypatch):
     clock = _Clock("2026-12-20T19:00:00+00:00", until="2026-12-21T19:00:00+00:00")
     full, early = clock.wait, iter([True])
@@ -182,7 +230,7 @@ def _live_windows() -> list[tuple[str, float]]:
 
 
 def test_every_seeded_live_lot_outlasts_the_day_until_the_next_reset():
-    # 25 h, not 24: a failed reset is retried for twenty minutes past its time.
+    # 25 h, not 24: a failed reset has an hour of retries before the first lot closes.
     hours = [h for _, h in _live_windows()]
     assert min(hours) >= 25 and max(hours) <= 48
 

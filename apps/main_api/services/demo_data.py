@@ -27,7 +27,8 @@ DEMO_USER_IDS = tuple(u["id"] for u in DEMO_USERS)
 
 
 def reset_demo(session_factory: Callable[[], Session], now: datetime | None = None) -> dict:
-    """Clear what visitors made and seed the demo again, in one transaction."""
+    """Clear what visitors made and seed the demo again, in one transaction: if
+    any of it fails, all of the old data is still there."""
     from apps.main_api.db.user_repository import SqlUserRepository
     from scripts.seed_agent_demo import seed as seed_agent_lots
     from scripts.seed_demo_lots import seed_marketplace
@@ -45,6 +46,7 @@ def reset_demo(session_factory: Callable[[], Session], now: datetime | None = No
         marketplace = seed_marketplace(session, now, reset=True)
         session.flush()
         agent = seed_agent_lots(session, now)  # commits
+    # Afterwards and on its own: it only adds a demo account that is missing.
     seed_demo_users(SqlUserRepository(session_factory))
     return {"mandates": mandates, "proposals": proposals, "accounts_removed": accounts,
             "lots": len(marketplace["slugs"]) + agent["live"] + agent["history"]}

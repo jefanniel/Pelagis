@@ -430,7 +430,7 @@ To skip the frontend, set `PELAGIS_SKIP_FRONTEND=1`. To change ports, edit the p
 | Service | What it does |
 |---|---|
 | `db` | PostgreSQL + pgvector on port 55432 |
-| `init` | Migrations, taxonomy (the synthetic fixture if `artifacts/` has none) and, with `PELAGIS_DEMO_DATA=1`, the demo logins and lots (into an empty marketplace), then exits |
+| `init` | Migrations, taxonomy (the synthetic fixture if `artifacts/` has none) and, with `PELAGIS_DEMO_DATA=1`, the demo logins, and the demo lots if none is open, then exits |
 | `api` | Main API on `PELAGIS_MAIN_API_PORT`, with the E5 weights in the image; `data/` and `reports/` are mounted |
 | `frontend` | `next build` and `next start` on `PELAGIS_FRONTEND_PORT`. `NEXT_PUBLIC_API_BASE_URL` is a build argument, so rebuild after changing it |
 | `cv` | Off unless `COMPOSE_PROFILES=cv` is in `.env`. Needs the export under `ai/` and an NVIDIA GPU visible to Docker |
@@ -443,7 +443,7 @@ Stop with `docker compose down`; add `-v` to also delete the database.
 | --- | --- |
 | `scripts.make_synthetic_taxonomy` | The 11 species, marked synthetic. Refuses to overwrite a real dataset |
 | `scripts.seed_taxonomy` | Loads that file into the database |
-| `scripts.demo_data init` | Demo logins, plus all demo lots if there are none. Needs `PELAGIS_DEMO_DATA=1` |
+| `scripts.demo_data init` | Demo logins, plus the demo lots if none of them is open. Needs `PELAGIS_DEMO_DATA=1` |
 | `scripts.demo_data reset` | Puts the whole demo back to its starting state. Deletes every other account, mandate and bid |
 | `scripts.seed_demo_lots --reset` | The marketplace lots only. Clears every lot first |
 | `scripts.seed_agent_demo --reset` | The agent's lots, price history and reviews. Clears Dewi's mandates |
