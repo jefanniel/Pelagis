@@ -522,7 +522,9 @@ Node 20 the `lib/` tests still pass and the component file fails to start.
 
 The tests in `e2e/` drive the installed Chrome at 390 px, with no model called.
 `agent-queue.spec.ts` goes through the approval queue (five tests) and `qr-print.spec.ts` checks that
-the QR card prints on one page, on A4 and Letter. They need the whole stack running with the demo
+the QR card prints on one page, on A4 and Letter. `image-abort.spec.ts` checks that a visitor who
+leaves early cannot block a photo for the next one; it empties `.next/cache/images` and must run on
+the machine that serves the frontend. They need the whole stack running with the demo
 accounts and lots (`PELAGIS_DEMO_DATA=1`), and fresh queue data before each run:
 
 ```bash
