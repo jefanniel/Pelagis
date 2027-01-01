@@ -16,7 +16,7 @@ export default async function MandatePage({
   const { tab } = await searchParams
   await requireRole('buyer', `/agent/${encodeURIComponent(id)}`)
   return (
-    <div lang="id" className="mx-auto max-w-[720px]">
+    <div lang="id">
       <MandateView mandateId={id} tab={tab === 'jejak' ? 'jejak' : 'antrean'} />
     </div>
   )

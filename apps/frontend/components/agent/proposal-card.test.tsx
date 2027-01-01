@@ -22,6 +22,16 @@ function placed(leading: boolean): Proposal {
   }
 }
 
+describe('proposals nobody acted on', () => {
+  it('labels an expired proposal apart from one the buyer skipped', () => {
+    const { rerender } = render(<ProposalCard proposal={{ ...placed(false), status: 'expired' }} />)
+    expect(screen.getByText('Kedaluwarsa')).toBeTruthy()
+    rerender(<ProposalCard proposal={{ ...placed(false), status: 'rejected_by_user' }} />)
+    expect(screen.getByText('Dilewati')).toBeTruthy()
+    expect(screen.queryByText('Kedaluwarsa')).toBeNull()
+  })
+})
+
 describe('ProposalCard (finding 15)', () => {
   it('follows later polls of a decided proposal, so an outbid buyer is not told they lead', () => {
     const { rerender } = render(<ProposalCard proposal={placed(true)} />)

@@ -87,6 +87,15 @@ export function timeLeft(ms: number): string {
   return rest ? `${hours} jam ${rest} menit lagi` : `${hours} jam lagi`
 }
 
+/** Milliseconds since -> `baru saja`, `15 menit lalu`, `2 jam lalu`, `3 hari lalu`. */
+export function timeAgo(ms: number): string {
+  const minutes = Math.floor(ms / 60_000)
+  if (minutes < 1) return 'baru saja'
+  if (minutes < 60) return `${minutes} menit lalu`
+  const hours = Math.floor(minutes / 60)
+  return hours < 48 ? `${hours} jam lalu` : `${Math.floor(hours / 24)} hari lalu`
+}
+
 /** `species_tenggiri` -> `tenggiri`: the market name the buyer uses, lower-case inside a sentence. */
 export function speciesName(speciesId: string): string {
   const label = speciesId.replace(/^species_/, '')

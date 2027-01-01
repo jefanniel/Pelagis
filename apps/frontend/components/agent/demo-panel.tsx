@@ -80,7 +80,7 @@ export function DemoPanel({
   return (
     <section
       aria-labelledby="demo-heading"
-      className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-dashed border-line-strong p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-[var(--radius-card)] border border-dashed border-line-strong p-4 sm:p-5"
     >
       <h2 id="demo-heading" className="text-h3 text-ink">
         {T.title}
@@ -95,7 +95,7 @@ export function DemoPanel({
             const name = lotName({ ...p.lot!, quantity_kg: p.quantity_kg ?? 0 })
             const pending = p.status === 'pending'
             return (
-              <li key={lotId} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <li key={lotId} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:max-xl:flex-col lg:max-xl:items-stretch">
                 <div className="min-w-0">
                   <p className="text-body-sm text-ink">{name}</p>
                   <p className="text-body-sm text-ink-muted">{pending ? T.beatPendingHelp : T.outbidPlacedHelp}</p>
@@ -122,6 +122,7 @@ export function DemoPanel({
         onClose={() => setConfirmReset(false)}
         title={T.resetTitle}
         variant="modal"
+        closeLabel={ID.common.close}
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="secondary" onClick={() => setConfirmReset(false)}>
@@ -133,7 +134,7 @@ export function DemoPanel({
           </div>
         }
       >
-        <p className="text-body text-ink">{T.resetBody}</p>
+        <p className="text-body max-w-[26rem] text-ink">{T.resetBody}</p>
       </Sheet>
     </section>
   )
