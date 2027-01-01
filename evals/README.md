@@ -61,7 +61,8 @@ Failing tests are the specification the fix phase has to meet. Each failure maps
   output. It says nothing about the quality of OpenCode Go's prose. With a key, the same
   `run_graph` path can be driven by the real model.
 - **Candidates are treated as verified** for evaluation only. Production ingestion still requires
-  the signed human approval manifest, and no approved corpus exists yet.
+  the signed human approval manifest, and no confirmed review of the corpus exists yet
+  ([docs/card-review.md](../docs/card-review.md)).
 - **In-memory store instead of pgvector.** It applies the same four filters and ordering, and it is
   exact cosine like pgvector without an ANN index, so rankings are identical. SQL behaviour itself
   (advisory lock, upsert) is not covered here.

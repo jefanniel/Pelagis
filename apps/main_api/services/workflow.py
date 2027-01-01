@@ -40,17 +40,24 @@ from apps.main_api.services.retrieval import VerifiedRetriever
 
 logger = logging.getLogger(__name__)
 
-WORKFLOW_VERSION = "writer-critic-2-id"
+WORKFLOW_VERSION = "writer-critic-3-id"
 MAX_REVISIONS = 1
 
 WRITER_PROMPT = """Write claims for a fish knowledge card in everyday Indonesian (bahasa Indonesia sehari-hari), ONLY from the evidence below. The evidence is in English; the claims are not.
 
 Rules:
 - One claim = one fact or one list item. Every claim cites the chunk_id that carries its fact.
-- Fields and the evidence categories each may use:
-  physical_characteristics <- identity, physical_characteristics; taste, texture <- taste_texture;
-  processing_methods <- processing_methods; commercial_uses, potential_buyer_segments <- commercial_uses;
-  similar_or_substitute_species <- substitutes.
+- "field" is exactly one of the names on the left; the evidence categories it may use are on the right:
+  physical_characteristics <- identity, physical_characteristics
+  taste <- taste_texture
+  texture <- taste_texture
+  processing_methods <- processing_methods
+  commercial_uses <- commercial_uses
+  potential_buyer_segments <- commercial_uses
+  similar_or_substitute_species <- substitutes
+  safety_warnings <- any category except substitutes
+- taste_texture is an evidence category, not a field: write what the fish tastes like as taste and how its flesh feels or looks as texture, in separate claims.
+- A toxin, a poisoning risk or any other health risk is its own safety_warnings claim. Never put it in another field and never leave it out.
 - Keep the scope of the evidence: if the evidence is about a processed product, a specific population, a projection, or one species of a multi-species label, the claim must say so too.
 - Do not infer anything that is not written. An empty field is better than a guess.
 - Keep scientific names exactly as they are. Name fish by their Indonesian market name; keep the English common name only for a fish the evidence gives no Indonesian name for.
@@ -80,6 +87,9 @@ def _parse_claims(reply) -> list[claim_verifier.Claim]:
         # "teks" is the key of an earlier prompt; still read so replayed replies parse.
         fld, text = item.get("field"), str(item.get("text") or item.get("teks") or "").strip()
         if fld not in claim_verifier.FIELD_EVIDENCE or not text:
+            if text:
+                # Silent before: "taste_texture" answers emptied taste and texture on every card.
+                logger.warning("writer claim dropped: unknown field %r", fld)
             continue
         ids = [str(i) for i in item.get("chunk_ids") or [] if i]
         claims.append(claim_verifier.Claim(id=len(claims), field=fld, text=text, chunk_ids=ids))
@@ -141,7 +151,13 @@ def assemble(species: SpeciesRecord, evidence: list[RetrievedChunk], result: cla
         limitations=[t for t in (missing_evidence_limitation(evidence),) if t],
         sources=[{"source_id": s} for s in cited],
     )
-    return generator.build_card(species, evidence, generated)
+    card = generator.build_card(species, evidence, generated)
+    for c in kept:
+        if c.field == claim_verifier.SAFETY_FIELD:
+            card.safety_warnings.append(c.text)
+        sources = card.field_sources.setdefault(c.field, [])
+        sources += [sid for sid in dict.fromkeys(by_chunk[cid].source_id for cid in c.chunk_ids) if sid not in sources]
+    return card
 
 
 def workflow_card(species_id: str, *, prediction_id: str, knowledge_repo, embedder, llm, species_repo,

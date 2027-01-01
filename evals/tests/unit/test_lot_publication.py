@@ -83,9 +83,10 @@ def test_graded_card_for_another_species_is_not_published():
 
     [lot] = _publish(jobs, Fallback())
     # The mujair card is never used; with generation down, the nila
-    # reference-notes card is published instead, labelled as sample data.
+    # fallback card is published instead.
     assert Fallback.calls == 1
-    assert lot.knowledge_snapshot["taste"] != GRADED["taste"] and lot.knowledge_snapshot["sources"] == []
+    assert lot.knowledge_snapshot["taste"] != GRADED["taste"]
+    assert lot.knowledge_snapshot["field_sources"]["taste"] == ["fao_en_niletilapia"]
 
 
 def _graded_jobs():
@@ -180,14 +181,15 @@ def _publish_without_key(species_id="species_nila", species_repo=None):
 
 def test_publishing_without_a_key_uses_the_labelled_reference_card():
     from apps.main_api.services.generation import KnowledgeCard
-    from apps.main_api.services.reference_cards import REFERENCE, SAMPLE_CARD_LIMITATION
+    from apps.main_api.services.reference_cards import PARTLY_SOURCED_LIMITATION, REFERENCE
 
     [lot] = _publish_without_key(species_repo=_Species())
     card = lot.knowledge_snapshot
     assert lot.status == "active"
-    assert card["limitations"] == [SAMPLE_CARD_LIMITATION] and "data contoh" in SAMPLE_CARD_LIMITATION
-    assert card["sources"] == []
-    assert card["taste"] == REFERENCE["nila"][1] and card["common_name"] == "Nila"
+    assert card["limitations"] == [PARTLY_SOURCED_LIMITATION]
+    assert card["field_sources"]["taste"] == ["fao_en_niletilapia"]
+    assert card["texture"] == REFERENCE["nila"][2] and "texture" not in card["field_sources"]
+    assert card["common_name"] == "Nila"
     assert card["scientific_name"] == "Oreochromis niloticus"
     KnowledgeCard.model_validate(card)  # the shape every card reader expects
 
@@ -224,10 +226,10 @@ class _TimedOut:
 
 
 def test_a_card_timeout_at_publish_publishes_the_reference_card():
-    from apps.main_api.services.reference_cards import SAMPLE_CARD_LIMITATION
+    from apps.main_api.services.reference_cards import PARTLY_SOURCED_LIMITATION
 
     [lot] = _publish(InMemoryJobRepository(), _TimedOut())
-    assert lot.status == "active" and lot.knowledge_snapshot["limitations"] == [SAMPLE_CARD_LIMITATION]
+    assert lot.status == "active" and lot.knowledge_snapshot["limitations"] == [PARTLY_SOURCED_LIMITATION]
 
 
 def _settings(**env):

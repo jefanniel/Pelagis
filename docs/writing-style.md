@@ -67,6 +67,9 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | cancel a mandate | Batalkan mandat |
 | knowledge card | kartu ikan |
 | substitute species | ikan pengganti |
+| source of a card part | Sumber |
+| card part without a source | Catatan Pelagis, belum bersumber |
+| health risk on a fish card | Peringatan keamanan |
 | landing point | tempat pendaratan |
 | starting price | Harga awal |
 | highest bid | Bid tertinggi |

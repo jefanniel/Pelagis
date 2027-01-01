@@ -298,6 +298,34 @@ def test_substitutes_need_the_mandate_option_and_the_card(repo):
     assert _code(call_tool(ctx, AGENT_TOOLS, "propose_substitute", args)) == "DUPLICATE_PROPOSAL"
     [proposal] = repo.proposals("m1")
     assert proposal.kind == "substitute" and proposal.substitute_species_id == "species_kembung"
+    assert proposal.reason == ("Kembung disebut di kartu tenggiri. "
+                               "Saran pengganti ini berasal dari catatan Pelagis dan belum bersumber.")
+
+
+def test_the_demo_card_still_offers_only_kembung_for_tenggiri(repo):
+    """The sourced list on the card names tuna, but as text about S. commerson, not as a species to add."""
+    from apps.main_api.services.reference_cards import reference_card
+
+    repo.lots["a"] = replace(repo.lots["a"], knowledge_snapshot=reference_card("species_tenggiri"))
+    repo.mandates["m1"] = _mandate(allow_substitutes=True)
+    ctx = _ctx(repo)
+    data = call_tool(ctx, AGENT_TOOLS, "get_knowledge_card", {"species_id": "species_tenggiri"})["data"]
+    assert data["source"] == "lot_snapshot"
+    assert data["substitute_species_ids"] == data["unsourced_substitute_species_ids"] == ["species_kembung"]
+    args = {"species_id": "species_tuna", "reason": "Tuna disebut di kartu tenggiri."}
+    assert _code(call_tool(ctx, AGENT_TOOLS, "propose_substitute", args)) == "NOT_A_LISTED_SUBSTITUTE"
+    result = call_tool(ctx, AGENT_TOOLS, "propose_substitute", {**args, "species_id": "species_kembung"})
+    assert result["data"]["verified"] is False and "belum bersumber" in repo.proposals("m1")[0].reason
+
+
+def test_a_sourced_substitute_keeps_the_reason_as_written(repo):
+    card = {"similar_or_substitute_species": ["Kembung"], "sources": [{"source_id": "s"}],
+            "field_sources": {"similar_or_substitute_species": ["s"]}}
+    repo.lots["a"] = replace(repo.lots["a"], knowledge_snapshot=card)
+    repo.mandates["m1"] = _mandate(allow_substitutes=True)
+    call_tool(_ctx(repo), AGENT_TOOLS, "propose_substitute",
+              {"species_id": "species_kembung", "reason": "Kembung disebut di kartu tenggiri."})
+    assert repo.proposals("m1")[0].reason == "Kembung disebut di kartu tenggiri."
 
 
 # --- soft coverage pushback -----------------------------------------------------------
