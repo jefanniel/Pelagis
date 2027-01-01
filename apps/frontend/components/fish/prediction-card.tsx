@@ -39,7 +39,7 @@ export function PredictionCard({
     <section className="flex flex-col gap-5">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-num-xl text-ink">{percent(result.prediction.confidence)}</p>
+          <p className="text-num-xl text-ink">{confidenceText(result.prediction.confidence, lang)}</p>
           <p
             className={[
               'text-body-sm mt-1',
@@ -106,6 +106,14 @@ export function PredictionCard({
   )
 }
 
+/** The model is never certain, so rounding must not print 100% or 0%. */
+function confidenceText(fraction: number, lang: Lang): string {
+  const T = SHARED[lang].prediction
+  if (fraction > 0.99) return T.over99
+  if (fraction < 0.01) return T.under1
+  return percent(fraction)
+}
+
 function CandidateRow({
   candidate,
   lang,
@@ -131,7 +139,7 @@ function CandidateRow({
         />
         <span className="text-body text-ink">{name}</span>
       </span>
-      <span className="text-num-sm text-ink-muted">{percent(candidate.confidence)}</span>
+      <span className="text-num-sm text-ink-muted">{confidenceText(candidate.confidence, lang)}</span>
     </label>
   )
 }
