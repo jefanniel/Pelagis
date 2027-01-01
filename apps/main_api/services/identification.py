@@ -1,4 +1,5 @@
 import uuid
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Literal
 
@@ -31,17 +32,19 @@ class IdentificationService:
     or prediction row is written.
     """
 
-    def __init__(self, cv_client, species_repo, prediction_repo, image_store, max_image_bytes: int):
+    def __init__(self, cv_client, species_repo, prediction_repo, image_store, max_image_bytes: int, gate=None):
         self._cv_client = cv_client
         self._species_repo = species_repo
         self._prediction_repo = prediction_repo
         self._image_store = image_store
         self._max_image_bytes = max_image_bytes
+        self._gate = gate  # RecognitionGate; None calls the CV service straight away
 
     def identify(self, image_bytes: bytes, *, filename: str, content_type: str) -> IdentificationResult:
         validate_image_bytes(image_bytes, content_type, self._max_image_bytes)  # 400/413/415 before CV
 
-        envelope = self._cv_client.predict(image_bytes, filename=filename, content_type=content_type)
+        with self._gate.turn() if self._gate is not None else nullcontext():
+            envelope = self._cv_client.predict(image_bytes, filename=filename, content_type=content_type)
         if envelope.status.startswith("rejected_"):
             # Refused by the CV gates: raise before any image or prediction is
             # written, as for a CV failure. A rejected photo identifies nothing.

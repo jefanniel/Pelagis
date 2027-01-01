@@ -206,6 +206,11 @@ that no longer exists. The worker marks it failed; nothing else is affected.
   outbound HTTPS to those if the VM's egress is filtered.
 - The API runs one process. The agent worker is a thread in it; do not add
   uvicorn workers without moving the worker out first.
+- Photos sent at the same time are recognised one by one. Time limits, from the
+  inside out: 30 s per photo (`PELAGIS_CV_TIMEOUT_SECONDS`), 30 s waiting for a
+  turn (`PELAGIS_CV_MAX_WAIT_SECONDS`), 70 s in the page (`lib/api/fish.ts`).
+  Caddy and the CV service set none. So three photos in a row fit while one
+  takes up to 15 s. With `PELAGIS_CV_MAX_WAITING=2`, a fourth is told to try again.
 - Model calls at the same time. The gateway serves 5 calls per workspace and
   queues 10 more for up to 60 s; past that it answers 429 "concurrency limit".
   In the API process:
@@ -223,6 +228,12 @@ that no longer exists. The worker marks it failed; nothing else is affected.
   in the gateway's queue after `PELAGIS_LLM_TIMEOUT_SECONDS` (25 s) goes to
   Gemini at once, and the step in Jejak Agen says why. Without it, the call
   waits for the gate, and a timeout or 429 is retried twice.
+- Known limit: some model calls hold an API worker thread, and nothing caps how
+  many run at once. They are the card made while a lot is published, the card of
+  a catch named by hand, and the card job after a species is confirmed. All
+  routes share one pool (40 threads by default), so many of these together
+  would slow the whole site. Accepted for now: few operators publish at the
+  same moment. Mandate drafts are capped (`PELAGIS_AGENT_DRAFT_CONCURRENCY`).
 - A turn whose model calls fail (the gateway and Gemini both) uses no turn of the
   mandate. The worker tries the same events again after 1 and then 3 minutes;
   the mandate page says when each time. After the third failure the events wait

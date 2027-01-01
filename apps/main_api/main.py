@@ -42,6 +42,7 @@ from apps.main_api.errors import (
     PredictionNotVerified,
     Unauthenticated,
     PhotoRejected,
+    RecognitionBusy,
     UnsupportedCvLabel,
     UnsupportedSpecies,
 )
@@ -279,6 +280,11 @@ def _register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(CvUnavailable)
     async def _cv_unavailable(request: Request, exc: CvUnavailable):
         return JSONResponse(status_code=503, content={"detail": "fish identification service is temporarily unavailable"})
+
+    @app.exception_handler(RecognitionBusy)
+    async def _recognition_busy(request: Request, exc: RecognitionBusy):
+        # The detail text is what the frontend keys on (lib/api/errors.ts).
+        return JSONResponse(status_code=503, headers={"Retry-After": "10"}, content={"detail": "fish identification is busy"})
 
     @app.exception_handler(PredictionNotFound)
     async def _prediction_not_found(request: Request, exc: PredictionNotFound):
