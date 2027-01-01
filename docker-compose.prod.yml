@@ -70,7 +70,8 @@ services:
 
   demo-reset:
     <<: *ops
-    # Resets once a day; idles when demo data is off.
+    # Seeds the demo lots at start if none is open, then resets once a day.
+    # Idles when demo data is off.
     image: pelagis-api:local
     env_file:
       - path: .env

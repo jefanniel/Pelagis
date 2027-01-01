@@ -76,10 +76,14 @@ class RunOutcome:
 
 # Exception classes, by name, that mean the provider failed rather than this code:
 # the OpenAI and Google SDKs, httpx, and Python's own connection and timeout errors.
+# langchain-google-genai drops the HTTP status from a 408 and a 429, so those are
+# known by class: its Google* errors inherit langchain-core's Model* ones.
 _PROVIDER_ERRORS = frozenset({
     "APIConnectionError", "APITimeoutError", "InternalServerError", "ServiceUnavailableError", "RateLimitError",
     "TimeoutException", "ConnectError", "ReadTimeout", "ConnectTimeout", "RemoteProtocolError",
+    "NetworkError",  # httpx: a connection reset while sending or reading
     "ServiceUnavailable", "DeadlineExceeded", "ResourceExhausted", "ServerError",
+    "GoogleRateLimitError", "ModelRateLimitError", "ModelTimeoutError", "ModelConnectionError", "ModelAPIError",
     "TimeoutError", "ConnectionError",
 })
 
