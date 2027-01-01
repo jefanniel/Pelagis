@@ -20,24 +20,23 @@ export type ApiErrorKind =
 
 // Kept separate from the server's `detail`, which can carry internal hostnames.
 const MESSAGES: Record<ApiErrorKind, string> = {
-  offline: 'No connection. What you have entered is still saved.',
-  timeout: 'The request took too long. Try again.',
-  image_invalid: 'Image format not supported. Use JPG or PNG.',
-  image_too_large: 'Image is too large. The maximum is 10 MB.',
-  not_found: 'Not found.',
-  not_verified: 'The species has not been verified yet. Confirm it before continuing.',
-  forbidden: 'Your account is not allowed to do this.',
-  lot_not_allocated: 'This lot has not been allocated yet.',
-  unsupported_species: 'This species is not supported yet.',
-  cv_label_unsupported: 'The model returned a species that is not supported yet.',
-  cv_unavailable: 'The identification service is unavailable right now.',
-  photo_not_fish: 'This photo does not look like a fish. Retake it: whole fish, plain background, enough light.',
-  photo_unknown_species:
-    'This fish was not recognised as one of the 11 supported species. Retake the photo, or pick the species if it is in the list.',
-  generation_unavailable: 'Knowledge card generation is unavailable right now.',
-  generation_invalid: 'The knowledge card failed validation.',
-  outbid: 'Your bid must be higher than the current highest bid.',
-  server: 'Something went wrong. Try again.',
+  offline: 'Tidak ada koneksi. Yang sudah Anda isi tetap tersimpan.',
+  timeout: 'Waktu tunggu habis. Coba lagi.',
+  image_invalid: 'Format foto ini tidak didukung. Pakai JPG atau PNG.',
+  image_too_large: 'Ukuran foto terlalu besar. Paling besar 10 MB.',
+  not_found: 'Data ini tidak ada.',
+  not_verified: 'Jenis ikan belum dipastikan. Pastikan dulu sebelum melanjutkan.',
+  forbidden: 'Akun Anda tidak punya akses untuk ini.',
+  lot_not_allocated: 'Lot ini belum punya pemenang.',
+  unsupported_species: 'Jenis ikan ini belum didukung.',
+  cv_label_unsupported: 'Jenis ikan yang dikenali belum didukung. Pilih jenis ikan sendiri.',
+  cv_unavailable: 'Pengenalan ikan sedang terganggu. Coba lagi atau pilih jenis ikan sendiri.',
+  photo_not_fish: 'Foto ini tidak terlihat seperti ikan. Foto ulang ikan utuh dengan latar polos dan cahaya cukup.',
+  photo_unknown_species: 'Ikan ini tidak cocok dengan 11 jenis ikan yang didukung. Foto ulang, atau pilih sendiri kalau jenisnya ada di daftar.',
+  generation_unavailable: 'Kartu ikan belum bisa dibuat sekarang.',
+  generation_invalid: 'Kartu ikan tidak lolos pemeriksaan.',
+  outbid: 'Bid harus lebih tinggi dari bid tertinggi sekarang.',
+  server: 'Belum berhasil. Coba lagi.',
 }
 
 /** The user-facing copy for a kind, for callers that build an error locally. */

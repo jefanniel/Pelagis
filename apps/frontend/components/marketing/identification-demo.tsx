@@ -18,7 +18,7 @@ export function IdentificationDemo({ result }: { result: IdentificationResult })
           judgement call with nothing on the table to judge. */}
       <SpeciesArt
         label={result.prediction.normalized_label}
-        className="aspect-[16/10] w-full rounded-2xl"
+        className="aspect-[16/10] w-full rounded-[var(--radius-card)]"
         sizes="(max-width: 1024px) 100vw, 50vw"
         lang="id"
       />

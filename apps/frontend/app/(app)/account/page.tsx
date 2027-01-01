@@ -4,7 +4,7 @@ import { WonLots } from '@/components/buyer/won-lots'
 import { ACCOUNT } from '@/lib/account/strings'
 import type { Session } from '@/lib/api/auth'
 import { getMeAsServer } from '@/lib/api/server'
-import { SHARED, type Lang } from '@/lib/strings/shared'
+import { SHARED } from '@/lib/strings/shared'
 
 export default async function AccountPage({
   searchParams,
@@ -33,12 +33,11 @@ export default async function AccountPage({
   }
 
   // Operators work in English; buyers read Indonesian.
-  const lang: Lang = session.role === 'operator' ? 'en' : 'id'
   return (
-    <div lang={lang}>
+    <div lang="id">
       {/* The shell shows this title in the top bar. */}
-      <h1 className="sr-only">{SHARED[lang].account.title}</h1>
-      <AccountSummary session={session} lang={lang} />
+      <h1 className="sr-only">{SHARED.id.account.title}</h1>
+      <AccountSummary session={session} lang="id" />
       {/* Won lots load themselves from the buyer-scoped endpoint. */}
       {session.role === 'buyer' && <WonLots />}
     </div>

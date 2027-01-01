@@ -67,16 +67,16 @@ it('does not claim a daily reset where there is none', async () => {
   expect(screen.queryByText(RESET_NOTICE)).toBeNull()
 })
 
-it('keeps the operator account and identification in English', () => {
-  render(<AccountSummary session={{ id: 'o', role: 'operator', name: 'Rian', username: 'rian' }} lang="en" />)
-  expect(screen.getByText('Landing-site operator')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy()
+it('shows the operator account and identification in Indonesian', () => {
+  render(<AccountSummary session={{ id: 'o', role: 'operator', name: 'Rian', username: 'rian' }} lang="id" />)
+  expect(screen.getByText('Petugas pelelangan')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Keluar' })).toBeTruthy()
   const result = {
     prediction_id: 'p', model_version: 'v1', status: 'confident_prediction' as const, threshold: 0.8,
     verification_status: 'pending' as const, top_candidates: [],
     prediction: { species_id: 'species_tenggiri', normalized_label: 'tenggiri', confidence: 0.91 },
   }
-  render(<PredictionCard result={result} onConfirm={() => {}} />)
-  expect(screen.getByText('Spanish mackerel')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy()
+  render(<PredictionCard result={result} onConfirm={() => {}} lang="id" />)
+  expect(screen.getByText('Tenggiri')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Pastikan jenis ikan' })).toBeTruthy()
 })

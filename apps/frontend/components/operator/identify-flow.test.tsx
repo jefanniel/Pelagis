@@ -31,16 +31,16 @@ async function pickTenggiriByHand(props: Partial<React.ComponentProps<typeof Ide
   )
   const upload = container.querySelectorAll('input[type=file]')[1]
   fireEvent.change(upload, { target: { files: [new File(['x'], 'catch.jpg', { type: 'image/jpeg' })] } })
-  fireEvent.click(await screen.findByRole('button', { name: 'Identify' }))
-  fireEvent.click((await screen.findAllByRole('button', { name: 'Choose the species myself' }))[0])
-  fireEvent.click(await screen.findByRole('button', { name: SPECIES.tenggiri.commonName }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Kenali ikan' }))
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Pilih jenis ikan sendiri' }))[0])
+  fireEvent.click(await screen.findByRole('button', { name: SPECIES.tenggiri.localName }))
 }
 
 describe('IdentifyFlow offline (finding 21)', () => {
   it('says so when naming the species by hand cannot reach the server, and keeps the list open', async () => {
     await pickTenggiriByHand({ declareSpecies: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')) })
     expect(await screen.findByText(messageFor('offline'))).toBeTruthy()
-    expect(screen.getByRole('button', { name: SPECIES.tenggiri.commonName })).toBeTruthy()
+    expect(screen.getByRole('button', { name: SPECIES.tenggiri.localName })).toBeTruthy()
   })
 
   it('stops loading the knowledge card and offers a retry when it cannot be fetched', async () => {
@@ -48,7 +48,7 @@ describe('IdentifyFlow offline (finding 21)', () => {
       declareSpecies: vi.fn().mockResolvedValue(DECLARED),
       loadKnowledge: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
     })
-    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Coba lagi' })).toBeTruthy()
     expect(screen.queryByText(/Preparing the knowledge card/)).toBeNull()
   })
 })

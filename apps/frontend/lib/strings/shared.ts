@@ -1,7 +1,7 @@
 /**
  * Strings for components that buyers and operators (or the landing page) both
- * render. Buyers read Indonesian, operators English, so every entry exists in
- * both and a component picks one with its `lang` prop, English by default.
+ * render. Every page of the app passes `lang="id"`. The English set is kept for
+ * components rendered without it; no page shows it today.
  *
  * Buyer-only pages keep their strings in lib/buyer/strings.ts. Wording follows
  * docs/writing-style.md. Functions take numbers already formatted.
@@ -114,6 +114,8 @@ const EN = {
     title: 'Page not found',
     body: 'This page does not exist, or the lot is no longer available. Go back to your lots.',
     action: 'Open my lots',
+    operatorBody: 'This page does not exist, or the lot is no longer available. Go back to your lots.',
+    operatorAction: 'Open my lots',
   },
 }
 
@@ -201,7 +203,7 @@ const ID: SharedStrings = {
     signOut: 'Keluar',
     signOutFailed: 'Belum berhasil keluar. Periksa koneksi lalu coba lagi.',
     close: 'Tutup',
-    roles: { operator: 'Operator', buyer: 'Pembeli' },
+    roles: { operator: 'Petugas pelelangan', buyer: 'Pembeli' },
   },
   account: {
     title: 'Profil',
@@ -223,6 +225,8 @@ const ID: SharedStrings = {
     title: 'Halaman tidak ditemukan',
     body: 'Alamat ini salah, atau lotnya sudah tidak ada. Pilih lot lain di Pasar Lelang.',
     action: 'Buka Pasar Lelang',
+    operatorBody: 'Alamat ini salah, atau lotnya sudah tidak ada. Kembali ke daftar lot Anda.',
+    operatorAction: 'Buka Lot Anda',
   },
 }
 

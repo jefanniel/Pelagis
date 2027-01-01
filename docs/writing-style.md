@@ -77,6 +77,12 @@ Use these words and nothing else for the same idea. They match `apps/frontend/li
 | sign in / sign out | Masuk / Keluar |
 | username / password | Username / Kata sandi |
 | operator app | Aplikasi petugas |
+| identify a fish (menu and button) | Kenali ikan |
+| operator's own lots (menu) | Lot Anda |
+| publish a lot | Publikasikan lot |
+| close an auction | Tutup lelang |
+| allocate a lot to the winner | Tetapkan pemenang |
+| auction length | Lama lelang |
 
 If a new term is needed, add it to this table in the same change.
 

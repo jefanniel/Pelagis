@@ -68,7 +68,7 @@ function FlowPanel({
       aria-hidden={hidden}
       // Narrow enough that several steps are visible at once. At 86vw only one
       // panel and a sliver of the next fit, which made the section look empty.
-      className="w-[78vw] shrink-0 overflow-hidden rounded-2xl border border-line sm:w-[20rem]"
+      className="w-[78vw] shrink-0 overflow-hidden rounded-[var(--radius-card)] border border-line sm:w-[20rem]"
     >
       {/* Not SpeciesArt: these are steps, not species, and SpeciesArt prints
           its own label, which repeated the verb below it. Each step takes a

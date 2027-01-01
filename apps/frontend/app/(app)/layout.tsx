@@ -26,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <RootHtml lang="en">
+    <RootHtml lang="id">
       <AppShell session={session}>{children}</AppShell>
     </RootHtml>
   )

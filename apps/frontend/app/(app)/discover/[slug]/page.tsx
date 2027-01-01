@@ -63,13 +63,13 @@ export default async function DiscoverPage({
       <SpeciesHeader label={label} scientificName={data.card.scientific_name} verified lang="id" />
       {photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- served by the API, another origin
-        <img src={photoUrl} alt={BUYER.common.catchPhoto} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+        <img src={photoUrl} alt={BUYER.common.catchPhoto} className="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover" />
       ) : (
-        <SpeciesArt label={label} className="aspect-[4/3] w-full rounded-2xl" lang="id" />
+        <SpeciesArt label={label} className="aspect-[4/3] w-full rounded-[var(--radius-card)]" lang="id" />
       )}
       <KnowledgeCardView card={data.card} label={label} lang="id" />
       <ReviewsRatings reviews={reviews} lang="id" />
-      <section className="flex flex-col gap-3 rounded-2xl border border-line px-5 py-5">
+      <section className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line px-5 py-5">
         <h2 className="text-h3 text-ink">{T.title}</h2>
         <p className="text-body-sm text-ink-muted">
           {T.body}

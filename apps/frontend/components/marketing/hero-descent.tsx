@@ -1,19 +1,35 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import {
   motion,
   useMotionTemplate,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from 'motion/react'
 import { HeroStatic } from '@/components/marketing/hero-static'
 import { LampGlow } from '@/components/marketing/sea-strata'
 
+const REDUCED = '(prefers-reduced-motion: reduce)'
+
+function subscribe(onChange: () => void) {
+  const query = window.matchMedia(REDUCED)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+/**
+ * The server cannot know the setting, so the first render always matches its
+ * HTML and the still version replaces it right after. motion's own hook reads
+ * the setting during that first render, which React reports as a mismatch.
+ */
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(subscribe, () => window.matchMedia(REDUCED).matches, () => false)
+}
+
 export function HeroDescent() {
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
   // Reduced motion still gets the composition, just held still. Dropping to
   // bare copy would leave the hero with no visual at all.
   if (reduce) return <HeroStill />

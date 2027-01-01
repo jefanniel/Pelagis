@@ -23,7 +23,11 @@ import { hasCard } from '@/lib/api/fish'
 import { downscaleImage } from '@/lib/image'
 import { SPECIES, SUPPORTED_LABELS, type SpeciesLabel } from '@/lib/species'
 import { Z } from '@/lib/z'
+import { OPERATOR } from '@/lib/operator/strings'
 import { isoToWibInput, wibInputToIso } from '@/lib/agent/format'
+
+const T = OPERATOR.flow
+const F = OPERATOR.form
 
 const DRAFT_KEY = 'pelagis.operator.draft'
 // The card job runs after verification. Poll until it finishes: about 90 s.
@@ -43,10 +47,10 @@ type PublishLotPayload = {
 
 // Mirrors AUCTION_MINUTE_OPTIONS in apps/main_api/services/lots.py.
 const DURATIONS = [
-  { id: '30m', label: '30 min', minutes: 30 },
-  { id: '1h', label: '1 hour', minutes: 60 },
-  { id: '2h', label: '2 hours', minutes: 120 },
-  { id: '3h', label: '3 hours', minutes: 180 },
+  { id: '30m', label: F.minutes(30), minutes: 30 },
+  { id: '1h', label: F.hours(1), minutes: 60 },
+  { id: '2h', label: F.hours(2), minutes: 120 },
+  { id: '3h', label: F.hours(3), minutes: 180 },
 ] as const
 // Mirrors MAX_LOT_COUNT in the same file.
 const MAX_LOT_COUNT = 50
@@ -101,22 +105,22 @@ function validateLot(quantityKg: string, lotCount: string, pricePerKg: string, l
   const errors: FormErrors = {}
   const quantity = Number(quantityKg.replace(',', '.'))
   if (!quantityKg.trim() || !Number.isFinite(quantity) || quantity <= 0) {
-    errors.quantity = 'Enter the weight of each lot in kg.'
+    errors.quantity = F.errors.quantity
   }
   const count = Number(lotCount)
   if (!Number.isInteger(count) || count < 1 || count > MAX_LOT_COUNT) {
-    errors.lotCount = `Enter a number of lots from 1 to ${MAX_LOT_COUNT}.`
+    errors.lotCount = F.errors.count(MAX_LOT_COUNT)
   }
   const price = Number(pricePerKg)
   if (!pricePerKg.trim() || !Number.isFinite(price) || price <= 0) {
-    errors.price = 'Enter a starting price per kg.'
+    errors.price = F.errors.price
   }
   if (landedAt) {
     const at = new Date(wibInputToIso(landedAt)).getTime()
     const now = Date.now()
-    if (!Number.isFinite(at)) errors.landedAt = 'Enter a date and time, or clear the field.'
-    else if (at > now + LANDED_SKEW_MS) errors.landedAt = 'The landing time cannot be in the future.'
-    else if (at < now - LANDED_MAX_AGE_MS) errors.landedAt = 'The landing time must be within the last 72 hours.'
+    if (!Number.isFinite(at)) errors.landedAt = F.errors.landedInvalid
+    else if (at > now + LANDED_SKEW_MS) errors.landedAt = F.errors.landedFuture
+    else if (at < now - LANDED_MAX_AGE_MS) errors.landedAt = F.errors.landedOld
   }
   return errors
 }
@@ -324,7 +328,7 @@ export function IdentifyFlow({
       setIdentifyError({
         ok: false,
         kind: 'image_invalid',
-        userMessage: 'Unsupported image format. Use JPG or PNG.',
+        userMessage: messageFor('image_invalid'),
         retryable: true,
         status: 0,
       })
@@ -459,7 +463,7 @@ export function IdentifyFlow({
       await new Promise((resolve) => setTimeout(resolve, CARD_POLL_MS))
       if (cardPoll.current !== predictionId) return
     }
-    setKnowledgeMessage('The knowledge card is not ready yet.')
+    setKnowledgeMessage(T.cardLate)
     setKnowledgeStatus('unavailable')
   }
 
@@ -490,12 +494,12 @@ export function IdentifyFlow({
     } catch (cause) {
       setPublishError(
         cause instanceof ApiError && cause.status === 422
-          ? 'Check the lot details: a value was refused.'
+          ? T.refused
           : cause instanceof ApiError && cause.status === 409
-            ? 'This catch has already been published.'
+            ? T.published
             : cause instanceof ApiError
               ? cause.userMessage
-              : 'Something went wrong. Try again.'
+              : messageFor('server')
       )
     } finally {
       setBusy(false)
@@ -505,14 +509,14 @@ export function IdentifyFlow({
   return (
     <div className="flex h-[calc(100dvh-7.5rem-1px)] flex-col lg:h-[calc(100dvh-5rem-1px)]">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col overflow-y-auto pt-4">
-        <p className="text-num-sm text-ink-muted">Step {step} of 4</p>
+        <p className="text-num-sm text-ink-muted">{T.step(step)}</p>
         <div className="mt-2 flex gap-1" aria-hidden>
           {([1, 2, 3, 4] as const).map((n) => (
             <span
               key={n}
               className={[
                 'h-px flex-1',
-                n <= step ? 'bg-ink' : 'bg-line',
+                n <= step ? 'bg-accent-bright' : 'bg-line-strong',
               ].join(' ')}
             />
           ))}
@@ -520,7 +524,7 @@ export function IdentifyFlow({
 
         {!online && (
           <p className="text-body-sm mt-4 rounded-[var(--radius-input)] border border-state-warn px-3 py-3 text-state-warn">
-            No connection. The lot details you have typed are kept on this device.
+            {T.offline}
           </p>
         )}
 
@@ -539,7 +543,7 @@ export function IdentifyFlow({
 
         {step === 2 && prediction && (
           <div className="mt-6">
-            <PredictionCard result={prediction} onConfirm={runConfirm} onSpeciesNotListed={speciesNotListed} />
+            <PredictionCard result={prediction} onConfirm={runConfirm} onSpeciesNotListed={speciesNotListed} lang="id" />
             {identifyError && (
               <p className="text-body-sm mt-4 rounded-[var(--radius-input)] border border-state-error px-3 py-3 text-state-error">
                 {identifyError.userMessage}
@@ -552,7 +556,7 @@ export function IdentifyFlow({
           <div className="mt-6 flex min-h-0 flex-1 flex-col gap-4">
             {knowledgeStatus === 'loading' && (
               <div className="flex flex-col gap-3" aria-live="polite">
-                <p className="text-body-sm text-ink-muted">Preparing the knowledge card… You can publish the lot meanwhile.</p>
+                <p className="text-body-sm text-ink-muted">{T.cardLoading}</p>
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-2/3" />
@@ -561,15 +565,15 @@ export function IdentifyFlow({
             {knowledgeStatus === 'unavailable' && prediction && (
               <div className="flex flex-col gap-2 rounded-[var(--radius-input)] border border-state-warn px-3 py-3">
                 <p className="text-body-sm text-state-warn">
-                  {knowledgeMessage} You can still publish the lot.
+                  {knowledgeMessage} {T.cardOptional}
                 </p>
                 <Button variant="secondary" size="sm" onClick={() => void fetchCard(prediction.prediction_id)}>
-                  Try again
+                  {T.retry}
                 </Button>
               </div>
             )}
             {knowledgeStatus === 'ready' && knowledge?.card && (
-              <KnowledgeCardView card={knowledge.card} label={label} />
+              <KnowledgeCardView card={knowledge.card} label={label} lang="id" />
             )}
           </div>
         )}
@@ -627,7 +631,7 @@ export function IdentifyFlow({
           <>
             {live ? (
               <Button size="lg" className={FLEX_ACTION} onClick={shoot}>
-                Take photo
+                {T.shoot}
               </Button>
             ) : (
               <Button
@@ -636,11 +640,11 @@ export function IdentifyFlow({
                 icon={<Camera size={20} />}
                 onClick={startCamera}
               >
-                Camera
+                {T.camera}
               </Button>
             )}
             <IconButton
-              label={live ? 'Close camera' : 'Upload a file'}
+              label={live ? T.closeCamera : T.upload}
               onClick={live ? stopCamera : () => uploadRef.current?.click()}
             >
               {live ? <X size={20} /> : <UploadSimple size={20} />}
@@ -659,10 +663,10 @@ export function IdentifyFlow({
                 setIdentifyError(null)
               }}
             >
-              Retake
+              {T.retake}
             </Button>
             <Button size="lg" className={FLEX_ACTION} loading={busy} onClick={runIdentify}>
-              Identify
+              {T.identify}
             </Button>
           </>
         )}
@@ -672,7 +676,7 @@ export function IdentifyFlow({
             setLandedAt(isoToWibInput(new Date().toISOString()))
             setStep(4)
           }}>
-            Continue
+            {T.toLot}
           </Button>
         )}
         {step === 4 && (
@@ -683,7 +687,7 @@ export function IdentifyFlow({
             loading={busy}
             onClick={runPublish}
           >
-            Publish
+            {T.publish}
           </Button>
         )}
         </div>
@@ -736,14 +740,14 @@ function CaptureStep({
   return (
     <div className="mt-6 flex min-h-0 flex-1 flex-col gap-4">
       <p className="text-body-sm text-ink-muted">
-        Whole fish, plain background, good light.
+        {T.photoHint}
       </p>
       {/* One frame for all three states, so the layout never jumps between
           them. The video stays mounted because its ref has to exist before the
           stream can be attached to it. */}
       {/* Fills the space the column has left rather than forcing a fixed
           aspect, with a floor so it stays usable on a short window. */}
-      <div className="relative min-h-52 w-full flex-1 overflow-hidden rounded-2xl">
+      <div className="relative min-h-52 w-full flex-1 overflow-hidden rounded-[var(--radius-card)]">
         <video
           ref={videoRef}
           playsInline
@@ -754,14 +758,14 @@ function CaptureStep({
         {!live &&
           (preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- blob URL from the capture
-            <img src={preview} alt="Your catch" className="size-full object-cover" />
+            <img src={preview} alt={T.photoAlt} className="size-full object-cover" />
           ) : (
             <div
-              className="text-body-sm flex size-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong text-ink-muted"
+              className="text-body-sm flex size-full flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line-strong text-ink-muted"
               aria-hidden
             >
               <Camera size={28} />
-              <p>No photo yet</p>
+              <p>{T.noPhoto}</p>
             </div>
           ))}
       </div>
@@ -772,16 +776,16 @@ function CaptureStep({
             // Retaking is the bar's own action; naming the species by hand is
             // the way on when the model cannot place the fish.
             <Button size="lg" variant="secondary" block onClick={onManualOpen}>
-              Choose the species myself
+              {T.chooseMyself}
             </Button>
           )}
           {error.kind === 'cv_unavailable' && (
             <div className="flex flex-col gap-2">
               <Button size="lg" block onClick={onRetry}>
-                Try again
+                {T.retry}
               </Button>
               <Button size="lg" variant="secondary" block onClick={onManualOpen}>
-                Choose the species myself
+                {T.chooseMyself}
               </Button>
             </div>
           )}
@@ -797,7 +801,7 @@ function CaptureStep({
                 block
                 onClick={() => onPickManual(species)}
               >
-                {SPECIES[species].commonName}
+                {SPECIES[species].localName}
               </Button>
             </li>
           ))}
@@ -849,48 +853,49 @@ function LotForm({
   return (
     <form className="mt-6 flex flex-col gap-5" onSubmit={(event) => event.preventDefault()}>
       <div className="rounded-[var(--radius-input)] bg-bg-sunken px-3 py-3">
-        <p className="text-h3 text-ink">{resolved?.commonName ?? label}</p>
+        <p className="text-h3 text-ink">{resolved?.localName ?? label}</p>
         <p className="text-body-sm text-ink-muted">
           {landingPoints.find((point) => point.id === landingPoint)?.name ?? landingPoint}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field
-          label="Weight per lot"
+          label={F.weight}
           inputMode="decimal"
           value={quantityKg}
           onChange={(event) => onQuantity(event.target.value)}
           suffix="kg"
-          helper="The weight of each lot."
+          helper={F.weightHelper}
           error={errors.quantity}
         />
         <Field
-          label="Number of lots"
+          label={F.count}
           inputMode="numeric"
           value={lotCount}
           onChange={(event) => onLotCount(event.target.value.replace(/\D/g, ''))}
-          suffix="lots"
-          helper={`1 to ${MAX_LOT_COUNT}. Each lot is auctioned separately.`}
+          suffix="lot"
+          helper={F.countHelper(MAX_LOT_COUNT)}
           error={errors.lotCount}
         />
       </div>
       {total > 0 && Number(lotCount) > 1 && (
         <p className="text-body-sm -mt-2 text-ink-muted tabular-nums">
-          Total {lotCount} lots × {quantityKg} kg = {total.toLocaleString('en-GB')} kg
+          {F.total(lotCount, quantityKg, total.toLocaleString('id-ID'))}
         </p>
       )}
       <fieldset>
-        <legend className="text-label mb-2 text-ink">Size category</legend>
+        <legend className="text-label mb-2 text-ink">{F.size}</legend>
         <div className="grid grid-cols-3 gap-2">
           {SIZES.map((option) => (
             <button
               key={option}
               type="button"
+              aria-pressed={option === size}
               onClick={() => onSize(option)}
               className={[
                 'min-h-12 rounded-full border text-body',
                 option === size
-                  ? 'border-ink bg-ink text-bg'
+                  ? 'border-accent-bright bg-accent/10 font-medium text-accent-bright'
                   : 'border-line-input bg-surface text-ink',
               ].join(' ')}
             >
@@ -900,41 +905,42 @@ function LotForm({
         </div>
       </fieldset>
       <Field
-        label="Starting price per kg"
+        label={F.price}
         inputMode="numeric"
         value={pricePerKg}
         // Whole rupiah only: "25.000", the Indonesian way of writing it, is 25000.
         onChange={(event) => onPrice(event.target.value.replace(/\D/g, ''))}
         prefix="Rp"
-        helper="The price the auction opens at."
+        helper={F.priceHelper}
         error={errors.price}
       />
       <Field
-        label="Landed at (WIB)"
+        label={F.landedAt}
         type="datetime-local"
         value={landedAt}
         onChange={(event) => onLandedAt(event.target.value)}
-        helper="When the catch came ashore. Buyers see it on the lot. Clear it if you do not know."
+        helper={F.landedHelper}
         error={errors.landedAt}
       />
       <Select
-        label="Landing point"
+        label={F.landingPoint}
         value={landingPoint}
         onChange={(event) => onLanding(event.target.value)}
         options={landingPoints.map((point) => ({ value: point.id, label: point.name }))}
       />
       <fieldset>
-        <legend className="text-label mb-2 text-ink">Auction length</legend>
+        <legend className="text-label mb-2 text-ink">{F.duration}</legend>
         <div className="grid grid-cols-4 gap-2">
           {DURATIONS.map((option) => (
             <button
               key={option.id}
               type="button"
+              aria-pressed={option.id === duration}
               onClick={() => onDuration(option.id)}
               className={[
                 'min-h-12 rounded-full border text-body-sm',
                 option.id === duration
-                  ? 'border-ink bg-ink text-bg'
+                  ? 'border-accent-bright bg-accent/10 font-medium text-accent-bright'
                   : 'border-line-input bg-surface text-ink',
               ].join(' ')}
             >
