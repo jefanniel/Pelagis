@@ -36,7 +36,8 @@ export default async function AccountPage({
   const lang: Lang = session.role === 'operator' ? 'en' : 'id'
   return (
     <div lang={lang}>
-      <h1 className="text-h1 text-ink">{SHARED[lang].account.title}</h1>
+      {/* The shell shows this title in the top bar. */}
+      <h1 className="sr-only">{SHARED[lang].account.title}</h1>
       <AccountSummary session={session} lang={lang} />
       {/* Won lots load themselves from the buyer-scoped endpoint. */}
       {session.role === 'buyer' && <WonLots />}

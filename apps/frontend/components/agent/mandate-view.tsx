@@ -145,7 +145,7 @@ export function MandateView({ mandateId, tab }: MandateViewProps) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href="/agent" className="text-body-sm inline-flex min-h-11 items-center text-ink-muted hover:text-ink">
+        <Link href="/agent" className="text-body-sm hidden min-h-11 items-center text-ink-muted hover:text-ink lg:inline-flex">
           {T.back}
         </Link>
         <h1 className="text-h1 text-ink">{ID.mandates.card(kg(m.target_kg), speciesName(m.species_id))}</h1>

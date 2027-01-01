@@ -86,6 +86,7 @@ const EN = {
   },
   shell: {
     nav: 'Primary',
+    menu: 'Menu',
     navPhone: 'Primary, phone',
     signIn: 'Sign in',
     signOut: 'Sign out',
@@ -133,7 +134,7 @@ const ID: SharedStrings = {
   },
   match: {
     heading: 'Kenapa lot ini cocok',
-    intro: 'Dibandingkan dengan profil belanja Anda: lokasi, jenis usaha, pengolahan, rasa dan tekstur, harga, dan jumlah.',
+    intro: 'Dibandingkan dengan preferensi Anda: lokasi, jenis usaha, pengolahan, rasa dan tekstur, harga, dan jumlah.',
     met: (met, total) => `${met} dari ${total} kriteria terpenuhi`,
     metPrefix: 'Terpenuhi: ',
     notMetPrefix: 'Belum terpenuhi: ',
@@ -194,6 +195,7 @@ const ID: SharedStrings = {
   },
   shell: {
     nav: 'Menu utama',
+    menu: 'Menu',
     navPhone: 'Menu utama, ponsel',
     signIn: 'Masuk',
     signOut: 'Keluar',
@@ -202,7 +204,7 @@ const ID: SharedStrings = {
     roles: { operator: 'Operator', buyer: 'Pembeli' },
   },
   account: {
-    title: 'Akun',
+    title: 'Profil',
     name: 'Nama',
     role: 'Peran',
     username: 'Username',
@@ -219,8 +221,8 @@ const ID: SharedStrings = {
   },
   notFound: {
     title: 'Halaman tidak ditemukan',
-    body: 'Alamat ini salah, atau lotnya sudah tidak ada. Pilih lot lain di Marketplace.',
-    action: 'Buka Marketplace',
+    body: 'Alamat ini salah, atau lotnya sudah tidak ada. Pilih lot lain di Pasar Lelang.',
+    action: 'Buka Pasar Lelang',
   },
 }
 

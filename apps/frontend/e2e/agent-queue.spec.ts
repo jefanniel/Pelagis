@@ -34,6 +34,9 @@ test.describe.serial('approval queue', () => {
   })
 
   test('shows every pending proposal with its total, market price and countdown', async () => {
+    // The phone menu, and its badge, are on the main pages only.
+    await page.goto('/marketplace')
+    await expect(page.locator('nav[aria-label="Menu utama, ponsel"]').getByText('3 usulan menunggu persetujuan')).toBeAttached()
     await page.goto('/agent/approvals')
     const approve = page.getByRole('button', { name: /^Setujui bid Rp/ })
     await expect(approve).toHaveCount(3)
@@ -41,7 +44,6 @@ test.describe.serial('approval queue', () => {
     await expect(page.getByText(/Harga pasaran sekitar Rp[\d.]+\/kg \(median \d+ lelang Pelagis/).first()).toBeVisible()
     await expect(page.getByText(/lelang selesai .* lagi/).first()).toBeVisible()
     await expect(page.getByRole('button', { name: /^Setujui semua \(3\)/ })).toBeVisible()
-    await expect(page.locator('nav[aria-label="Menu utama, ponsel"]').getByText('3 usulan menunggu persetujuan')).toBeAttached()
   })
 
   test('approving places the bid', async () => {
@@ -67,6 +69,9 @@ test.describe.serial('approval queue', () => {
   test('the queue is empty afterwards and the badge is gone', async () => {
     await page.goto('/agent/approvals')
     await expect(page.getByRole('button', { name: /^Setujui bid Rp/ })).toHaveCount(0)
+    const counted = page.waitForResponse((r) => r.url().includes('/bid-proposals?status=pending'))
+    await page.goto('/marketplace')
+    await counted
     await expect(page.locator('nav[aria-label="Menu utama, ponsel"]').getByText(/usulan menunggu persetujuan/)).toHaveCount(0)
   })
 })

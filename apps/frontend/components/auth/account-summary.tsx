@@ -5,7 +5,7 @@ import { SHARED, type Lang } from '@/lib/strings/shared'
 export function AccountSummary({ session, lang }: { session: Session; lang: Lang }) {
   const T = SHARED[lang].account
   return (
-    <section className="mt-6 flex max-w-md flex-col gap-6">
+    <section className="flex max-w-md flex-col gap-6">
       <dl className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
         <div className="flex flex-col gap-1">
           <dt className="text-label text-ink-muted">{T.name}</dt>
@@ -20,7 +20,10 @@ export function AccountSummary({ session, lang }: { session: Session; lang: Lang
           <dd className="text-body font-mono text-ink">{session.username}</dd>
         </div>
       </dl>
-      <SignOutButton block lang={lang} />
+      {/* The sidebar has it on a desktop. */}
+      <div className="lg:hidden">
+        <SignOutButton block lang={lang} />
+      </div>
     </section>
   )
 }

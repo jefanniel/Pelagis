@@ -503,7 +503,7 @@ export function IdentifyFlow({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-7rem)] flex-col lg:h-[calc(100dvh-3.5rem)]">
+    <div className="flex h-[calc(100dvh-7.5rem-1px)] flex-col lg:h-[calc(100dvh-5rem-1px)]">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col overflow-y-auto pt-4">
         <p className="text-num-sm text-ink-muted">Step {step} of 4</p>
         <div className="mt-2 flex gap-1" aria-hidden>

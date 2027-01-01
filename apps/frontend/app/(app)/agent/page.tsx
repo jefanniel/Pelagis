@@ -12,8 +12,9 @@ export default async function AgentPage() {
     <div lang="id" className="mx-auto flex max-w-[640px] flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-h1 text-ink">{ID.mandates.title}</h1>
-          <p className="text-body-sm mt-1 max-w-[52ch] text-ink-muted">{ID.mandates.intro}</p>
+          {/* The shell shows this title in the top bar. */}
+          <h1 className="sr-only">{ID.mandates.title}</h1>
+          <p className="text-body-sm max-w-[52ch] text-ink-muted">{ID.mandates.intro}</p>
         </div>
         <Link
           href="/agent/new"
