@@ -4,16 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
-  ArrowLeft,
-  BookOpen,
-  ClipboardText,
   Fish,
-  Gavel,
   SignIn,
-  Sliders,
   SquaresFour,
   Storefront,
-  User,
 } from '@phosphor-icons/react/dist/ssr'
 import type { Icon } from '@phosphor-icons/react'
 import { AgentBadge, PendingProposals } from '@/components/agent/agent-badge'
@@ -22,6 +16,14 @@ import { BUYER } from '@/lib/buyer/strings'
 import { OPERATOR } from '@/lib/operator/strings'
 import { SHARED } from '@/lib/strings/shared'
 import { SignOutButton } from '@/components/auth/sign-out-button'
+import {
+  AgentIcon,
+  ArrowLeftIcon,
+  MandateIcon,
+  PreferencesIcon,
+  ProfileIcon,
+  ProposalIcon,
+} from '@/components/common/icons'
 import { Logo } from '@/components/common/logo'
 import { Z } from '@/lib/z'
 
@@ -35,15 +37,16 @@ export interface Session {
 const OPERATOR_TABS = [
   { href: '/operator', label: OPERATOR.nav.identify, icon: Fish },
   { href: '/operator/lots', label: OPERATOR.nav.lots, icon: SquaresFour },
-  { href: '/account', label: BUYER.nav.account, icon: User },
+  { href: '/account', label: BUYER.nav.account, icon: ProfileIcon },
 ]
 
+// The shop icon stays: the design's own icon here is a lifebuoy, which reads as "help".
 // The gavel: the agent's whole job is bids on auctions.
 const BUYER_TABS = [
   { href: '/marketplace', label: BUYER.nav.marketplace, icon: Storefront },
-  { href: '/agent', label: ID.nav.agent, icon: Gavel },
-  { href: '/preferences', label: BUYER.nav.preferences, icon: Sliders },
-  { href: '/account', label: BUYER.nav.account, icon: User },
+  { href: '/agent', label: ID.nav.agent, icon: AgentIcon },
+  { href: '/preferences', label: BUYER.nav.preferences, icon: PreferencesIcon },
+  { href: '/account', label: BUYER.nav.account, icon: ProfileIcon },
 ]
 
 /** Signed out: the marketplace is public, everything else needs an account. */
@@ -176,7 +179,7 @@ export function AppShell({
                 aria-label={ID.nav.back}
                 className="grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-bg-sunken"
               >
-                <ArrowLeft size={24} aria-hidden />
+                <ArrowLeftIcon size={24} aria-hidden />
               </Link>
               <p className="text-h3 truncate text-ink">{subPage}</p>
             </div>
@@ -200,10 +203,10 @@ export function AppShell({
             </div>
             {buyer && (
               <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-                <IconLink href="/agent/approvals" label={ID.queue.title} icon={ClipboardText} pathname={pathname}>
+                <IconLink href="/agent/approvals" label={ID.queue.title} icon={ProposalIcon} pathname={pathname}>
                   <AgentBadge floating count={pending} />
                 </IconLink>
-                <IconLink href="/agent/mandates" label={ID.mandates.listTitle} icon={BookOpen} pathname={pathname} />
+                <IconLink href="/agent/mandates" label={ID.mandates.listTitle} icon={MandateIcon} pathname={pathname} />
               </div>
             )}
           </div>

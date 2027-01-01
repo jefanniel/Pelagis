@@ -2,18 +2,9 @@
 
 import { Fragment, useCallback } from 'react'
 import {
-  Brain,
-  CaretDown,
   ChartLine,
-  CheckCircle,
-  CircleNotch,
   ClipboardText,
   Fish,
-  Footprints,
-  Gavel,
-  ListMagnifyingGlass,
-  MagnifyingGlass,
-  Robot,
   ShieldWarning,
   Star,
   Swap,
@@ -21,6 +12,18 @@ import {
 } from '@phosphor-icons/react/dist/ssr'
 import type { Icon } from '@phosphor-icons/react'
 import { EmptyState } from '@/components/common/empty-state'
+import {
+  AgentIcon,
+  ChevronDownIcon,
+  LoadingIcon,
+  ModelIcon,
+  ProposalIcon,
+  ReadLotIcon,
+  RejectedIcon,
+  SearchLotsIcon,
+  TurnDoneIcon,
+  WeighingIcon,
+} from '@/components/common/icons'
 import { clockTime, count, lotName, timeAgo, usd, when } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
 import { usePoll } from '@/lib/agent/use-poll'
@@ -115,7 +118,7 @@ function StepDetail({ step }: { step: Step }) {
       <summary className={SUMMARY}>
         <span className="group-open:hidden">{T.stepDetail}</span>
         <span className="hidden group-open:inline">{T.stepDetailClose}</span>
-        <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+        <ChevronDownIcon size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="mt-2 flex flex-col gap-3">
         <Json label={T.args} value={step.args} />
@@ -261,20 +264,26 @@ function StepRow({ step, lots }: { step: Step; lots?: Lots }) {
 
 const TOOL_ICON: Record<string, Icon> = {
   get_mandate_status: ClipboardText,
-  search_lots: MagnifyingGlass,
-  get_lot: ListMagnifyingGlass,
-  get_bid_history: Gavel,
+  search_lots: SearchLotsIcon,
+  get_lot: ReadLotIcon,
+  get_bid_history: AgentIcon,
   get_price_stats: ChartLine,
   get_knowledge_card: Fish,
   get_species_reviews: Star,
-  propose_bid: Gavel,
+  propose_bid: ProposalIcon,
   propose_substitute: Swap,
-  finish_turn: CheckCircle,
+  finish_turn: TurnDoneIcon,
 }
 
 function stepIcon(step: Step) {
   const Glyph =
-    step.kind === 'screener' ? ShieldWarning : step.kind === 'model_call' ? Brain : (TOOL_ICON[step.tool_name ?? ''] ?? Wrench)
+    step.kind === 'screener'
+      ? ShieldWarning
+      : step.kind === 'model_call'
+        ? WeighingIcon
+        : step.status === 'rejected'
+          ? RejectedIcon
+          : (TOOL_ICON[step.tool_name ?? ''] ?? Wrench)
   return <Glyph size={16} weight="fill" />
 }
 
@@ -317,7 +326,7 @@ function RunCard({ run, number }: { run: Run; number: number }) {
         <details className="group">
           <summary className={SUMMARY}>
             {T.errorDetail}
-            <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+            <ChevronDownIcon size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
           <p className="text-num-sm break-words text-state-error">
             {T.error}: {run.error}
@@ -331,7 +340,7 @@ function RunCard({ run, number }: { run: Run; number: number }) {
           <span>
             {T.gate}: {run.gate?.passed ? T.gatePassed : T.gateSkipped(T.gateChecks[run.gate?.failed ?? ''] ?? '')}
           </span>
-          <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+          <ChevronDownIcon size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <ul className="mt-1 flex flex-col gap-1">
           {checks.map((c) => (
@@ -360,7 +369,7 @@ function RunCard({ run, number }: { run: Run; number: number }) {
             ))}
             {run.status === 'running' && (
               <li className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3">
-                <CircleNotch size={20} className="mx-auto animate-spin text-accent-bright" aria-hidden />
+                <LoadingIcon size={20} className="mx-auto animate-spin text-accent-bright" aria-hidden />
                 <span className="text-body-sm text-ink-muted">{T.workingNow}</span>
               </li>
             )}
@@ -385,7 +394,7 @@ function TraceHead({ runs }: { runs: Run[] }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-input)] border border-line-strong bg-bg text-ink">
-          <Robot size={22} weight="fill" aria-hidden />
+          <ModelIcon size={22} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-body font-medium text-ink">{T.agent}</h2>
@@ -413,7 +422,7 @@ export function AgentTrace({ mandateId }: { mandateId: string }) {
   if (error && !data) return <LoadFailed title={T.loadFailed} reason={error} onRetry={() => void reload()} />
   if (!data || data.length === 0) {
     return (
-      <EmptyState icon={Footprints} message={T.empty} />
+      <EmptyState icon={ModelIcon} message={T.empty} />
     )
   }
   return (

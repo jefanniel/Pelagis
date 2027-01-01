@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { ClipboardText, Gavel, Plus, Target, Wallet } from '@phosphor-icons/react/dist/ssr'
+import { Target } from '@phosphor-icons/react/dist/ssr'
 import { EmptyState } from '@/components/common/empty-state'
+import { AgentIcon, BudgetIcon, PlusIcon, ProposalIcon } from '@/components/common/icons'
 import { Skeleton } from '@/components/common/skeleton'
 import { count, rp } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
@@ -24,11 +25,11 @@ export function MandateHome() {
   const active = all.filter((m) => m.status === 'active')
 
   const facts = [
-    { label: T.summary.budget, icon: Wallet, value: rp(active.reduce((sum, m) => sum + Number(m.budget_total), 0)) },
-    { label: T.summary.active, icon: Gavel, value: T.summary.mandates(count(active.length)) },
+    { label: T.summary.budget, icon: BudgetIcon, value: rp(active.reduce((sum, m) => sum + Number(m.budget_total), 0)) },
+    { label: T.summary.active, icon: AgentIcon, value: T.summary.mandates(count(active.length)) },
     {
       label: T.summary.waiting,
-      icon: ClipboardText,
+      icon: ProposalIcon,
       value: T.summary.proposals(count(all.reduce((sum, m) => sum + m.pending_proposals, 0))),
     },
   ]
@@ -60,7 +61,7 @@ export function MandateHome() {
           </div>
           <Link href="/agent/new" className={OUTLINE_LINK}>
             {T.create}
-            <Plus size={16} weight="bold" aria-hidden />
+            <PlusIcon size={16} aria-hidden />
           </Link>
         </div>
 
@@ -80,7 +81,7 @@ export function MandateHome() {
               action={
                 <Link
                   href={all.length === 0 ? '/agent/new' : '/agent/mandates'}
-                  className="primary-fill text-body-sm inline-flex min-h-11 items-center rounded-full px-5 font-medium hover:brightness-110"
+                  className="primary-fill text-body-sm inline-flex min-h-11 items-center rounded-full px-5 font-medium"
                 >
                   {all.length === 0 ? T.create : T.openAll}
                 </Link>
