@@ -228,10 +228,10 @@ def seed_marketplace(session, now: datetime, *, reset: bool, purge_test_rows: bo
             lot_id=f"{DEMO_PREFIX}lot_{allocated_index}",
             species_id=_species(session, ALLOCATED_LOT[0]).id,
             buyer_id=DEMO_BUYER,
-            actual_use="Fillet for catering",
+            actual_use="Fillet untuk katering",
             processing_suitability=4,
             substitute_acceptance=True,
-            comment="Even sizes, and the bones come away easily.",
+            comment="Ukurannya seragam dan durinya mudah dilepas.",
         )
     )
     return {"removed_test_rows": removed_test, "cleared": cleared, "slugs": slugs}

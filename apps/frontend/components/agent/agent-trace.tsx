@@ -23,6 +23,7 @@ import type { Icon } from '@phosphor-icons/react'
 import { EmptyState } from '@/components/common/empty-state'
 import { clockTime, count, lotName, timeAgo, usd, when } from '@/lib/agent/format'
 import { ID } from '@/lib/agent/strings'
+import { checkDetail, checkText, codeText, gateFailureText, ruleText, sourceText } from '@/lib/agent/trace-text'
 import { usePoll } from '@/lib/agent/use-poll'
 import { listRuns, type LotName, type Run, type Step } from '@/lib/api/agent'
 import { useNow } from '@/components/lot/countdown'
@@ -53,7 +54,7 @@ function triggerText(run: Run): string {
 function outcomeText(run: Run): { text: string; tone: string } {
   if (run.status === 'skipped_by_gate') {
     const check = run.gate?.failed ?? ''
-    return { text: T.gateSkipped(T.gateChecks[check] ?? check), tone: 'text-ink-muted' }
+    return { text: T.gateSkipped(gateFailureText(check)), tone: 'text-ink-muted' }
   }
   if (run.status === 'running') return { text: T.running, tone: 'text-state-warn' }
   if (run.status === 'failed') return { text: T.failed, tone: 'text-state-error' }
@@ -82,11 +83,6 @@ function argsSummary(args: Record<string, unknown> | null | undefined, lots: Lot
       if (key === 'lot_id' && typeof value === 'string' && lots?.[value]) return ['lot', lotText(value, lots)]
       return [key, typeof value === 'object' ? inlineJson(value) : String(value)]
     })
-}
-
-function codeText(code: string | null): string {
-  if (!code) return ''
-  return `${T.codes[code] ?? code} (${code})`
 }
 
 function Json({ label, value }: { label: string; value: unknown }) {
@@ -135,9 +131,9 @@ function ScreenerStep({ step }: { step: Step }) {
       </p>
       <dl className="text-body-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt className="text-ink-muted">{T.screenerSource}</dt>
-        <dd className="text-num-sm break-all text-ink">{hit?.source}</dd>
+        <dd className="text-num-sm text-ink">{sourceText(hit?.source)}</dd>
         <dt className="text-ink-muted">{T.screenerRules}</dt>
-        <dd className="text-num-sm break-words text-ink">{hit?.rules.join(', ')}</dd>
+        <dd className="text-num-sm break-words text-ink">{[...new Set(hit?.rules.map(ruleText))].join(', ')}</dd>
       </dl>
       {hit?.excerpt && (
         <blockquote className="text-body-sm rounded-[var(--radius-input)] bg-bg-sunken p-3 text-ink">
@@ -313,15 +309,14 @@ function RunCard({ run, number }: { run: Run; number: number }) {
           <p className={`text-body-sm mt-0.5 ${run.status === 'failed' ? 'text-state-warn' : 'text-ink'}`}>{run.message_to_user}</p>
         </div>
       )}
-      {run.error && (
+      {run.failure && (
         <details className="group">
           <summary className={SUMMARY}>
             {T.errorDetail}
             <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <p className="text-num-sm break-words text-state-error">
-            {T.error}: {run.error}
-          </p>
+          <p className="text-body-sm text-state-error">{T.failures[run.failure] ?? T.failures.internal}</p>
+          <p className="text-num-sm break-words text-ink-muted">{T.runId(run.id)}</p>
         </details>
       )}
 
@@ -329,7 +324,7 @@ function RunCard({ run, number }: { run: Run; number: number }) {
       <details className="group">
         <summary className={SUMMARY}>
           <span>
-            {T.gate}: {run.gate?.passed ? T.gatePassed : T.gateSkipped(T.gateChecks[run.gate?.failed ?? ''] ?? '')}
+            {T.gate}: {run.gate?.passed ? T.gatePassed : T.gateSkipped(gateFailureText(run.gate?.failed))}
           </span>
           <CaretDown size={14} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden />
         </summary>
@@ -337,8 +332,8 @@ function RunCard({ run, number }: { run: Run; number: number }) {
           {checks.map((c) => (
             <li key={c.check} className="text-num-sm flex flex-wrap gap-x-2">
               <span className={c.ok ? 'text-state-live-text' : 'text-state-error'}>{c.ok ? T.checkOk : T.checkFailed}</span>
-              <span className="text-ink">{c.check}</span>
-              {c.detail && <span className="text-ink-muted">{c.detail}</span>}
+              <span className="text-ink">{checkText(c.check)}</span>
+              {checkDetail(c) && <span className="text-ink-muted">{checkDetail(c)}</span>}
             </li>
           ))}
         </ul>

@@ -95,7 +95,7 @@ export function kindFromResponse(
     case 503: return detail.includes('identification is busy') ? 'cv_busy' : 'cv_unavailable'
     case 502:
       // Three 502s share the status; detail text is the only discriminator.
-      if (detail.includes('failed validation')) return 'generation_invalid'
+      if (detail.includes('tidak lolos pemeriksaan')) return 'generation_invalid'
       if (detail.includes('unsupported species label')) return 'cv_label_unsupported'
       return 'generation_unavailable'
     default: return 'server'

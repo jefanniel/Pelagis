@@ -137,3 +137,38 @@ def test_runs_endpoint_names_each_lot_the_run_mentions(repo):
         "a": {"species_id": "species_tenggiri", "quantity_kg": "20", "landing_point": "PPI Muara Angke"},
         "b": {"species_id": "species_tenggiri", "quantity_kg": "25", "landing_point": "PPI Muara Angke"},
     }
+
+
+RAW = "ConnectError: cannot reach https://gateway.internal:8443/v1 (key sk-secret)"
+
+
+@pytest.mark.parametrize("error,kind,shown", [
+    (RAW, "provider", "provider"),
+    (RAW, None, "internal"),  # saved before runs had a failure kind
+    ("run timed out after 300 s", None, "timeout"),
+    (None, None, None),
+])
+def test_runs_endpoint_never_returns_a_raw_error(repo, error, kind, shown):
+    """Saved runs keep the text in the database, in the run and in its steps."""
+    event = repo.add_event("m1", "new_lot", created_at=NOW - timedelta(seconds=5))
+    run_id = run_gate(repo, SETTINGS, event, NOW).run.id
+    recorder = StepRecorder(repo, run_id)
+    recorder.record("model_call", "error", args={"step": 0}, result={
+        "error": RAW, "attempts": [{"provider": "openai_compatible", "reason": "unreachable", "error": RAW},
+                                   {"provider": "gemini", "error": RAW}]})
+    recorder.record("model_call", "ok", args={"step": 1}, result={"tool_calls": [], "served_by": {
+        "provider": "gemini", "fallback_from": {"provider": "openai_compatible", "reason": "timeout", "error": RAW}}})
+    refusal = {"ok": False, "error": {"code": "LOT_NOT_FOUND", "message": "no lot x"}}
+    recorder.record("tool_call", "rejected", tool_name="get_lot", args={}, result=refusal,
+                    rejection_code="LOT_NOT_FOUND")
+    repo.finish_run(run_id, "failed", error=error, failure_kind=kind)
+
+    response = _get(_app(repo), DEWI, "/api/v1/mandates/m1/runs")
+    assert "gateway.internal" not in response.text and "sk-secret" not in response.text
+    [run] = response.json()
+    assert run["id"] == run_id and run["failure"] == shown and "error" not in run
+    failed, fallback, refused = run["steps"]
+    assert failed["result"] == {"attempts": [{"provider": "openai_compatible", "reason": "unreachable"},
+                                             {"provider": "gemini"}]}
+    assert fallback["result"]["served_by"]["fallback_from"] == {"provider": "openai_compatible", "reason": "timeout"}
+    assert refused["result"] == refusal  # the code stays in "Buka detail langkah"

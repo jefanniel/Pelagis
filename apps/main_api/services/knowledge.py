@@ -17,6 +17,7 @@ from apps.main_api.errors import (
     OpenCodeUnavailable,
     PredictionNotFound,
     PredictionNotVerified,
+    RetrievalUnavailable,
     UnsupportedSpecies,
 )
 from apps.main_api.services.generation import KnowledgeCard, KnowledgeResponse
@@ -46,8 +47,13 @@ class KnowledgeService:
             # would read as "nothing verifiable", and publication would freeze it.
             raise OpenCodeUnavailable("opencode go generation unavailable", [])
 
-        result = workflow_card(species.id, prediction_id=record.id, knowledge_repo=self._knowledge_repo,
-                               embedder=self._embedder, llm=self._llm, species_repo=self._species_repo)
+        try:
+            result = workflow_card(species.id, prediction_id=record.id, knowledge_repo=self._knowledge_repo,
+                                   embedder=self._embedder, llm=self._llm, species_repo=self._species_repo)
+        except RetrievalUnavailable:
+            raise
+        except Exception as exc:  # the writer's model call; whoever handles this logs the cause
+            raise OpenCodeUnavailable("knowledge generation failed", []) from exc
         final, error = result["final_card"], result["error"]
         chunk_ids = [e["chunk_id"] for e in result["trace"].get("evidence", [])]
         if final is None or error:

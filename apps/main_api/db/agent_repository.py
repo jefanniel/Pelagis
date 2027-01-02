@@ -7,6 +7,7 @@ open across a model call (docs/agent-plan.md decisions 2 and 3).
 
 from __future__ import annotations
 
+import logging
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -58,6 +59,8 @@ from apps.main_api.db.models import (
 )
 from apps.main_api.agent.push import Subscription
 from apps.main_api.errors import BidOutbid, LotClosed
+
+logger = logging.getLogger(__name__)
 
 
 def _leader_lateral():
@@ -397,14 +400,17 @@ class SqlAgentRepository:
         """Fail `running` runs older than the run timeout, so a crashed worker
         cannot hold a mandate's run slot forever."""
         with self._session_factory() as session:
-            changed = session.execute(
+            reaped = session.scalars(
                 update(AgentRun)
                 .where(AgentRun.mandate_id == mandate_id, AgentRun.status == "running",
                        AgentRun.started_at < started_before)
                 .values(status="failed", finished_at=func.now(), error="run timed out")
-            ).rowcount or 0
+                .returning(AgentRun.id)
+            ).all()
             session.commit()
-            return changed
+        for run_id in reaped:
+            logger.warning("agent run %s: still running after the time limit, marked as failed", run_id)
+        return len(reaped)
 
     def finish_run(self, run_id: str, status: str, **fields) -> None:
         with self._session_factory() as session:

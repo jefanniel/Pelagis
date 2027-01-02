@@ -16,7 +16,7 @@ const step = {
 }
 const run = {
   id: 'r1', status: 'completed', terminal_action: 'done', event: null, gate: { passed: true, checks: [] },
-  model: 'm', input_tokens: null, output_tokens: null, cost_usd: null, latency_ms: null, error: null,
+  model: 'm', input_tokens: null, output_tokens: null, cost_usd: null, latency_ms: null, failure: null,
   started_at: '2026-12-20T03:00:00Z', steps: [step],
 }
 
@@ -98,5 +98,43 @@ describe('which provider answered', () => {
     api.listRuns.mockResolvedValue([{ ...run, status: 'failed', steps: [model({ error: 'x', attempts }, 'error')] }])
     render(<AgentTrace mandateId="m1" />)
     expect(await screen.findByText('Dicoba ke model utama, lalu Gemini. Semuanya gagal.')).toBeTruthy()
+  })
+})
+
+describe('codes and failures in plain words', () => {
+  /** The text on the page outside "Buka detail langkah". */
+  const visible = (container: HTMLElement) => {
+    const copy = container.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('pre').forEach((pre) => pre.remove())
+    return copy.textContent ?? ''
+  }
+
+  it('gives the reason of a rejected step, and the code only in its detail', async () => {
+    const result = { ok: false, error: { code: 'PRICE_ABOVE_CAP', message: 'x' } }
+    api.listRuns.mockResolvedValue([{ ...run, steps: [{ ...step, args: {}, status: 'rejected', rejection_code: 'PRICE_ABOVE_CAP', result }] }])
+    const { container } = render(<AgentTrace mandateId="m1" />)
+    expect(await screen.findByText('Ditolak: harga di atas batas mandat')).toBeTruthy()
+    expect(visible(container)).not.toContain('PRICE_ABOVE_CAP')
+    expect([...container.querySelectorAll('pre')].some((pre) => pre.textContent?.includes('PRICE_ABOVE_CAP'))).toBe(true)
+  })
+
+  it('labels the checks and the held-back text, known or not', async () => {
+    api.listRuns.mockResolvedValue([{
+      ...run,
+      gate: { passed: false, failed: 'brand_new', checks: [{ check: 'kill_switch', ok: false, detail: 'PELAGIS_AGENT_ENABLED is off' }, { check: 'brand_new', ok: false }] },
+      steps: [{ ...step, kind: 'screener', status: 'rejected', screener: { source: 'review:0:comment', rules: ['override_instructions', 'brand_new'], excerpt: 'x', action: null, revoked: false } }],
+    }])
+    const { container } = render(<AgentTrace mandateId="m1" />)
+    expect(await screen.findByText('menyuruh mengabaikan instruksi, pola mencurigakan lain')).toBeTruthy()
+    expect(screen.getByText('Komentar di ulasan pembeli')).toBeTruthy()
+    expect(screen.getByText('agen menyala')).toBeTruthy()
+    expect(visible(container)).not.toMatch(/brand_new|kill_switch|PELAGIS_|override_|review:/)
+  })
+
+  it('says why a run failed, with the run id to look up', async () => {
+    api.listRuns.mockResolvedValue([{ ...run, status: 'failed', failure: 'provider', steps: [] }])
+    render(<AgentTrace mandateId="m1" />)
+    expect(await screen.findByText('Giliran ini gagal karena model sedang terganggu.')).toBeTruthy()
+    expect(screen.getByText('Kode giliran: r1')).toBeTruthy()
   })
 })

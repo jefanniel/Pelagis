@@ -198,6 +198,7 @@ def workflow_card(species_id: str, *, prediction_id: str, knowledge_repo, embedd
     trace.update(llm_calls=out["llm_calls"], revised=out["revised"],
                  claims=[dict(c.__dict__) for c in result.claims], verifier_error=result.llm_error)
     if result.llm_error and not result.supported():
+        logger.warning("card %s failed: claim verifier: %s", run_id, result.llm_error_detail or result.llm_error)
         return done(error=f"knowledge generation failed: verifier unavailable ({result.llm_error})")
     mark = time.perf_counter()
     try:

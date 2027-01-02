@@ -89,6 +89,7 @@ class VerificationResult:
     claims: list[Claim]
     llm_calls: int = 0
     llm_error: str | None = None
+    llm_error_detail: str | None = None  # the full text, for the server log only
     notes: list[str] = field(default_factory=list)
 
     def supported(self) -> list[Claim]:
@@ -202,11 +203,11 @@ def verify(claims: list[Claim], evidence: list[RetrievedChunk], llm, known_binom
         try:
             data = reply_json(llm.invoke(VERIFIER_PROMPT + "\n" + json.dumps(payload, ensure_ascii=False)))
             verdicts = {int(v["id"]): v for v in data.get("verdicts", []) if isinstance(v, dict) and "id" in v}
-            result.llm_error = None
+            result.llm_error = result.llm_error_detail = None
             break
         except Exception as exc:  # fail closed, but say so
             logger.warning("claim verifier attempt %d failed: %s: %s", attempt + 1, type(exc).__name__, exc)
-            result.llm_error = type(exc).__name__
+            result.llm_error, result.llm_error_detail = type(exc).__name__, f"{type(exc).__name__}: {exc}"
     for c in pending:
         v = verdicts.get(c.id)
         label = v.get("label") if v else None

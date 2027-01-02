@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, File, Form, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError
 
 from apps.main_api.config import MainSettings
+from apps.main_api.errors import CARD_INVALID, CARD_UNAVAILABLE
 from apps.main_api.services.card_llm import card_llm
 from apps.main_api.services.generation import KnowledgeCard, KnowledgeResponse
 from apps.main_api.services.identification import IdentificationService
@@ -224,10 +225,11 @@ def knowledge_card(prediction_id: str, request: Request):
                         return KnowledgeResponse(prediction_id=job.prediction_id, species_id=job.species_id, card=card)
                     except ValidationError:
                         logger.exception("knowledge job %s stored a card that fails validation", job.id)
-                        return JSONResponse(status_code=502, content={"detail": "knowledge generation failed", "job_id": job.id, "status": "failed"})
-                return JSONResponse(status_code=502, content={"detail": "knowledge generation failed", "job_id": job.id, "status": "failed"})
+                        return JSONResponse(status_code=502, content={"detail": CARD_INVALID, "job_id": job.id, "status": "failed"})
+                return JSONResponse(status_code=502, content={"detail": CARD_UNAVAILABLE, "job_id": job.id, "status": "failed"})
             if job.status == "failed":
-                return JSONResponse(status_code=502, content={"detail": job.error or "knowledge generation failed", "job_id": job.id, "status": "failed"})
+                # Never job.error: run_workflow logs the cause with the job id.
+                return JSONResponse(status_code=502, content={"detail": CARD_UNAVAILABLE, "job_id": job.id, "status": "failed"})
     # No job (a manually declared catch): grade the card now, through the same
     # graph as the job (W19).
     service = KnowledgeService(

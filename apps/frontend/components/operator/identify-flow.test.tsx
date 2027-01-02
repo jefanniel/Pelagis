@@ -85,6 +85,14 @@ describe('recognition queue full', () => {
   })
 })
 
+describe('a fish card that failed', () => {
+  it('tells an invalid card from one that could not be made', () => {
+    expect(kindFromResponse(502, 'Kartu ikan tidak lolos pemeriksaan.')).toBe('generation_invalid')
+    expect(kindFromResponse(502, 'Kartu ikan belum bisa dibuat sekarang.')).toBe('generation_unavailable')
+    expect(kindFromResponse(502, 'cv returned an unsupported species label')).toBe('cv_label_unsupported')
+  })
+})
+
 describe('IdentifyFlow offline (finding 21)', () => {
   it('says so when naming the species by hand cannot reach the server, and keeps the list open', async () => {
     await pickTenggiriByHand({ declareSpecies: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')) })

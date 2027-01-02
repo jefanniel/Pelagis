@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel
 
+from apps.main_api.errors import CARD_UNAVAILABLE
 from apps.main_api.services.session import require_role
 
 router = APIRouter(prefix="/api/v1/jobs")
@@ -27,13 +28,15 @@ def get_job(job_id: str, request: Request):
     job = job_repo.get(job_id)
     if job is None:
         raise HTTPException(status_code=404, detail=f"job {job_id!r} not found")
+    # A failed job gives a plain reason only; the cause is in the server log under this job id.
+    failed = job.status == "failed"
     return JobResponse(
         job_id=job.id,
         prediction_id=job.prediction_id,
         species_id=job.species_id,
         status=job.status,
         final_card=job.final_card,
-        error=job.error,
-        expert_outputs=job.expert_outputs,
-        critic_feedback=job.critic_feedback,
+        error=CARD_UNAVAILABLE if failed else None,
+        expert_outputs=None if failed else job.expert_outputs,
+        critic_feedback=None if failed else job.critic_feedback,
     )

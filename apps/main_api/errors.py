@@ -62,6 +62,13 @@ class PredictionNotVerified(Exception):
         self.prediction_id = prediction_id
 
 
+# What the API says when a fish card fails. The error itself goes to the server
+# log with the job_id the response carries. The frontend keys on these texts
+# (lib/api/errors.ts).
+CARD_UNAVAILABLE = "Kartu ikan belum bisa dibuat sekarang."
+CARD_INVALID = "Kartu ikan tidak lolos pemeriksaan."
+
+
 class OpenCodeUnavailable(Exception):
     """OpenCode Go timeout/connection failure during generation.
 
