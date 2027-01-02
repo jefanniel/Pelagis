@@ -26,6 +26,8 @@ from apps.main_api.db.session import session_factory
 from apps.main_api.db.sql_repositories import SqlKnowledgeJobRepository, SqlPredictionRepository, SqlSpeciesRepository
 from apps.main_api.db.user_repository import SqlUserRepository
 from apps.main_api.errors import (
+    CARD_INVALID,
+    CARD_UNAVAILABLE,
     RetrievalUnavailable,
     BidOutbid,
     CvUnavailable,
@@ -271,6 +273,15 @@ def _register_cors(app: FastAPI, settings: MainSettings | None) -> None:
     )
 
 
+def _card_failed(request: Request, exc: Exception, reason: str, **extra) -> JSONResponse:
+    """A fish card made during the request failed: a plain reason and an id for
+    the client, the error and its cause in the log under that id. The id is the
+    one workflow_card logs."""
+    job_id = f"sync-{request.path_params.get('prediction_id', 'unknown')}"
+    logging.getLogger(__name__).error("card %s failed", job_id, exc_info=exc)
+    return JSONResponse(status_code=502, content={"detail": reason, "job_id": job_id, **extra})
+
+
 def _register_error_handlers(app: FastAPI) -> None:
     # Fixed generic details only: never echo an internal CV URL, credentials, or headers.
     @app.exception_handler(ImageValidationError)
@@ -311,26 +322,15 @@ def _register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(OpenCodeUnavailable)
     async def _opencode_unavailable(request: Request, exc: OpenCodeUnavailable):
-        # Generic detail plus chunk ids only, never credentials or internal URLs.
-        return JSONResponse(status_code=502, content={
-            "detail": "knowledge generation is temporarily unavailable",
-            "retrieved_chunk_ids": exc.retrieved_chunk_ids,
-        })
+        return _card_failed(request, exc, CARD_UNAVAILABLE, retrieved_chunk_ids=exc.retrieved_chunk_ids)
 
     @app.exception_handler(RetrievalUnavailable)
     async def _retrieval_unavailable(request: Request, exc: RetrievalUnavailable):
-        # Generic detail: the message names an internal package, which belongs
-        # in the server log rather than in a client response.
-        return JSONResponse(status_code=502, content={
-            "detail": "knowledge retrieval is temporarily unavailable",
-        })
+        return _card_failed(request, exc, CARD_UNAVAILABLE)
 
     @app.exception_handler(InvalidGeneratedKnowledge)
     async def _invalid_generated_knowledge(request: Request, exc: InvalidGeneratedKnowledge):
-        return JSONResponse(status_code=502, content={
-            "detail": "generated knowledge failed validation",
-            "retrieved_chunk_ids": exc.retrieved_chunk_ids,
-        })
+        return _card_failed(request, exc, CARD_INVALID, retrieved_chunk_ids=exc.retrieved_chunk_ids)
 
     @app.exception_handler(InvalidLot)
     async def _invalid_lot(request: Request, exc: InvalidLot):

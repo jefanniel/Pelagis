@@ -195,6 +195,9 @@ logins, no demo lots, no reset. It also needs `PELAGIS_AGENT_ENABLED=1` and
 returns the error itself. Find it with `$COMPOSE logs api | grep -A 40 <kode giliran>`. Logs start again
 when the container is recreated; the error also stays in `agent_runs.error`.
 
+**When a fish card fails.** The API answers with a plain reason and a `job_id`, never the error itself.
+Find it with `$COMPOSE logs api | grep -A 40 <job_id>`.
+
 A reset during an agent run can make that run fail when it writes to a mandate
 that no longer exists. The worker marks it failed; nothing else is affected.
 

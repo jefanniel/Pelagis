@@ -606,7 +606,8 @@ Cards are written by the writer-critic workflow on the gateway model, `PELAGIS_L
 per fact, and a claim verifier keeps only claims its cited evidence supports. A call Gemini served
 instead is listed in the job trace under `served_by`.
 
-Miss any of those and the endpoint answers `502 knowledge retrieval is temporarily unavailable`.
+Miss any of those and the endpoint answers `502 Kartu ikan belum bisa dibuat sekarang.`
+The cause is in the server log under the answer's `job_id`.
 Even with all three, cards come back empty with the limitation `Belum ada informasi` until an
 approved corpus is ingested: generation is fail-closed and will not assert anything it cannot cite.
 That approval requires a human attestation and is deliberately not automated.
